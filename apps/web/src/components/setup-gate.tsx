@@ -8,7 +8,7 @@ import { connectX, saveFocus, saveJevKey } from "@/app/actions";
 import type { ActionErrorCode, FocusMode, FormField, SyncState } from "@/lib/types";
 
 import { KEPT } from "./connect-x-dialog";
-import { CHROME_MAC, devToolsFor, type DevTools } from "./dev-tools";
+import { CHROME_MAC, devToolsFor, type DevTools } from "@/lib/dev-tools";
 import { FocusChoice, focusIncomplete } from "./focus-choice";
 import { FormAlert } from "./form-alert";
 import { MagpieMark } from "./magpie";

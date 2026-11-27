@@ -13,7 +13,7 @@ import type { AuthorCount, Collection, FilterState, Post, Snapshot } from "@/lib
 import { AuthorAvatar } from "./author-avatar";
 import type { CategoryEdits } from "./category-menu";
 import { CategoryTree } from "./category-tree";
-import { formatCount } from "./format";
+import { formatCount } from "@/lib/format";
 import { MagpieMark } from "./magpie";
 import { SidebarSection } from "./sidebar-section";
 import type { RemovedPostsController } from "./removed-posts";

@@ -1,5 +1,5 @@
-import { defineDebugFlags } from "../lib/debug-flags/define.ts";
-import type { UpdateState } from "../lib/update-status.ts";
+import { defineDebugFlags } from "./debug-flags/define.ts";
+import type { UpdateState } from "./update-status.ts";
 
 const UPDATE_KINDS = ["release", "manual-release", "applying", "failed", "pending", "updated"] as const;
 

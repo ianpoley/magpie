@@ -9,7 +9,7 @@ import { aroundHit, highlightRanges } from "@/lib/search";
 import type { Post } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
-import { formatLikes, formatPostDate } from "./format";
+import { formatLikes, formatPostDate } from "@/lib/format";
 import { Marked, PostText, Thumb } from "./post-body";
 import { AuthorButton, CollectionMarks, hasMarks, MediaTrigger, PostActions, type PostCardProps, TopicChips } from "./post-card";
 

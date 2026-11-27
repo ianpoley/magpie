@@ -1,5 +1,5 @@
-import { defineDebugFlags } from "../lib/debug-flags/define.ts";
-import type { Run, RunStage, Snapshot, SyncState } from "../lib/types.ts";
+import { defineDebugFlags } from "./debug-flags/define.ts";
+import type { Run, RunStage, Snapshot, SyncState } from "./types.ts";
 
 const SETUP_STEPS = ["x", "jev", "focus"] as const;
 const POSTS_STATES = ["none", "no-store"] as const;

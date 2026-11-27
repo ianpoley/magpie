@@ -39,6 +39,13 @@ export const zones = [
     message: "lib holds data and logic that components and routes build on. Move the code down into lib, or the import up (ADR 0019.6).",
   },
   {
+    name: "Web lib holds no interface code",
+    files: ["^apps/web/src/lib/"],
+    deny: ["^react(-dom)?(/|$)", "^@ui-sdk/", "^lucide-react$"],
+    allowTypeImports: true,
+    message: "lib is data and logic that plain node can run and test. A hook or a component belongs in src/components (ADR 0019.6).",
+  },
+  {
     name: "Components reach the app only through its server actions",
     files: ["^apps/web/src/components/"],
     deny: ["^apps/web/src/app/(?!actions(\\.ts)?$)"],

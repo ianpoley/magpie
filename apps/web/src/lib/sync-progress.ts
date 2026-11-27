@@ -1,4 +1,4 @@
-import type { SyncState } from "../lib/types.ts";
+import type { SyncState } from "./types.ts";
 
 import { formatCount } from "./format.ts";
 

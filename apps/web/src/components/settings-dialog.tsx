@@ -14,7 +14,7 @@ import type { ActionErrorCode, AnswerModelState, FocusMode, SettingsState, Skill
 import { KEPT, type ConnectXController } from "./connect-x-dialog";
 import { FocusChoice, focusIncomplete } from "./focus-choice";
 import { FormAlert } from "./form-alert";
-import { formatCount, plural } from "./format";
+import { formatCount, plural } from "@/lib/format";
 import { ResortDialog, type ResortOutcome } from "./resort-dialog";
 import { SecretField } from "./secret-field";
 import type { SyncController } from "./sync-status";

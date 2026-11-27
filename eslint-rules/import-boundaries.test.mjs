@@ -53,9 +53,12 @@ test("the web app loads workspace code at runtime through lib/engine.ts alone", 
 });
 
 test("web lib imports no component or route, and a component imports only the actions from the app", () => {
-  assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import { formatCount } from "@/components/format";'), ["Web lib does not depend on the interface"]);
-  assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import { formatCount } from "../components/format.ts";'), ["Web lib does not depend on the interface"]);
+  assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import { iconButton } from "@/components/styles";'), ["Web lib does not depend on the interface"]);
+  assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import { iconButton } from "../components/styles.ts";'), ["Web lib does not depend on the interface"]);
   assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import { matches } from "./search.ts";'), []);
+  assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import { useEffect } from "react";'), ["Web lib holds no interface code"]);
+  assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import { Button } from "@ui-sdk/react/button";'), ["Web lib holds no interface code"]);
+  assert.deepEqual(broken("apps/web/src/lib/snapshot.ts", 'import { connection } from "next/server";\nimport type { ReactNode } from "react";'), []);
   assert.deepEqual(broken("apps/web/src/components/sidebar.tsx", 'import { hideTopic } from "@/app/actions";\nimport { filterPosts } from "@/lib/filter";'), []);
   assert.deepEqual(broken("apps/web/src/components/sidebar.tsx", 'import Page from "@/app/page";'), ["Components reach the app only through its server actions"]);
 });

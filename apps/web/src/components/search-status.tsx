@@ -8,7 +8,7 @@ import type { AskState } from "@/lib/ask";
 import { topicOverlap } from "@/lib/topic-overlap";
 import type { Post, Topic } from "@/lib/types";
 
-import { formatCount, plural } from "./format";
+import { formatCount, plural } from "@/lib/format";
 
 const TEXT_BUTTON =
   "focus-ring pressable relative inline-flex h-7 shrink-0 cursor-pointer touch-manipulation items-center gap-1 rounded-full border-0 bg-transparent px-2 text-[13px] font-semibold text-ink before:absolute before:inset-x-0 before:-inset-y-2 hover:bg-[color-mix(in_oklch,var(--color-ink)_6%,transparent)] [&>svg]:size-3.5 [&>svg]:text-ink-muted";

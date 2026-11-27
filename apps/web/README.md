@@ -60,7 +60,7 @@ The page reads the store on every request and again whenever you return to the w
 | `src/app/globals.css` | Murmur tokens, the pixel magpie's inks, and the few component defaults that carry the look. |
 | `src/components/corpus-screen.tsx` | The client component that holds filter state and lays out the screen. |
 | `src/components/` | Sidebar, category tree, page header, flock, post card, post dialog, chips, empty states. |
-| `src/lib/` | The snapshot reader and the pure filter, search, and resource logic, with tests in `test/`. |
+| `src/lib/` | The snapshot reader, the pure filter, search, resource, sync-panel and format logic, and the loaders for engine code, with tests in `test/`. No React here. |
 
 Filtering runs in the browser over one snapshot of the store, so every control responds at once.
 

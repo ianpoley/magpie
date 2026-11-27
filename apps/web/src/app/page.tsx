@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { CorpusScreen } from "@/components/corpus-screen";
 import { CorpusSkeleton } from "@/components/corpus-skeleton";
 import { RegisterDebugFlags } from "@/components/debug-flags/registry";
-import { debugSetup, homeDebugFlags } from "@/components/home-debug-flags";
+import { debugSetup, homeDebugFlags } from "@/lib/home-debug-flags";
 import { LAYOUT_COOKIE, parseLayout } from "@/components/post-layout";
 import { SetupGate } from "@/components/setup-gate";
 import { parseClosedSections, SECTIONS_COOKIE } from "@/components/sidebar-sections";

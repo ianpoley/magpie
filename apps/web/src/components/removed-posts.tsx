@@ -19,7 +19,7 @@ import { shortenUrls } from "@/lib/post-links";
 import type { Post, RemovedPost } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
-import { formatCount, formatDate, plural } from "./format";
+import { formatCount, formatDate, plural } from "@/lib/format";
 import { alertBackdrop, alertContent, dangerAnswer, dangerButton, dialogContent, iconButton, quietAnswer, softButton } from "./styles";
 
 export const createRemovedPostsController = () => createDialogController();
