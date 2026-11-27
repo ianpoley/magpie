@@ -4,6 +4,7 @@ import { askPosts, cleanQuery, readAskPosts, type AskPost } from "@/lib/ask";
 import { engineConfig, engineJev, engineQuestions, engineStore } from "@/lib/engine";
 import { errorName } from "@/lib/error-name";
 import { ndjsonLine, ndjsonResponse } from "@/lib/ndjson";
+import { asRecord } from "@/lib/record";
 import { isSameOriginJson, refuse, refuseForeign } from "@/lib/request-guard";
 
 export async function POST(request: Request): Promise<Response> {
@@ -14,7 +15,7 @@ export async function POST(request: Request): Promise<Response> {
   } catch {
     return refuse(400, "The search could not be read.");
   }
-  const query = cleanQuery(typeof body === "object" && body !== null ? (body as Record<string, unknown>).query : null);
+  const query = cleanQuery(asRecord(body).query);
   if (query === null) return refuse(400, "A search needs between 1 and 500 characters.");
 
   const [{ openStore }, { paths, ASK, BANDS }, { createJevClient }, questions] = await Promise.all([

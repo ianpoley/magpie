@@ -20,6 +20,7 @@ import {
 } from "@/lib/engine";
 import { errorName } from "@/lib/error-name";
 import { MAX_FOCUS_CHARS, RESORT_FAILED_MESSAGE } from "@/lib/focus";
+import { asRecord } from "@/lib/record";
 import { readSettings } from "@/lib/settings-state";
 import { readSyncFiles, readSyncState } from "@/lib/sync-state";
 import type { ActionErrorCode, ActionResult, FocusMode, FormField, PlayableMedia, ResortChoice, ResortPreview, SettingsState, SyncState } from "@/lib/types";
@@ -61,10 +62,6 @@ function words(value: unknown, what: string, max: number): string {
 function flag(value: unknown): boolean {
   if (typeof value !== "boolean") throw new InvalidInput("Expected true or false.");
   return value;
-}
-
-function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
 }
 
 function pinScores(value: unknown): { postId: string; probability: number }[] {

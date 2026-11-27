@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { requestSync } from "@/app/actions";
+import { appFetch } from "@/lib/request-guard";
 import { describeSync, type PanelIcon } from "@/lib/sync-panel";
 import { syncProgress } from "@/lib/sync-progress";
 import type { SyncState } from "@/lib/types";
@@ -26,7 +27,7 @@ export type SyncController = { state: SyncState; update: (next: SyncState) => vo
 
 async function fetchSyncState(): Promise<SyncState | null> {
   try {
-    const response = await fetch("/api/sync-status", { headers: { "Content-Type": "application/json" }, cache: "no-store" });
+    const response = await appFetch("/api/sync-status", { cache: "no-store" });
     return response.ok ? ((await response.json()) as SyncState) : null;
   } catch {
     return null;
