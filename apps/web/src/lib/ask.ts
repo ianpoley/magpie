@@ -5,6 +5,7 @@ import type { PostContent } from "@magpie/engine/src/jev/questions.ts";
 
 import { applyFilter } from "./filter.ts";
 import { readNdjson } from "./ndjson.ts";
+import { asRecord } from "./record.ts";
 import type { FilterResult, FilterState, Snapshot } from "./types.ts";
 
 export const MAX_QUERY_CHARS = 500;
@@ -159,7 +160,7 @@ export type AskRunner = {
 async function refusalMessage(response: Response): Promise<string | null> {
   try {
     const body: unknown = await response.json();
-    const message = typeof body === "object" && body !== null ? (body as Record<string, unknown>).message : null;
+    const message = asRecord(body).message;
     return typeof message === "string" && message.trim() !== "" ? message : null;
   } catch {
     return null;
