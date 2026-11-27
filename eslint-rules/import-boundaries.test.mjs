@@ -48,19 +48,36 @@ test("the web app loads workspace code at runtime through lib/engine.ts alone", 
   assert.deepEqual(broken("apps/web/src/lib/snapshot.ts", runtime), ["The web app loads workspace code through lib/engine.ts"]);
   assert.deepEqual(broken("apps/web/src/app/mcp/route.ts", 'const mcp = await import("@magpie/mcp/server.mjs");'), ["The web app loads workspace code through lib/engine.ts"]);
   assert.deepEqual(broken("apps/web/src/lib/engine.ts", 'export const engineStore = () => import("@magpie/engine/src/store/db.ts");'), []);
-  assert.deepEqual(broken("apps/web/src/lib/types.ts", 'import type { StageReason } from "@magpie/engine/src/pipeline.ts";\nimport { type ResourceKind } from "@magpie/engine/src/links/canonical.ts";'), []);
+  assert.deepEqual(broken("apps/web/src/lib/engine.ts", 'import { openStore } from "@magpie/engine/src/store/db.ts";'), ["lib/engine.ts loads workspace code with import() only"]);
+  assert.deepEqual(broken("apps/web/src/lib/engine.ts", 'export * from "@magpie/mcp/server.mjs";'), ["lib/engine.ts loads workspace code with import() only"]);
+  assert.deepEqual(broken("apps/web/src/lib/snapshot.ts", 'import * as engine from "@magpie/engine";'), ["The web app loads workspace code through lib/engine.ts"]);
+  assert.deepEqual(broken("apps/web/src/lib/types.ts", 'export { type StageName } from "@magpie/engine/src/pipeline.ts";'), ["The web app loads workspace code through lib/engine.ts"]);
+  assert.deepEqual(broken("apps/web/src/lib/types.ts", 'import type { StageReason } from "@magpie/engine/src/pipeline.ts";\nexport type { ResourceKind } from "@magpie/engine/src/links/canonical.ts";'), []);
+  assert.deepEqual(broken("apps/web/src/lib/types.ts", 'import { type ResourceKind } from "@magpie/engine/src/links/canonical.ts";'), ["The web app loads workspace code through lib/engine.ts"]);
   assert.deepEqual(broken("apps/web/src/lib/types.ts", 'import { type ResourceKind, resourceKinds } from "@magpie/engine/src/links/canonical.ts";'), ["The web app loads workspace code through lib/engine.ts"]);
 });
 
 test("web lib imports no component or route, and a component imports only the actions from the app", () => {
-  assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import { iconButton } from "@/components/styles";'), ["Web lib does not depend on the interface"]);
-  assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import { iconButton } from "../components/styles.ts";'), ["Web lib does not depend on the interface"]);
+  assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import { iconButton } from "@/components/styles";'), ["Web layers"]);
+  assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import { iconButton } from "../components/styles.ts";'), ["Web layers"]);
   assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import { matches } from "./search.ts";'), []);
   assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import { useEffect } from "react";'), ["Web lib holds no interface code"]);
   assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import { Button } from "@ui-sdk/react/button";'), ["Web lib holds no interface code"]);
+  assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import { useRouter } from "next/navigation";'), ["Web lib holds no interface code"]);
   assert.deepEqual(broken("apps/web/src/lib/snapshot.ts", 'import { connection } from "next/server";\nimport type { ReactNode } from "react";'), []);
   assert.deepEqual(broken("apps/web/src/components/sidebar.tsx", 'import { hideTopic } from "@/app/actions";\nimport { filterPosts } from "@/lib/filter";'), []);
-  assert.deepEqual(broken("apps/web/src/components/sidebar.tsx", 'import Page from "@/app/page";'), ["Components reach the app only through its server actions"]);
+  assert.deepEqual(broken("apps/web/src/components/sidebar.tsx", 'import Page from "@/app/page";'), ["Web layers"]);
+});
+
+test("the server actions sit under the components, and a new web directory must be given a layer", () => {
+  assert.deepEqual(broken("apps/web/src/app/actions.ts", 'import { Sidebar } from "@/components/sidebar";'), ["Web layers"]);
+  assert.deepEqual(broken("apps/web/src/proxy.ts", 'import { isLoopbackHost } from "@/lib/request-guard";'), []);
+  assert.deepEqual(broken("apps/web/src/hooks/use-thing.ts", 'import { filterPosts } from "@/lib/filter";'), ["Web layers"]);
+});
+
+test("a file in a sub-directory of the skill or the MCP server is held to the same rule", () => {
+  assert.deepEqual(broken("packages/skill/lib/rank.mjs", 'import * as z from "zod";'), ["The skill stands alone"]);
+  assert.deepEqual(broken("packages/mcp/tools/search.mjs", 'import { paths } from "@magpie/engine/src/config.ts";'), ["The MCP server reads the corpus through the skill"]);
 });
 
 test("shipped code imports no test file, and tests are free to", () => {
@@ -74,6 +91,8 @@ test("an engine module imports from its own layer and the layers before it", () 
   assert.deepEqual(broken("packages/engine/src/store/edits.ts", 'import { undoChain } from "../evolve/undo.ts";'), ["Engine layers"]);
   assert.deepEqual(broken("packages/engine/src/config.ts", 'const { openStore } = await import("./store/db.ts");'), ["Engine layers"]);
   assert.deepEqual(broken("packages/engine/src/claude/discovery.ts", 'import type { FocusSetting } from "../focus/setting.ts";'), []);
+  assert.deepEqual(broken("packages/engine/src/claude/discovery.ts", 'import { type FocusSetting } from "../focus/setting.ts";'), ["Engine layers"]);
+  assert.deepEqual(broken("packages/engine/src/store/edits.ts", 'import { createSecretStore } from "../secrets/store.ts";'), []);
 });
 
 test("a new engine module must be given a layer", () => {

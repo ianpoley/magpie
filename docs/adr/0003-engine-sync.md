@@ -244,7 +244,9 @@ The small JSON files the worker, the web app and the CLI share. None holds a sec
 
 Since 2026-11-27 this module is the one writer for every such file: the sync state files, the X connection, the category focus, the answer model, the secret backend record (0008.6) and the update record. Until then the helpers lived in `sync/state.ts`, so the focus and answer-model modules imported the sync module to write a setting, and the update record and the backend record each had a copy of the write. `ownerOnlyDir` creates the directory with mode 0700, for the files in the per-user config directory.
 
-Two writers stay apart on purpose: the secrets file, which needs mode 0600 on the file itself (0008.17), and the Birdclaw export, which the child process streams into its draft file (0003.47).
+The draft is named `<file>.<pid>.tmp`, and every file is written with two-space indentation. Before this module the update record and the backend record were written on one line, and the backend record's draft had no pid in its name. Every reader parses the files as JSON, so neither change is seen.
+
+Three writers stay apart on purpose: the secrets file, which needs mode 0600 on the file itself (0008.17); the Birdclaw export, which the child process streams into its draft file (0003.47); and the run lock, which links its draft into place so that only one process can take it (0003.15).
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/sync/state.ts#L7-L12)
 
@@ -418,6 +420,8 @@ An empty Birdclaw database seeds demo posts with ids like `tweet_006`.
 Videos and GIFs are fetched when someone presses play in the post window, not at sync. `bird` gives each video a direct `video.twimg.com` MP4 (`videoUrl`), but birdclaw, up to at least 0.17.1, keeps only the thumbnail from `bird`, so the export and the store hold no video links. Reading one post with `bird read <id> --json` uses the same signed-in session as sync. The link is kept in the page's state, not the store: it can expire, and storing it would need a migration. Only `https` links on `video.twimg.com` are passed on.
 
 The browser streams the MP4 straight from X; nothing is downloaded or proxied. X's CDN refuses requests that carry a `Referer` (403) and serves the same request without one, and `<video>` has no per-element referrer setting, so the web app sends `no-referrer` for the whole document (`layout.tsx`).
+
+### `packages/engine/src/sync/run.ts`
 
 #### 0003.56 `previousUpstream`
 

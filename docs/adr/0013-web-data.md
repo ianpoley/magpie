@@ -259,13 +259,13 @@ Whether a Jev key is stored, for the page's setup check only: unlike everything 
 
 #### 0013.59 `engine vocabulary`
 
-A name the engine owns is imported from the engine as a type and never written out again here. That covers the bands (`keyof typeof BANDS`), the stage names and outcomes of a run, the edit error codes inside `ActionErrorCode`, the focus setting, the re-sort preview, the skill link state, the secret backend names, playable media and the answer efforts. A type-only import is erased before the build, so the rule in 0019.5 allows it.
+A name the engine owns is imported from the engine as a type and never written out again here. That covers the bands (`keyof typeof BANDS`), the stage names and outcomes of a run, the edit error codes inside `ActionErrorCode`, the focus setting, the re-sort preview, the skill link state, the secret backend names and playable media. `lib/answer.ts` keys its timeout table by the engine's `AnswerEffort`. A type-only import is erased before the build, so the rule in 0019.5 allows it.
 
-The tables that label a stage (`STAGE_NAMES` and `DOING_AFTER` in `lib/sync-panel.ts`, `NOW_DOING` in `lib/sync-progress.ts`) are keyed by `StageName`, so a stage that the engine adds or renames fails `bun run typecheck` until the web app labels it. The order of the stages is one list, `STAGES` in `lib/sync-progress.ts`, which the debug flags also use. Before 2026-11-27 the eleven stage names were written out in four places with no link to the engine, and an unknown stage fell back to its raw name at run time.
+The tables that label a stage (`STAGE_NAMES` and `DOING_AFTER` in `lib/sync-panel.ts`, `NOW_DOING` in `lib/sync-progress.ts`) are keyed by `StageName`, so a stage that the engine adds or renames fails `bun run typecheck` until the web app labels it. The order of the stages is one list, `STAGES` in `lib/sync-progress.ts`, which the debug flags also use. `nextStage` looks a `StageName` up in that list, so a stage that the list lacks fails typecheck too. Before 2026-11-27 the eleven stage names were written out in full five times, in three files, with no link to the engine.
 
-The snapshot reader casts the text it reads from the store to these types (`lib/read-snapshot.ts`). A store row written by older code can hold a name that is no longer in the type, so the lookups keep their fall-back text.
+The snapshot reader casts the text it reads from the store to these types (`lib/read-snapshot.ts`). A store row written by older code can hold a name that is no longer in the type, so the lookups keep their fall-back text: the raw name for a failed stage, and "Syncing" for the stage in progress.
 
-Types with no engine twin stay here: the snapshot shapes (`Post`, `Topic`, `Area`, `Run`), the filter state, and `AreaKind`, `TopicKind` and `RunStatus`, which the engine has only as SQL text.
+Types with no engine twin stay here: the snapshot shapes (`Post`, `Topic`, `Area`, `Run`), the filter state, and `AreaKind`, `TopicKind` and `RunStatus`, which the engine has only as SQL text. `AnswerModelOption` and `AnswerModelState` also stay, on purpose looser than the engine's: they carry what the settings form holds, which is plain text until the engine checks it.
 
 #### 0013.32 `Post.addedAtMs`
 

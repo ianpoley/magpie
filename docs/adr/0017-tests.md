@@ -99,12 +99,6 @@ Every host resolves to a public address unless one is set here.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/test/links-resolve.test.ts#L77)
 
-#### 0017.11 `legacy host-titled video test`
-
-How videos were stored before oEmbed: titled by their host after one attempt.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/test/links-resolve.test.ts#L1009)
-
 ### `packages/engine/test/pipeline.test.ts`
 
 #### 0017.14 `'a post cap bounds how many posts are scored' test`

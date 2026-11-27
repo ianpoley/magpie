@@ -25,9 +25,21 @@ The goal is a codebase where each rule, definition and responsibility has one ho
 
 ## Rounds
 
-| # | Commit | What changed | Guard |
-|---|---|---|---|
-| 1 | `936f1d6` | One table, `eslint-rules/boundaries.mjs`, holds every import boundary: the skill stands alone, MCP reads through the skill, the engine depends on no workspace, src never imports bin, the web app loads workspaces through `lib/engine.ts`, web layers go one way, shipped code imports no test. The web-only `no-restricted-imports` block is deleted. `lint:comments` is renamed `lint:repo`. | `magpie/import-boundaries` in `bun run lint:repo`; ADR 0019 |
+Each round is reviewed by a fresh agent that is given the commits and the constraints, not the author's conclusion. A round counts as done after its review finds no blocker and the fixes for what it did find are committed.
+
+| # | Commits | What changed | Guard | Review |
+|---|---|---|---|---|
+| 1 | `936f1d6` | One file, `eslint-rules/boundaries.mjs`, holds every import boundary. The web-only `no-restricted-imports` block is deleted. `lint:comments` is renamed `lint:repo`. | `magpie/import-boundaries`; ADR 0019 | No blocker. Fixed after review: a static import inside `lib/engine.ts` was not flagged; a bare `@magpie/*` import passed; files in sub-directories of the skill and the MCP server were in no zone. |
+| 2 | `7b01195` | `bun run lint:docs` fails on a stale path, a reused entry number or an unlisted ADR file. Five duplicate entry numbers renumbered, two stale entries removed. | `docs/check.mjs`; ADR 0019.8 | No blocker. Fixed after review: the check now also fails on a cited entry that does not exist and on an entry whose code name is not in its file. That found eleven more drifted entries. |
+| 3 | `7750eb6` | The last code comment is ADR 0001.11. `eslint-suppressions.json` is deleted. | `magpie/no-comments` with no exception | No blocker. Wording fixed. |
+| 4 | `89d4fc0` | A parity test binds the skill's copy of the search-text rules to the engine's. | `packages/skill/test/content-parity.test.mjs` | No blocker. Fixed after review: four one-sided changes passed the test, so four seeds were added and the two deliberate differences are stated in ADR 0012.11. |
+| 5 | `5436fa0` | `src/json-file.ts` is the one writer of the engine's JSON state files. | The engine layer order | No blocker. A side-by-side run of old and new code on 18 inputs found the same results apart from indentation and the draft file name. |
+| 6 | `fe94eed`, `c346246` | The store imports nothing from `evolve/`. The engine has an order of eleven layers, and a new module must take a place in it. | The stacks part of `magpie/import-boundaries`; ADR 0019.9 | No blocker. Fixed after review: `import { type X }` still loads the module under node, so only `import type` is exempt. |
+| 7 | `2c0d656`, `d8173ea` | Six pure modules moved from `components/` to `lib/`, the one hook module the other way. | A zone keeps React, the UI SDK and icons out of `lib/` | No blocker. Fixed after review: the add-debug-flag skill still told the reader to create flag sets beside the component. |
+| 8 | `f7a0729` | The web app imports engine names as types. Stage tables are keyed by `StageName`. | `bun run typecheck`; ADR 0013.59 | No blocker. Every replaced type was shown to be identical to the old one. ADR wording fixed. |
+| 9 | `9e6b13e` | `lib/request-guard.ts` and `lib/ndjson.ts` hold the request guards and the record streams that five routes had copied. | The compiler; ADR 0014.21 | Pending |
+| 10 | `5bee224`, `ffa7e53`, `309e879` | The corpus screen's empty states are their own file (925 to 747 lines). Unused code fails typecheck in the engine and lint in the web app. | `noUnusedLocals`, `--max-warnings 0`; ADR 0019.10 | Pending |
+| 11 | `c28bda7`, `6af1bc7`, `4a76966` | Six engine helpers written twice have one home. Ingest and discovery use the run's clock. 70 needless exports dropped. A test checks every name that `bin` takes from `src`. | `packages/engine/test/bin-imports.test.ts`; ADR 0011.7 | Pending |
 
 ## How to continue
 
