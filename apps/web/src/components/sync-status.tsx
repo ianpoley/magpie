@@ -12,6 +12,7 @@ import { syncProgress } from "@/lib/sync-progress";
 import type { SyncState } from "@/lib/types";
 
 import type { ConnectXController } from "./connect-x-dialog";
+import { sideFooterRow } from "./styles";
 import { SidebarSyncSteps } from "./sync-steps";
 import { Tip } from "./tip";
 
@@ -84,8 +85,6 @@ export function useSyncStatus(initial: SyncState): SyncController {
 const SIDE_TEXT_BUTTON =
   "focus-ring-side pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border-0 px-3 text-[12px] font-semibold text-side-ink";
 
-export const SIDE_FOOTER_ROW =
-  "focus-ring-side pressable flex h-8 w-full cursor-pointer items-center justify-start gap-2.5 rounded-[10px] border-0 bg-transparent px-2.5 text-left text-[13px] font-medium text-side-ink hover:bg-side-hover pointer-coarse:h-10";
 
 export function useMinuteClock(): number | null {
   const [now, setNow] = useState<number | null>(null);
@@ -202,7 +201,7 @@ export function SyncStatus({ sync, connectX }: { sync: SyncController; connectX:
       ) : null}
 
       {panel.connection ? (
-        <DialogTrigger controller={connectX} aria-label={`${panel.connection}. Manage the X connection`} className={SIDE_FOOTER_ROW}>
+        <DialogTrigger controller={connectX} aria-label={`${panel.connection}. Manage the X connection`} className={sideFooterRow}>
           <AtSign className="size-4 shrink-0 text-side-muted" aria-hidden="true" />
           <span className="min-w-0 truncate text-side-muted">{panel.connection}</span>
         </DialogTrigger>

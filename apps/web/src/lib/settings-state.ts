@@ -6,7 +6,7 @@ import { engineAnswerModel, engineFocus, engineSkillLink } from "./engine.ts";
 import { readJevKeyStored } from "./sync-state.ts";
 import type { FocusState, SettingsState } from "./types.ts";
 
-export async function loadFocus(): Promise<FocusState> {
+async function loadFocus(): Promise<FocusState> {
   const { readFocus } = await engineFocus();
   return readFocus();
 }

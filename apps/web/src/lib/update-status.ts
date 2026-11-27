@@ -23,10 +23,10 @@ export const shellPath = (dir: string, home = homedir()): string => {
   return /^[\w~./-]+$/.test(shown) ? shown : `'${dir.replaceAll("'", `'\\''`)}'`;
 };
 
-export const releaseCommand = (root: string, autoApplies: boolean) =>
+const releaseCommand = (root: string, autoApplies: boolean) =>
   autoApplies ? `cd ${shellPath(root)} && git pull` : `cd ${shellPath(root)} && git pull && bun run setup`;
 
-export const applyCommand = (root: string) => `cd ${shellPath(root)} && bun run setup`;
+const applyCommand = (root: string) => `cd ${shellPath(root)} && bun run setup`;
 
 async function codeRootPath(): Promise<string> {
   const { codeRoot } = await engineConfig();

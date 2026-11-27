@@ -54,7 +54,7 @@ export type AskDeps = {
 const CHARS_PER_TOKEN = 3.2;
 const QUESTION_OVERHEAD_TOKENS = 60;
 
-export const estimatedTokens = (content: PostContent): number => JSON.stringify(content).length / CHARS_PER_TOKEN + QUESTION_OVERHEAD_TOKENS;
+const estimatedTokens = (content: PostContent): number => JSON.stringify(content).length / CHARS_PER_TOKEN + QUESTION_OVERHEAD_TOKENS;
 
 function packByTokens(posts: AskPost[], budget: number, tokensOf: (content: PostContent) => number): AskPost[][] {
   const chunks: AskPost[][] = [];

@@ -12,10 +12,10 @@ import type { Area, FilterState, Post, Snapshot, Topic } from "@/lib/types";
 import { CategoryMenu, CategoryMenuTrigger, createCategoryMenu, type CategoryEdits, type CategoryMenuController } from "./category-menu";
 import { Marked } from "./post-body";
 
-export const UNFILED_NODE = "unfiled";
-export const HIDDEN_NODE = "hidden";
+const UNFILED_NODE = "unfiled";
+const HIDDEN_NODE = "hidden";
 export const areaNode = (id: number): string => `area:${id}`;
-export const topicNode = (id: number): string => `topic:${id}`;
+const topicNode = (id: number): string => `topic:${id}`;
 
 const byCount = <T extends { rank: number; name: string }>(a: T, b: T): number => b.rank - a.rank || a.name.localeCompare(b.name);
 

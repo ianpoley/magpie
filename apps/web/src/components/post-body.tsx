@@ -24,7 +24,7 @@ export function Marked({ text, keyword, phrase = false }: { text: string; keywor
   return parts;
 }
 
-export type Mentions = { known: (handle: string) => boolean; select: (handle: string) => void };
+type Mentions = { known: (handle: string) => boolean; select: (handle: string) => void };
 
 const MENTION = /(?<![\w@])@(\w{1,15})\b/g;
 
@@ -159,7 +159,7 @@ export function MediaGrid({ media, postId }: { media: Media[]; postId: string })
 
 const THUMB_HOST = "pbs.twimg.com";
 
-export function thumbSrc(url: string): string {
+function thumbSrc(url: string): string {
   try {
     const parsed = new URL(url);
     if (parsed.hostname !== THUMB_HOST || parsed.searchParams.has("name")) return url;
