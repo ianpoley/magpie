@@ -1,9 +1,6 @@
-import { mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
-
 import { CLAUDE, paths } from '../config.ts';
 import type { Paths } from '../config.ts';
-import { readJsonObject, updateJson } from '../sync/state.ts';
+import { readJsonObject, writeJson } from '../json-file.ts';
 import type { ClaudeModelChoice } from './cli.ts';
 
 export const ANSWER_MODELS = [
@@ -38,7 +35,6 @@ export function writeAnswerModel(path: string, choice: { model: unknown; effort:
   if (!isAnswerModel(choice.model)) throw new Error(`Answers cannot use the model ${JSON.stringify(choice.model)}.`);
   if (!isAnswerEffort(choice.effort)) throw new Error(`Effort must be one of ${ANSWER_EFFORTS.join(', ')}, not ${JSON.stringify(choice.effort)}.`);
   const saved = { model: choice.model, effort: choice.effort };
-  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
-  updateJson(path, () => saved);
+  writeJson(path, saved, { ownerOnlyDir: true });
   return saved;
 }

@@ -1,7 +1,7 @@
 import { X_SYNC } from '../config.ts';
+import { readJsonObject, updateJson } from '../json-file.ts';
 import { isRecord } from '../util.ts';
 import type { Collection, SyncMode } from '../x/birdclaw.ts';
-import { readJsonObject, updateJson } from './state.ts';
 
 type BackfillEntry = { completedAt?: string; failedAt?: string };
 
