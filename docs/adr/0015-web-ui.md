@@ -315,11 +315,15 @@ Picks the topic another one folds into, and confirms it: a merge has no undo.
 
 ### `apps/web/src/components/page-header.tsx`
 
+### `apps/web/src/components/search-status.tsx`
+
 #### 0015.35 `useIsMac`
 
 Resolved after hydration: the server cannot know the platform, so it renders the Mac hint and the client corrects it.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/page-header.tsx#L81)
+
+### `apps/web/src/components/page-header.tsx`
 
 #### 0015.36 `PageHeader`
 
@@ -763,12 +767,6 @@ Wingbeat phase; the frame is `Math.floor(phase) & 1`.
 neighbour grid; NEAR fits in the 5×5 cells round a bird
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/lib/murmuration.ts#L51)
-
-#### 0015.96 `NARROW`
-
-a gutter thinner than this is too small to fly in: one flock crosses the column instead
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/lib/murmuration.ts#L56)
 
 #### 0015.97 `spawn`
 

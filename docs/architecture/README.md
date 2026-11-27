@@ -21,31 +21,53 @@ tests of skill and mcp ──▶ packages/engine/test/fixtures
 
 The engine imports no other workspace. The skill imports nothing but node built-ins. `eslint-rules/boundaries.mjs` holds these rules and `bun run lint:repo` checks them ([ADR 0019](../adr/0019-architecture.md)).
 
+## Inside the engine
+
+A module imports from its own layer and the layers before it. A new file under `packages/engine/src` or `bin` fails the lint until it has a layer.
+
+| Layer | Modules | What it is |
+|---|---|---|
+| 1 | `util.ts`, `config.ts`, `terminal.ts`, `lock.ts`, `json-file.ts`, `secrets.ts` | Paths, constants, the run lock, the JSON state-file reader and writer, the env-file parser |
+| 2 | `store/`, `secrets/`, `x/` | The SQLite store and the owner's edits to it, the secret store, the Birdclaw and bird adapter |
+| 3 | `links/`, `jev/`, `claude/`, `ingest.ts` | Link resolution, scoring with Jev, the headless Claude CLI, ingest of the export |
+| 4 | `evolve/` | Growing the category list: propose, apply, undo |
+| 5 | `focus/` | The category focus setting and the re-sort |
+| 6 | `pipeline.ts` | The stages of one categorize run |
+| 7 | `sync/` | One whole sync, the worker, the scheduler and their state files |
+| 8 | `service/` | The background services |
+| 9 | `setup/` | The setup walkthrough, the skill link, the git hooks |
+| 10 | `release/` | Versions and updates |
+| 11 | `bin/` | The entry points. They parse arguments, print and set exit codes |
+
 ## Inside the web app
 
 ```
-src/app         routes, the page, server actions (actions.ts), API routes
+src/app, src/proxy.ts   routes, the page, API routes, the host guard
    │
    ▼
-src/components  React components and the client state of the screen
+src/components          React components, hooks and the client state of the screen
    │
    ▼
-src/lib         the snapshot reader, pure filter, search and answer logic, loaders for engine code
+src/app/actions.ts      the server actions that components call
+   │
+   ▼
+src/lib                 the snapshot reader, pure filter, search, format and answer logic, loaders for engine code
 ```
 
-`src/lib` imports neither of the other two. A component imports `src/app/actions.ts` and nothing else from `src/app`. The page loads one snapshot of the store on the server, and every filter then runs in the browser over that snapshot.
+A file imports from its own layer and the ones below it. `src/lib` holds no React, UI SDK or icon import, so `node --test` can run it. A new directory under `src` fails the lint until it has a layer. The page loads one snapshot of the store on the server, and every filter then runs in the browser over that snapshot.
 
 ## Where state lives
 
 | State | Home | Written by | Read by |
 |---|---|---|---|
-| Posts, links, resources, areas, topics, scores, overrides, runs, the change log | `state/corpus.sqlite` (`packages/engine/src/store/schema.ts`) | The sync pipeline and the web app's server actions, through `store/edits.ts` | The web snapshot reader, the skill, the MCP server |
+| Posts, links, resources, areas, topics, scores, overrides, runs, the change log | `state/corpus.sqlite` (`packages/engine/src/store/schema.ts`) | The sync pipeline, and the web app's server actions through `packages/engine/src/store/edits.ts` | The web snapshot reader, the skill, the MCP server |
 | Membership of a post in a topic, hidden and unfiled posts | SQL views in `packages/engine/src/store/membership.ts` | Nobody: the views compute it from scores and overrides at read time | Every reader of the store |
 | The X export | `data/*.json`, `data/*.normalized.jsonl`, `markdown/` | The sync run | The ingest stage, the skill's keyword search |
 | The run lock, the sync request, scheduler and worker status | `state/run.lock`, `state/sync-request`, `state/scheduler.json`, `state/worker.json` | The worker, the CLI and the web app's Sync now | The worker and the web sync panel |
 | Secrets (X session, Jev key) | The OS keychain, or `~/.config/magpie/secrets.env` as the file fallback (`packages/engine/src/secrets/`) | Connect X, `secrets set-jev`, setup | The sync run, the Jev client |
 | Per-user settings | `~/.config/magpie/`: `settings.env`, `secret-backend.json`, `x-connection.json`, `category-focus.json`, `answer-model.json` | Setup and the web settings window | The engine modules that own each file |
-| Every path above | `paths()` in `packages/engine/src/config.ts` | | Everything. No other module builds one of these paths ([ADR 0001.11](../adr/0001-engine-config.md)) |
+| The update record and its lock | `state/update.json`, `state/update.lock`, `logs/update.log` (`packages/engine/src/release/apply.ts`) | The after-pull runner | The web update notice |
+| The paths above | `paths()` in `packages/engine/src/config.ts` ([ADR 0001.11](../adr/0001-engine-config.md)), except the update files, which `release/apply.ts` names | | Everything |
 | Tuning constants (bands, limits, timeouts) | The constant groups at the top of `packages/engine/src/config.ts` | | The engine and, through `lib/engine.ts`, the web app |
 | The filter, the search and the open view | The page URL (`apps/web/src/lib/filter-url.ts`) | The corpus screen | The server page and the corpus screen |
 | Cards or Rows | The `magpie-layout` cookie | The layout switch | The server page, for the first paint |
@@ -57,5 +79,7 @@ src/lib         the snapshot reader, pure filter, search and answer logic, loade
 | Check | What it holds |
 |---|---|
 | The web app's ESLint config | Next.js and React rules |
-| `bun run lint:repo` | No code comments ([`CLAUDE.md`](../../CLAUDE.md)), and the import boundaries in `eslint-rules/boundaries.mjs` |
-| `bun run lint:docs` | ADR paths exist, entry numbers are unique, and the ADR index is complete (`docs/check.mjs`) |
+| `bun run lint:repo` | No code comments ([`CLAUDE.md`](../../CLAUDE.md)), and the import boundaries and layer orders in `eslint-rules/boundaries.mjs` |
+| `bun run lint:docs` | Paths named in the docs exist, ADR entry numbers are unique and every cited one exists, each entry's code name is in its file, and the ADR index is complete (`docs/check.mjs`) |
+| `bun run typecheck` | Types, unused code in the engine, and the engine names that the web app imports as types |
+| `bun run test` | Behaviour, plus three contract tests: the lint rule's own tests, the parity of the skill's search text with the engine's, and the names that `bin` takes from `src` |

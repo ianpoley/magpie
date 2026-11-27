@@ -10,8 +10,9 @@ function importTarget(specifier, filename, cwd, aliases) {
 
 const matchesAny = (patterns, text) => patterns.some((pattern) => new RegExp(pattern).test(text));
 
-function zoneVerdict(zone, target, typeOnly) {
+function zoneVerdict(zone, target, typeOnly, dynamic) {
   if (typeOnly && zone.allowTypeImports) return null;
+  if (dynamic && zone.allowDynamicImports) return null;
   if (zone.allow && !matchesAny(zone.allow, target)) return zone.message;
   if (zone.deny && matchesAny(zone.deny, target)) return zone.message;
   return null;
@@ -19,10 +20,7 @@ function zoneVerdict(zone, target, typeOnly) {
 
 const layerOf = (stack, path) => stack.order.findIndex((layer) => matchesAny(layer, path));
 
-const isTypeOnly = (node) =>
-  node.importKind === "type" ||
-  node.exportKind === "type" ||
-  (node.type === "ImportDeclaration" && node.specifiers.length > 0 && node.specifiers.every((specifier) => specifier.importKind === "type"));
+const isTypeOnly = (node) => node.importKind === "type" || node.exportKind === "type";
 
 const patternList = { type: "array", items: { type: "string" }, minItems: 1 };
 
@@ -68,6 +66,7 @@ export default {
                 allow: patternList,
                 deny: patternList,
                 allowTypeImports: { type: "boolean" },
+                allowDynamicImports: { type: "boolean" },
                 message: { type: "string" },
               },
             },
@@ -88,7 +87,7 @@ export default {
       const target = importTarget(source.value, context.filename, context.cwd, aliases);
       const typeOnly = isTypeOnly(node);
       for (const zone of applicable) {
-        const message = zoneVerdict(zone, target, typeOnly);
+        const message = zoneVerdict(zone, target, typeOnly, node.type === "ImportExpression");
         if (message !== null) context.report({ node: source, messageId: "boundary", data: { zone: zone.name, target, message } });
       }
       for (const { stack, layer } of stacked) {

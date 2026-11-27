@@ -59,7 +59,7 @@ The Claude CLI is spawned by this absolute path, so nothing has to put it on PAT
 
 #### 0001.11 `paths`
 
-`paths()` says where things live on disk. It reads the environment each time it is called, not when the module loads, so a test can set the overrides before the first call.
+`paths()` says where things live on disk. It reads the environment each time it is called, not when the module loads, so a test can set the overrides before it calls.
 
 | Variable | What it moves | Default |
 |---|---|---|
@@ -68,5 +68,7 @@ The Claude CLI is spawned by this absolute path, so nothing has to put it on PAT
 | `MAGPIE_STORE` | The store file | `<root>/state/corpus.sqlite` |
 | `MAGPIE_CONFIG_DIR` | The per-user config and the secrets file | `~/.config/magpie` |
 | `BIRDCLAW_HOME` | Birdclaw's own home (0001.2) | `~/.birdclaw` |
+
+[Original comment](https://github.com/ianpoley/magpie/blob/e38abbf8770cbf5eea76edf7d9558ec1f1ad8579/packages/engine/src/config.ts#L164-L174)
 
 This entry was the last code comment in the repo. It moved here on 2026-11-27, and `eslint-suppressions.json`, the list of comments still waiting to move, was deleted with it.

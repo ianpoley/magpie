@@ -25,10 +25,10 @@ Existing sets: `lib/home-debug-flags.ts` (setup step, saved posts, sync state, s
 
 ### 1. Declare the set at module scope
 
-Create or extend a `*-debug-flags.ts` beside the component. It must be a plain `.ts` module with relative `.ts` imports (no `@/`, no `"use client"`), so server pages, client components and `node --test` can all import it. Define the set at module scope: registration keys off the set's identity.
+Create or extend a `*-debug-flags.ts` in `apps/web/src/lib/`. It must be a plain `.ts` module with relative `.ts` imports (no `@/`, no `"use client"`), so server pages, client components and `node --test` can all import it. Define the set at module scope: registration keys off the set's identity.
 
 ```ts
-import { defineDebugFlags } from "../lib/debug-flags/define.ts";
+import { defineDebugFlags } from "./debug-flags/define.ts";
 
 const ROLES = ["viewer", "editor"] as const;
 

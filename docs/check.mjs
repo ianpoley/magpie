@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -6,14 +6,22 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const adrDir = "docs/adr";
 
 const REPO_PATH = /`((?:apps|packages|docs|eslint-rules|\.claude|\.github)\/[A-Za-z0-9_.@/-]+)`/g;
-const GENERATED = /(^|\/)\.next(-[ab]|-active)?(\/|$)/;
-const ENTRY_ID = /^#### (\d{4})\.(\d+)\b/gm;
+const GENERATED = /(^|\/)(\.next(-[ab]|-active)?|node_modules)(\/|$)/;
 const ADR_FILE = /^(\d{4})-.+\.md$/;
+const SECTION = /^### (.+)$/;
+const ENTRY = /^#### (\d{4})\.(\d+)\b(?: `([^`]+)`)?/;
+const CITED_ID = /(?<![\w.])(\d{4})\.(\d+)(?![\w]|\.\d)/g;
+const BACKTICKED = /`([^`]+)`/g;
+const CODE_NAME = /^[A-Za-z_$][\w$]*/;
+const LOOKS_LIKE_CODE = /[a-z][A-Z]|_|^[A-Z0-9]+$/;
 
 const read = (path) => readFileSync(join(root, path), "utf8");
+const isFile = (path) => existsSync(join(root, path)) && statSync(join(root, path)).isFile();
 const markdownIn = (dir) => readdirSync(join(root, dir)).filter((name) => name.endsWith(".md")).map((name) => `${dir}/${name}`);
+const skillsIn = (dir) => readdirSync(join(root, dir)).map((name) => `${dir}/${name}/SKILL.md`).filter(isFile);
 
 const adrFiles = markdownIn(adrDir).filter((path) => ADR_FILE.test(path.slice(adrDir.length + 1)));
+const adrNumber = (path) => ADR_FILE.exec(path.slice(adrDir.length + 1))[1];
 const liveDocs = [
   ...markdownIn(adrDir),
   ...markdownIn("docs"),
@@ -21,10 +29,14 @@ const liveDocs = [
   "apps/web/README.md",
   "apps/web/DESIGN.md",
   ...markdownIn("packages/engine"),
+  ...skillsIn(".claude/skills"),
+  "packages/skill/SKILL.md",
+  "packages/mcp/skills/magpie/SKILL.md",
   "README.md",
   "CLAUDE.md",
   "CONCEPTS.md",
 ];
+const citingFiles = [...liveDocs, "eslint-rules/boundaries.mjs"];
 
 const problems = [];
 
@@ -34,14 +46,37 @@ for (const doc of liveDocs) {
   }
 }
 
-const seen = new Map();
+const numbers = new Map();
 for (const file of adrFiles) {
-  const number = ADR_FILE.exec(file.slice(adrDir.length + 1))[1];
-  for (const [, prefix, entry] of read(file).matchAll(ENTRY_ID)) {
-    const id = `${prefix}.${entry}`;
-    if (prefix !== number) problems.push(`${file} holds entry ${id}, which belongs to ADR ${prefix}.`);
-    if (seen.has(id)) problems.push(`Entry ${id} appears twice (${[...new Set([seen.get(id), file])].join(" and ")}). Give the later one the next free number.`);
-    seen.set(id, file);
+  if (numbers.has(adrNumber(file))) problems.push(`${numbers.get(adrNumber(file))} and ${file} share the ADR number ${adrNumber(file)}.`);
+  numbers.set(adrNumber(file), file);
+}
+
+const entries = new Map();
+for (const file of adrFiles) {
+  let sectionFiles = [];
+  for (const line of read(file).split("\n")) {
+    const section = SECTION.exec(line);
+    if (section) sectionFiles = [...section[1].matchAll(BACKTICKED)].map(([, path]) => path).filter(isFile);
+    const entry = ENTRY.exec(line);
+    if (!entry) continue;
+    const [, prefix, number, title] = entry;
+    const id = `${prefix}.${number}`;
+    if (prefix !== adrNumber(file)) problems.push(`${file} holds entry ${id}, which belongs to ADR ${prefix}.`);
+    if (entries.has(id)) problems.push(`Entry ${id} appears twice (${[...new Set([entries.get(id), file])].join(" and ")}). Give the later one the next free number.`);
+    entries.set(id, file);
+    const name = CODE_NAME.exec(title ?? "")?.[0];
+    if (!name || !LOOKS_LIKE_CODE.test(name) || sectionFiles.length === 0) continue;
+    const named = new RegExp(`(?<![\\w$])${name.replaceAll("$", "\\$")}(?![\\w$])`);
+    if (!sectionFiles.some((path) => named.test(read(path)))) {
+      problems.push(`${file}: entry ${id} is about \`${name}\`, but ${sectionFiles.join(" and ")} does not contain that name. Move the entry under the file that does, rename it, or delete it.`);
+    }
+  }
+}
+
+for (const doc of citingFiles) {
+  for (const [, prefix, number] of read(doc).matchAll(CITED_ID)) {
+    if (numbers.has(prefix) && !entries.has(`${prefix}.${number}`)) problems.push(`${doc} cites ${prefix}.${number}, which is not an entry in ${numbers.get(prefix)}.`);
   }
 }
 
