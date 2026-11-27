@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { MAX_QUERY_CHARS, type AskState } from "@/lib/ask";
 import { DEFAULT_FILTER } from "@/lib/filter";
+import type { LinkedView } from "@/lib/filter-url";
 import { formatCount, plural } from "@/lib/format";
 import type { Area, FilterState, Post, Sort, TimeRange, Topic } from "@/lib/types";
 
@@ -19,7 +20,6 @@ import { menuContent, menuItem } from "./styles";
 import { Tip } from "./tip";
 
 export type SearchMode = "search" | "find" | "ask";
-export type View = "posts" | "resources";
 
 export const SEARCH_INPUT_ID = "post-search";
 
@@ -82,8 +82,8 @@ export type PageHeaderProps = {
   onMediaOnly: (mediaOnly: boolean) => void;
   layout: PostLayout;
   onLayout: (layout: PostLayout) => void;
-  view: View;
-  onView: (view: View) => void;
+  view: LinkedView;
+  onView: (view: LinkedView) => void;
   posts: Post[];
   bookmarked: number;
   liked: number;
@@ -183,7 +183,7 @@ function announcement(h: PageHeaderProps): string {
 function Switches({ h }: { h: PageHeaderProps }) {
   return (
     <div className="ml-auto flex shrink-0 items-center gap-3">
-      <SegmentedControl aria-label="View" value={h.view} onValueChange={(next) => next && h.onView(next as View)} className="shrink-0 gap-2 border-0 bg-transparent p-0">
+      <SegmentedControl aria-label="View" value={h.view} onValueChange={(next) => next && h.onView(next as LinkedView)} className="shrink-0 gap-2 border-0 bg-transparent p-0">
         <SegmentedControlIndicator className="rounded-none bg-transparent bg-none shadow-[inset_0_-2px_0_var(--color-ink)]" />
         <SegmentedControlItem value="posts" className={TAB}>
           Posts
