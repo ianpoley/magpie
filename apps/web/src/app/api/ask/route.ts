@@ -1,13 +1,13 @@
 import { existsSync } from "node:fs";
 
-import { askPosts, cleanQuery, isSameOriginJson, readAskPosts, type AskPost, type AskRecord } from "@/lib/ask";
+import { askPosts, cleanQuery, readAskPosts, type AskPost } from "@/lib/ask";
 import { engineConfig, engineJev, engineQuestions, engineStore } from "@/lib/engine";
 import { errorName } from "@/lib/error-name";
-
-const refuse = (status: number, message: string): Response => Response.json({ message }, { status });
+import { ndjsonLine, ndjsonResponse } from "@/lib/ndjson";
+import { isSameOriginJson, refuse, refuseForeign } from "@/lib/request-guard";
 
 export async function POST(request: Request): Promise<Response> {
-  if (!isSameOriginJson(request.headers)) return refuse(403, "This search did not come from the app.");
+  if (!isSameOriginJson(request.headers)) return refuseForeign("search");
   let body: unknown;
   try {
     body = await request.json();
@@ -59,19 +59,15 @@ export async function POST(request: Request): Promise<Response> {
     abort.signal,
   );
 
-  const encoder = new TextEncoder();
-  const line = (record: AskRecord): Uint8Array => encoder.encode(`${JSON.stringify(record)}\n`);
   const stream = new ReadableStream<Uint8Array>({
     async pull(controller) {
       const { value, done } = await records.next();
       if (done || abort.signal.aborted) controller.close();
-      else controller.enqueue(line(value));
+      else controller.enqueue(ndjsonLine(value));
     },
     cancel() {
       abort.abort();
     },
   });
-  return new Response(stream, {
-    headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" },
-  });
+  return ndjsonResponse(stream);
 }

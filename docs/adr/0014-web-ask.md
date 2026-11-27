@@ -39,7 +39,7 @@ Plain Enter re-runs an open Find topic or Ask only once its words have been edit
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/page-header.tsx#L105)
 
-### `apps/web/src/lib/ask.ts`
+### `apps/web/src/lib/request-guard.ts`
 
 #### 0014.5 `isLoopbackHost`
 
@@ -52,6 +52,14 @@ True when a `Host` header names this machine, on any port. A page elsewhere that
 True when a request can only have come from the app's own page or from a local script. A page on another site can post without asking only if the body is not declared as JSON, and a browser names where a request began. A page that points its own name at this machine passes both, so the app must also have been addressed as this machine.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/lib/ask.ts#L38-L44)
+
+#### 0014.21 `request-guard.ts and ndjson.ts (modules)`
+
+The two guards, the 403 they answer with and the JSON refusal are one module, because the proxy and five routes use them and only two of those routes are Ask. Until 2026-11-27 they lived in `lib/ask.ts`, so the sync and update routes imported the Ask module to check a header, and each route wrote its own refusal.
+
+`lib/ndjson.ts` holds the one reader and the one writer for the line-per-record streams that `/api/ask` and `/api/answer` send. Each end had its own copy of both.
+
+### `apps/web/src/lib/ask.ts`
 
 #### 0014.7 `askPosts`
 

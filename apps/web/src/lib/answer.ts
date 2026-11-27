@@ -2,6 +2,7 @@ import type { AnswerEffort } from "@magpie/engine/src/claude/answer-model.ts";
 
 import { answerText, FOLLOW_UPS_INSTRUCTION, parsePartialJson, PLAIN_STYLE, SHAPE_INSTRUCTIONS, toAnswer, type Answer, type Intent } from "./answer-shapes.ts";
 import { cleanQuery } from "./ask.ts";
+import { readNdjson } from "./ndjson.ts";
 
 export * from "./answer-shapes.ts";
 
@@ -81,24 +82,6 @@ export function partialAnswer(json: string, start: AnswerStart): Answer | null {
   return toAnswer(parsePartialJson(json), start.intent, start.refs, { read: start.read, model: start.model }, true);
 }
 
-async function* readAnswerStream(body: ReadableStream<Uint8Array>): AsyncGenerator<AnswerRecord> {
-  const reader = body.getReader();
-  const decoder = new TextDecoder();
-  let buffered = "";
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      buffered += done ? decoder.decode() : decoder.decode(value, { stream: true });
-      const lines = buffered.split("\n");
-      buffered = done ? "" : (lines.pop() ?? "");
-      for (const line of lines) if (line.trim() !== "") yield JSON.parse(line) as AnswerRecord;
-      if (done) break;
-    }
-  } finally {
-    reader.cancel().catch(() => {});
-  }
-}
-
 export type TurnStatus = "writing" | "done" | "few" | "unavailable" | "failed";
 
 export type Turn = { question: string; status: TurnStatus; answer: Answer | null };
@@ -147,7 +130,7 @@ export function createChatRunner(send: (request: AnswerRequest, signal: AbortSig
       const response = await send({ query: state.root, postIds: readIds, thread, followUp: earlier.length === 0 ? null : asked }, abort.signal);
       if (!current()) return;
       if (!response.ok || !response.body) throw new Error("refused");
-      for await (const record of readAnswerStream(response.body)) {
+      for await (const record of readNdjson<AnswerRecord>(response.body)) {
         if (!current()) return;
         if (record.type === "start") {
           start = { refs: record.refs, read: record.read, intent: record.intent, model: record.model };
