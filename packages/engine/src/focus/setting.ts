@@ -1,10 +1,8 @@
-import { mkdirSync } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
-import { dirname } from 'node:path';
 
 import { paths } from '../config.ts';
 import type { Paths } from '../config.ts';
-import { readJsonObject, updateJson } from '../sync/state.ts';
+import { readJsonObject, writeJson } from '../json-file.ts';
 
 export type FocusMode = 'all' | 'focus';
 export type FocusSetting = { mode: FocusMode; focus: string };
@@ -33,6 +31,5 @@ export function writeFocus(path: string, setting: FocusSetting): void {
   if (!isMode(setting.mode)) throw new Error(`Category focus mode must be "all" or "focus", not ${JSON.stringify(setting.mode)}.`);
   const focus = setting.focus.trim();
   if (setting.mode === 'focus' && focus === '') throw new Error('Category focus needs a description of what to focus on.');
-  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
-  updateJson(path, () => ({ mode: setting.mode, focus }));
+  writeJson(path, { mode: setting.mode, focus }, { ownerOnlyDir: true });
 }

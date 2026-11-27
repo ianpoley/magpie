@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 
 import { SECRETS, paths, secretSettings } from '../config.ts';
+import { readJsonObject, writeJson } from '../json-file.ts';
 import { readSecrets } from '../secrets.ts';
 import { fileBackend, secretToolBackend, securityBackend } from './backends.ts';
 import type { SecretBackend, SecretFailure } from './backends.ts';
@@ -77,19 +77,13 @@ function decode<N extends SecretName>(name: N, text: string): SecretRead<Secrets
 }
 
 function readRecord(path: string): BackendName | null {
-  try {
-    const backend = (JSON.parse(readFileSync(path, 'utf8')) as { backend?: unknown }).backend;
-    return backend === 'keychain' || backend === 'file' ? backend : null;
-  } catch {
-    return null;
-  }
+  const backend = readJsonObject(path).backend;
+  return backend === 'keychain' || backend === 'file' ? backend : null;
 }
 
-function writeRecord(dir: string, path: string, backend: BackendName): { ok: true } | SecretFailure {
+function writeRecord(path: string, backend: BackendName): { ok: true } | SecretFailure {
   try {
-    mkdirSync(dir, { recursive: true, mode: 0o700 });
-    writeFileSync(`${path}.tmp`, `${JSON.stringify({ backend, chosenAt: new Date().toISOString() })}\n`);
-    renameSync(`${path}.tmp`, path);
+    writeJson(path, { backend, chosenAt: new Date().toISOString() }, { ownerOnlyDir: true });
     return { ok: true };
   } catch (error) {
     return {
@@ -128,7 +122,7 @@ export function createSecretStore(options: SecretStoreOptions = {}): SecretStore
   const env = options.env ?? process.env;
   const platform = options.platform ?? process.platform;
   const timeoutMs = options.timeoutMs ?? SECRETS.timeoutMs;
-  const { configDir, secrets, secretBackend } = paths(env);
+  const { secrets, secretBackend } = paths(env);
   const { keychainService, forceFileBackend } = secretSettings(env);
   const file = fileBackend({ path: secrets });
 
@@ -188,7 +182,7 @@ export function createSecretStore(options: SecretStoreOptions = {}): SecretStore
           if (os !== null && 'ok' in os) return os;
         }
         backend = os !== null && (await probe(os)).ok ? 'keychain' : 'file';
-        const saved = writeRecord(configDir, secretBackend, backend);
+        const saved = writeRecord(secretBackend, backend);
         if (!saved.ok) return saved;
       }
       const target = active(backend);
