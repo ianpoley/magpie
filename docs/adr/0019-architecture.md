@@ -90,7 +90,17 @@ The table calls this a stack. It differs from a zone in one way: a file under `p
 
 An `import type` may point either way. `claude/` and `evolve/` take the `FocusSetting` type from `focus/`, and that form loads no code (0019.1).
 
-Before 2026-11-27 imports in three files pointed the wrong way, and each file made a cycle between directories. `claude/answer-model.ts` and `focus/setting.ts` imported `sync/state.ts` to write a JSON file. That code is now `json-file.ts` (0003.31). `store/edits.ts` imported the undo code and `confidentPostIds` from `evolve/`. The undo entry points `listUndo` and `undoChange` now live with the undo code in `evolve/undo.ts`, and `confidentPostIds`, a query on the membership view, lives in `store/membership.ts`. No file-level cycle ever existed, so nothing failed at run time. The cost was that no directory could be read or changed without the ones above it.
+Before 2026-11-27 imports in three files pointed the wrong way, and each file made a cycle between directories. `claude/answer-model.ts` and `focus/setting.ts` imported `sync/state.ts` to write a JSON file. That code is now `json-file.ts` (0003.31). `store/edits.ts` imported the undo code and `confidentPostIds` from `evolve/`. The undo entry points `listUndo` and `undoChange` now live with the undo code in `evolve/undo.ts`, and `confidentPostIds`, a query on the membership view, lives in `store/confident-posts.ts` (0019.11 says why it has a file of its own). No file-level cycle ever existed, so nothing failed at run time. The cost was that no directory could be read or changed without the ones above it.
+
+### `apps/web/src/lib/engine.ts`, `packages/engine/bin/run-cli.mjs`
+
+#### 0019.11 `a pull reaches a running service before the restart`
+
+The services run the code in the clone. `git pull` changes the files at once, and the services restart a minute or two later, when the update has been applied (0009.31). Until then a running process holds the modules it has already loaded and reads the new file for any module it loads for the first time. Two places load modules late: the loaders in `lib/engine.ts`, which the web server calls on first use, and the dependencies that `run-cli.mjs` builds for each run in the worker.
+
+So a module that is loaded late must not need a new export from a module that the process probably holds already. The new copy of the late module then asks the old copy of the other for a name it does not have, and the import fails until the restart. `config.ts`, `util.ts`, `store/db.ts`, `store/schema.ts` and `store/membership.ts` are held by every web server from its first page.
+
+A review found one case in this run. `store/edits.ts`, which the web server loads on the first edit, took `confidentPostIds` from `store/membership.ts`, where the function had just been added. The function now has its own file, which no running process can hold. No check enforces this rule, because it depends on what a process has loaded. A reviewer of a change to the engine must ask the question.
 
 ### `packages/engine/tsconfig.json`, `apps/web/package.json`
 

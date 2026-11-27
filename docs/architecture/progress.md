@@ -13,6 +13,8 @@ The goal is a codebase where each rule, definition and responsibility has one ho
 - Frozen contracts: the SQL in `BASELINE` and `MEMBERSHIP_VIEWS`, env var names, CLI exit codes (ADR 0011), config and state file names and shapes, MCP tool names and result shapes, and the skill's golden output.
 - An ADR entry changes in the same commit as its code. After a move or rename, search `docs/`, the READMEs, `DESIGN.md` and `.claude/skills` for the old path.
 - A product decision, a large architecture change or a breaking migration goes to the ledger as a decision. The run does not make it.
+- A module that a running service loads late must not need a new export from a module the service already holds (ADR 0019.11). Put the new export in a new file.
+- Every time in the ledger comes from `date -u`, and every count from a command.
 
 ## Baseline (2026-11-27)
 
