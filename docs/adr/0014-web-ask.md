@@ -111,10 +111,10 @@ Each post line carries the date it was written, and the prompt says to go with t
 
 The route reads posts in the order the client sent them until 400,000 characters, with up to `ASK.answerCharLimit` (8,000) characters of each post. Jev still judges posts at 1,500. Measured on 2026-11-22: a 40-post cap dropped most confident matches (139 of them for one question), and Claude read 505 posts in under 20 seconds and cited posts past rank 40. The budget is in characters, not posts, so a corpus of long posts and one of short posts cost about the same. Every selectable model has a 1M-token context, so 400,000 characters fits each.
 
-
 #### 0014.22 `readAnswerPosts`
 
 Reads the posts for one answer: it numbers them `p1`, `p2` in the order asked, leaves out a post that is removed or unknown, stops at the budget (0014.17) and keeps the sent and the full text of each for the quote check (0014.18). It lived inside the `/api/answer` route until 2026-11-27, where no test could reach it. It is now in the lib with two tests on a scratch store, and the route opens the store, calls it and closes the store.
+
 ### `apps/web/src/lib/answer-shapes.ts`
 
 #### 0014.13 `parsePartialJson`

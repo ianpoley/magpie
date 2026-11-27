@@ -139,7 +139,7 @@ A follow-up scrolls inside the conversation only. `scrollIntoView` would also sc
 
 Reads each key the way the server does (first value wins), so a URL with a repeated key seeds and re-reads to the same selection. It reads the address through `queryValues` in `lib/filter-url.ts`, which gives every value of a key as the server's query does, and the parser takes the first. The screen names no URL key itself.
 
-`useAddressSync` is the one place that writes the address and listens for Back and Forward. The screen gives it the query to show and a callback, and the hook calls the callback with the selection and the view that the address now holds. A change of selection adds a history entry, and typing a search replaces the current one.
+`useAddressSync` is the one place that writes the filter and the view into the address and listens for Back and Forward. The debug flags write their own keys (0015.124). The screen gives it the query to show and a callback, and the hook calls the callback with the selection and the view that the address now holds. A change of selection adds a history entry, and typing a search replaces the current one.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L187-L188)
 

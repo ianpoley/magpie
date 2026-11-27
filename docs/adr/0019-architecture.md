@@ -98,9 +98,14 @@ Before 2026-11-27 imports in three files pointed the wrong way, and each file ma
 
 The services run the code in the clone. `git pull` changes the files at once, and the services restart a minute or two later, when the update has been applied (0009.31). Until then a running process holds the modules it has already loaded and reads the new file for any module it loads for the first time. Two places load modules late: the loaders in `lib/engine.ts`, which the web server calls on first use, and the dependencies that `run-cli.mjs` builds for each run in the worker.
 
-So a module that is loaded late must not need a new export from a module that the process probably holds already. The new copy of the late module then asks the old copy of the other for a name it does not have, and the import fails until the restart. `config.ts`, `util.ts`, `store/db.ts`, `store/schema.ts` and `store/membership.ts` are held by every web server from its first page.
+So a module that is loaded late must work with the previous version of every module that the process already holds. It must not need a new export from one, and it must not need a new field on something one exports. Otherwise the new copy of the late module asks the old copy of the other for a name it does not have, and the import or the call fails until the restart. The reverse holds too: a module behind a loader must keep every name that the previous build of the web app takes from it.
 
-A review found one case in this run. `store/edits.ts`, which the web server loads on the first edit, took `confidentPostIds` from `store/membership.ts`, where the function had just been added. The function now has its own file, which no running process can hold. No check enforces this rule, because it depends on what a process has loaded. A reviewer of a change to the engine must ask the question.
+What a process holds:
+
+- The web server holds, from its first page, everything behind the loaders that the page calls (`engineStore`, `engineConfig`, `engineFocus`, `engineSkillLink`, `engineSecrets`, `engineAnswerModel`, `engineSyncState`, `engineLock`): `config.ts`, `util.ts`, `json-file.ts`, `lock.ts`, `secrets.ts`, `store/db.ts`, `store/schema.ts`, `store/membership.ts`, `sync/state.ts`, `secrets/store.ts`, `secrets/backends.ts`, `focus/setting.ts`, `claude/answer-model.ts` and `setup/skill-link.ts`. The modules behind the other loaders come late: the edits, Jev, the questions, Birdclaw, the re-sort, the Claude CLI and the update.
+- The worker holds almost the whole engine from its start. Only `jev/client.ts` and `links/http.ts` come late, with each run.
+
+A review found one case in this run. `store/edits.ts`, which the web server loads on the first edit, took `confidentPostIds` from `store/membership.ts`, where the function had just been added. The function now has its own file, which no running process can hold. A reviewer then held the base version of each loader's modules, swapped in this branch and imported the rest: no import fails. No check in the repo enforces this rule yet, because it compares two versions of the code. A reviewer of a change to the engine must ask the question.
 
 ### `packages/engine/tsconfig.json`, `apps/web/package.json`
 

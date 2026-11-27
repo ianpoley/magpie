@@ -262,14 +262,20 @@ test("reading stops at the character budget but always takes the first post, and
   seedPost(db, "1", { text: "a".repeat(300) });
   seedPost(db, "2", { text: "b".repeat(300) });
   seedPost(db, "3", { text: "c".repeat(300) });
+  seedPost(db, "4", { text: "d" });
+  seedLink(db, "4", "https://t.co/one", { status: "resolved", host: "one.example", title: "One", description: "First page" });
+  seedLink(db, "4", "https://t.co/two", { status: "resolved", host: "two.example", title: "Two", description: "Second page" });
+  const refs = (ids: string[], budget: number) => readAnswerPosts(db, ids, readPostContent, 1_000, budget).refs;
+  const size = readAnswerPosts(db, ["1"], readPostContent, 1_000).posts[0].length;
 
-  const one = readAnswerPosts(db, ["1", "2", "3"], readPostContent, 1_000, 10);
-  assert.deepEqual(one.refs, { p1: "1" });
-
-  const two = readAnswerPosts(db, ["1", "2", "3"], readPostContent, 1_000, 800);
-  assert.deepEqual(two.refs, { p1: "1", p2: "2" });
+  assert.deepEqual(refs(["1", "2", "3"], 10), { p1: "1" });
+  assert.deepEqual(refs(["1", "2", "3"], size * 2), { p1: "1", p2: "2" });
+  assert.deepEqual(refs(["1", "2", "4"], size * 2 - 1), { p1: "1" });
 
   const cut = readAnswerPosts(db, ["1"], readPostContent, 100);
   assert.equal(cut.sources.get("1")?.sent.length, 100);
   assert.equal(cut.sources.get("1")?.full.length, 300);
+
+  const linked = readAnswerPosts(db, ["4"], readPostContent, 1_000);
+  assert.equal(linked.sources.get("4")?.sent, "d\none.example\nOne\nFirst page\ntwo.example\nTwo\nSecond page");
 });
