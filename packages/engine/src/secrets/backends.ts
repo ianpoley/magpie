@@ -6,8 +6,8 @@ import { parseSecrets } from '../secrets.ts';
 
 export type SecretFailure = { ok: false; reason: 'locked' | 'unavailable' | 'invalid'; message: string };
 
-export type BackendRead = { ok: true; value: string | null } | SecretFailure;
-export type BackendWrite = { ok: true } | SecretFailure;
+type BackendRead = { ok: true; value: string | null } | SecretFailure;
+type BackendWrite = { ok: true } | SecretFailure;
 
 export interface SecretBackend {
   get(account: string): Promise<BackendRead>;

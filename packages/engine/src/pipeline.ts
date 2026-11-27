@@ -14,7 +14,7 @@ import type { Store } from './store/db.ts';
 import { syncBands } from './store/membership.ts';
 import { MESSAGE_MAX_CHARS, errorText } from './util.ts';
 
-export type ExportFiles = {
+type ExportFiles = {
   bookmarksExport: string;
   likesExport: string;
 };

@@ -9,12 +9,12 @@ import { UNTRUSTED_NOTICE, cleanLabel } from './sanitize.ts';
 import { candidateTopicsSchema, categoryListSchema } from './schemas.ts';
 import type { CandidateTopics, CategoryList } from './schemas.ts';
 
-export type DiscoveryResult =
+type DiscoveryResult =
   | { status: 'created'; areas: number; topics: number; posts: number; changeId: number }
   | { status: 'skipped'; reason: 'topics_exist' | 'no_posts' }
   | { status: 'failed'; failure: ClaudeFailure };
 
-export const INITIAL_CHANGE_KIND = 'initial';
+const INITIAL_CHANGE_KIND = 'initial';
 
 type DiscoveryPost = { text: string; quoted?: string; links?: string[] };
 type NewArea = { name: string; hidden: boolean; topics: { name: string; definition: string }[] };

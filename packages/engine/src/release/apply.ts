@@ -40,7 +40,7 @@ export function hookSkipReason(hook: string, args: string[], checkout: Checkout)
   return behindReason(checkout);
 }
 
-export function readApplyRecord(path: string): ApplyRecord | null {
+function readApplyRecord(path: string): ApplyRecord | null {
   const record = readJsonObject(path);
   return typeof record.state === 'string' && typeof record.target === 'string' ? (record as ApplyRecord) : null;
 }

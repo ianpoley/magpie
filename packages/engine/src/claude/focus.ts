@@ -4,7 +4,7 @@ import type { Store } from '../store/db.ts';
 export const IN_FOCUS_RULE =
   'Set "in_focus" to true for an area inside this person\'s focus and false for an area outside it.';
 
-export function ownerExamples(db: Store): { shown: string[]; hidden: string[] } {
+function ownerExamples(db: Store): { shown: string[]; hidden: string[] } {
   const examples = { shown: [] as string[], hidden: [] as string[] };
   const rows = db
     .prepare(

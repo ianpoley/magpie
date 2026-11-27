@@ -10,7 +10,7 @@ export type PostContent = {
   linked_pages?: LinkedPage[];
 };
 
-export type PostSource = {
+type PostSource = {
   text: string;
   quotedText?: string | null;
   links?: { host: string | null; title: string | null; description: string | null }[];
@@ -97,7 +97,7 @@ const ABOUT_TOPIC = {
 
 export const topicQuestionId = (topicId: number): string => `topic_${topicId}`;
 
-export function topicQuestion(topic: Pick<TopicDefinition, 'name' | 'definition'>): JevQuestion {
+function topicQuestion(topic: Pick<TopicDefinition, 'name' | 'definition'>): JevQuestion {
   return {
     instructions: {
       topic: { name: topic.name, definition: topic.definition },

@@ -1,7 +1,7 @@
 import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const WEB_BUILDS = ['.next-a', '.next-b'] as const;
+const WEB_BUILDS = ['.next-a', '.next-b'] as const;
 const LEGACY_WEB_BUILD = '.next';
 
 export const webDir = (codeRoot: string) => join(codeRoot, 'apps', 'web');

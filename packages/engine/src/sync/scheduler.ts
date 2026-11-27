@@ -12,7 +12,7 @@ export type ScheduleInput = {
   lastBusyAt: Date | null;
 };
 
-export type Decision = {
+type Decision = {
   run: 'request' | 'schedule' | null;
   dropRequest: boolean;
   schedule: ScheduleStatus;
