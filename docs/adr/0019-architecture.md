@@ -112,6 +112,16 @@ Before 2026-11-27 both were warnings at most, and the root lint ran with `--quie
 
 A parameter that an interface requires but a function does not read starts with an underscore.
 
+### `eslint.config.mjs`
+
+#### 0019.12 `MAGPIE_ variables have one reader`
+
+Code in the engine, the MCP server and the web app reads a `MAGPIE_` environment variable through `setting()` in `packages/engine/src/config.ts`, and usually through `paths()`, `xTools()` or `secretSettings()` there. The lint fails on `process.env.MAGPIE_…` and `env.MAGPIE_…` anywhere else in those three, so a new variable is added in one file and ADR 0001.11 can list every one.
+
+Two files are outside the rule, each for a reason. `packages/skill/corpus.mjs` reads `MAGPIE_STORE` and `MAGPIE_DIR` itself, because the skill imports nothing from the engine (0019.2). `apps/web/next.config.ts` reads `MAGPIE_NEXT_DIST` itself, because Next.js loads that file before any engine code.
+
+Until 2026-11-27 `bin/magpie.mjs` read `MAGPIE_BUN` directly. It now calls `setting()`.
+
 ### `docs/check.mjs`
 
 #### 0019.8 `the docs check`
