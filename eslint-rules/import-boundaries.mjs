@@ -49,6 +49,7 @@ export default {
                 name: { type: "string" },
                 within: patternList,
                 order: { type: "array", items: patternList, minItems: 2 },
+                allowTypeImports: { type: "boolean" },
                 message: { type: "string" },
               },
             },
@@ -91,7 +92,7 @@ export default {
         if (message !== null) context.report({ node: source, messageId: "boundary", data: { zone: zone.name, target, message } });
       }
       for (const { stack, layer } of stacked) {
-        if (typeOnly || layer === -1 || layerOf(stack, target) <= layer) continue;
+        if ((typeOnly && stack.allowTypeImports) || layer === -1 || layerOf(stack, target) <= layer) continue;
         context.report({ node: source, messageId: "boundary", data: { zone: stack.name, target, message: stack.message } });
       }
     };
