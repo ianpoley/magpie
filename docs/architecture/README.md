@@ -54,7 +54,7 @@ src/app/actions.ts      the server actions that components call
 src/lib                 the snapshot reader, pure filter, search, format and answer logic, loaders for engine code
 ```
 
-A file imports from its own layer and the ones below it. `src/lib` holds no React, UI SDK or icon import, so `node --test` can run it. A new directory under `src` fails the lint until it has a layer. The page loads one snapshot of the store on the server, and every filter then runs in the browser over that snapshot.
+A file imports from its own layer and the ones below it. `src/lib` holds no React, UI SDK or icon import, so `node --test` can run it. A new directory under `src` fails the lint until it has a layer. The engine modules that the web app loads at run time are the loaders in `src/lib/engine.ts`, and no other file may add one. The page loads one snapshot of the store on the server, and every filter then runs in the browser over that snapshot.
 
 ## Where state lives
 
@@ -70,11 +70,17 @@ A file imports from its own layer and the ones below it. `src/lib` holds no Reac
 | The paths above | `paths()` in `packages/engine/src/config.ts` ([ADR 0001.11](../adr/0001-engine-config.md)), except the update files, which `release/apply.ts` names | | Everything |
 | Tuning constants (bands, limits, timeouts) | The constant groups at the top of `packages/engine/src/config.ts` | | The engine and, through `lib/engine.ts`, the web app |
 | The filter, the search and the open view | The page URL (`apps/web/src/lib/filter-url.ts`) | The corpus screen | The server page and the corpus screen |
-| Cards or Rows | The `magpie-layout` cookie | The layout switch | The server page, for the first paint |
+| Cards or Rows | The `magpie-layout` cookie (`apps/web/src/components/post-layout.ts`) | The layout switch | The server page, for the first paint |
+| Closed sidebar sections | localStorage `magpie:sidebar-closed:<id>`, copied to the `magpie-sidebar-closed` cookie so the server can render the first paint (`apps/web/src/components/sidebar-section.tsx`, `apps/web/src/components/sidebar-sections.ts`) | The section headings | The sidebar and the server page |
+| Sidebar width | localStorage `magpie:sidebar-width` (`apps/web/src/components/sidebar-width.ts`) | The resizer | The resizer and a script in the page head |
+| The dismissed update | localStorage `magpie:update-dismissed` (`apps/web/src/components/update-notice.tsx`) | The update notice | The update notice |
+| The list position to restore | sessionStorage `magpie-list-top` (`apps/web/src/components/post-list.tsx`) | The post list | The post list |
+| An Ask and its answer | Two runners, `createAskRunner` in `apps/web/src/lib/ask.ts` and `createChatRunner` in `apps/web/src/lib/answer.ts`, held by the corpus screen | The corpus screen | The page header, the list and the answer card |
+| Reactions of the flock and the mark | The `magpie` DOM event (`apps/web/src/components/magpie-events.ts`) | The corpus screen | The flock and the logo |
 
 ## The checks
 
-`bun run lint`, `bun run typecheck`, `bun run test` and `bun run build` are the gates. `bun run lint` runs three things:
+`bun run lint`, `bun run typecheck`, `bun run test` and `bun run build` are the gates. `bun run lint` runs the first three rows:
 
 | Check | What it holds |
 |---|---|
