@@ -49,6 +49,14 @@ Exits 0 when the run reached its end, even if a stage failed (the summary and th
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/bin/sync.mjs#L5-L7)
 
+### `packages/engine/test/bin-imports.test.ts`
+
+#### 0011.7 `bin takes names from src with no type check`
+
+The entry points in `bin` are plain `.mjs` files that load `src` with `await import()`. TypeScript does not check them, so a name that `src` renames or stops exporting fails only when the command runs. The test reads every `bin` file, finds each name it takes from a `src` module, and fails when the module does not export it.
+
+Type-checking `bin` with `checkJs` was tried on 2026-11-27. It raised 120 errors, and most need a JSDoc type to fix, which the comment ban does not allow. Renaming the entry points to `.ts` would break installed services and git hooks, which hold the `.mjs` paths.
+
 ### `packages/engine/src/terminal.ts`
 
 #### 0011.6 `terminal output style`
