@@ -21,8 +21,8 @@ export const zones = [
   {
     name: "The engine depends on no other workspace",
     files: ["^packages/engine/(?!test/)"],
-    allow: ["^node:", "^packages/engine/(?!test/)", "^@typesafe-ai/sdk$"],
-    message: "It imports node built-ins, its own src and bin, and the TypeSafe SDK only (ADR 0019.4).",
+    allow: ["^node:", "^packages/engine/(?!test/|node_modules/)", "^@typesafe-ai/sdk$"],
+    message: "It imports node built-ins, its own files and the TypeSafe SDK only (ADR 0019.4).",
   },
   {
     name: "The web app loads workspace code through lib/engine.ts",

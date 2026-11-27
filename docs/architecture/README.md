@@ -23,7 +23,7 @@ The engine imports no other workspace. The skill imports nothing but node built-
 
 ## Inside the engine
 
-A module imports from its own layer and the layers before it. A new file under `packages/engine/src` or `bin` fails the lint until it has a layer.
+A module imports from its own layer and the layers before it. A new top-level file or directory under `packages/engine/src` fails the lint until it has a layer.
 
 | Layer | Modules | What it is |
 |---|---|---|
@@ -77,6 +77,7 @@ A file imports from its own layer and the ones below it. `src/lib` holds no Reac
 | The list position to restore | sessionStorage `magpie-list-top` (`apps/web/src/components/post-list.tsx`) | The post list | The post list |
 | An Ask and its answer | Two runners, `createAskRunner` in `apps/web/src/lib/ask.ts` and `createChatRunner` in `apps/web/src/lib/answer.ts`, held by the corpus screen | The corpus screen | The page header, the list and the answer card |
 | Reactions of the flock and the mark | The `magpie` DOM event (`apps/web/src/components/magpie-events.ts`) | The corpus screen | The flock and the logo |
+| A request to show one post in the list | The `magpie-reveal-post` DOM event (`apps/web/src/components/post-card.tsx`) | The post window | The post list |
 
 ## The checks
 
@@ -85,7 +86,7 @@ A file imports from its own layer and the ones below it. `src/lib` holds no Reac
 | Check | What it holds |
 |---|---|
 | The web app's ESLint config | Next.js and React rules |
-| `bun run lint:repo` | No code comments ([`CLAUDE.md`](../../CLAUDE.md)), the import boundaries and layer orders in `eslint-rules/boundaries.mjs`, and no read of a `MAGPIE_` variable outside `packages/engine/src/config.ts` |
+| `bun run lint:repo` | No code comments ([`CLAUDE.md`](../../CLAUDE.md)), the import boundaries and layer orders in `eslint-rules/boundaries.mjs`, and no direct read of a `MAGPIE_` variable outside `packages/engine/src/config.ts` |
 | `bun run lint:docs` | Paths named in the docs exist, ADR entry numbers are unique and every cited one exists, each entry's code name is in its file, and the ADR index is complete (`docs/check.mjs`) |
 | `bun run typecheck` | Types, unused code in the engine, and the engine names that the web app imports as types |
 | `bun run test` | Behaviour, plus three contract tests: the lint rule's own tests, the parity of the skill's search text with the engine's, and the names that `bin` takes from `src` |
