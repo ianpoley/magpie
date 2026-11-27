@@ -3,20 +3,6 @@ import type { Store } from '../store/db.ts';
 
 export const key = (name: string): string => name.trim().toLowerCase();
 
-export function confidentPostIds(db: Store, topicIds: number[]): Map<number, string[]> {
-  const byTopic = new Map<number, string[]>(topicIds.map((id) => [id, []]));
-  if (topicIds.length === 0) return byTopic;
-  const rows = db
-    .prepare(
-      `SELECT topic_id, post_id FROM topic_membership
-       WHERE band = 'confident' AND topic_id IN (${topicIds.map(() => '?').join(', ')})
-       ORDER BY post_id`,
-    )
-    .all(...topicIds);
-  for (const row of rows) byTopic.get(Number(row.topic_id))?.push(String(row.post_id));
-  return byTopic;
-}
-
 export function suppressProposal(
   db: Store,
   proposal: { name: string; definition: string; matches: string[]; topicId: number; changeId: number },
