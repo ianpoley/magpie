@@ -56,3 +56,17 @@ Reading it: the file wins. With no file the focus reads as not chosen, and setup
 #### 0001.10 `Paths.claudeCli`
 
 The Claude CLI is spawned by this absolute path, so nothing has to put it on PATH. It is the first that exists of ~/.local/bin/claude (the native installer), ~/.claude/local/claude (the older local install), /opt/homebrew/bin/claude and /usr/local/bin/claude (Homebrew, and npm with a system Node). The services run with a fixed PATH and no shell profile, so they look in a fixed list instead of PATH; a CLI installed elsewhere, such as npm under nvm, needs MAGPIE_CLAUDE_BIN, which names another executable.
+
+#### 0001.11 `paths`
+
+`paths()` says where things live on disk. It reads the environment each time it is called, not when the module loads, so a test can set the overrides before the first call.
+
+| Variable | What it moves | Default |
+|---|---|---|
+| `MAGPIE_ROOT` | The repo root | This checkout, or the main checkout when this one is a linked git worktree, so every worktree shares one corpus, store and worker (0001.3) |
+| `MAGPIE_DATA_DIR` | The export directory | `<root>/data` |
+| `MAGPIE_STORE` | The store file | `<root>/state/corpus.sqlite` |
+| `MAGPIE_CONFIG_DIR` | The per-user config and the secrets file | `~/.config/magpie` |
+| `BIRDCLAW_HOME` | Birdclaw's own home (0001.2) | `~/.birdclaw` |
+
+This entry was the last code comment in the repo. It moved here on 2026-11-27, and `eslint-suppressions.json`, the list of comments still waiting to move, was deleted with it.
