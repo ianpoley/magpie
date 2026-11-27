@@ -47,7 +47,7 @@ export function renderPlist(spec: ServiceSpec): string {
   ].join('\n');
 }
 
-export const LAUNCHD_SETTLE = { pollMs: 250, timeoutMs: 30_000, bootstrapAttempts: 5, bootstrapGapMs: 1_000 } as const;
+const LAUNCHD_SETTLE = { pollMs: 250, timeoutMs: 30_000, bootstrapAttempts: 5, bootstrapGapMs: 1_000 } as const;
 
 export function launchd(options: { home: string; uid: number; run: Runner; sleep?: (ms: number) => Promise<unknown> }): ServiceManager {
   const { home, uid, run, sleep = delay } = options;

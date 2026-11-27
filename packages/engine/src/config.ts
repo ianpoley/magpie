@@ -219,7 +219,7 @@ export function xTools(env: Record<string, string | undefined> = process.env): {
   };
 }
 
-export type SecretSettings = {
+type SecretSettings = {
   keychainService: string;
   forceFileBackend: boolean;
 };

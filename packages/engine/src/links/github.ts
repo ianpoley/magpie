@@ -3,7 +3,7 @@ import { errorText } from '../util.ts';
 import { canonicalize, normalizeHost } from './canonical.ts';
 import type { HttpFetch } from './http.ts';
 
-export type RepoLookup =
+type RepoLookup =
   | { outcome: 'ok'; fullName: string | null; description: string | null; homepage: string | null }
   | { outcome: 'not_found' }
   | { outcome: 'rate_limited' }

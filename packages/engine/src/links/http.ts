@@ -5,7 +5,7 @@ import { isIP } from 'node:net';
 import type { LookupFunction } from 'node:net';
 import { TextDecoder } from 'node:util';
 
-export type HttpRequest = {
+type HttpRequest = {
   url: string;
   timeoutMs: number;
   maxBytes: number;

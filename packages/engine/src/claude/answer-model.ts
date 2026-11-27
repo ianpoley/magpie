@@ -12,11 +12,11 @@ export const ANSWER_MODELS = [
 
 export const ANSWER_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
 
-export type AnswerModelId = (typeof ANSWER_MODELS)[number]['id'];
+type AnswerModelId = (typeof ANSWER_MODELS)[number]['id'];
 export type AnswerEffort = (typeof ANSWER_EFFORTS)[number];
-export type AnswerModelChoice = ClaudeModelChoice & { model: AnswerModelId; effort: AnswerEffort };
+type AnswerModelChoice = ClaudeModelChoice & { model: AnswerModelId; effort: AnswerEffort };
 
-export const DEFAULT_ANSWER_MODEL: AnswerModelChoice = { model: CLAUDE.model, effort: CLAUDE.effort };
+const DEFAULT_ANSWER_MODEL: AnswerModelChoice = { model: CLAUDE.model, effort: CLAUDE.effort };
 
 export const isAnswerModel = (value: unknown): value is AnswerModelId => ANSWER_MODELS.some((model) => model.id === value);
 export const isAnswerEffort = (value: unknown): value is AnswerEffort => ANSWER_EFFORTS.some((effort) => effort === value);

@@ -20,9 +20,9 @@ import {
 } from './state.ts';
 import type { AttemptResult, LastAttempt } from './state.ts';
 
-export type WorkerFiles = Pick<Paths, 'lock' | 'schedulerState' | 'workerStatus' | 'syncRequest' | 'xConnection' | 'settings'>;
+type WorkerFiles = Pick<Paths, 'lock' | 'schedulerState' | 'workerStatus' | 'syncRequest' | 'xConnection' | 'settings'>;
 
-export type WorkerOptions = {
+type WorkerOptions = {
   files: WorkerFiles;
   runSync: () => Promise<SyncRunResult>;
   secretBackend: () => BackendName | null;
@@ -30,7 +30,7 @@ export type WorkerOptions = {
   log?: (line: string) => void;
 };
 
-export type Worker = {
+type Worker = {
   stop(): Promise<void>;
 };
 

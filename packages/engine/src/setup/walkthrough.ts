@@ -37,7 +37,7 @@ export type ServicesState = {
 
 export type SkillState = 'linked' | 'elsewhere' | 'missing' | 'none';
 
-export type WalkthroughResult = { ok: boolean; done: string[]; todo: string[] };
+type WalkthroughResult = { ok: boolean; done: string[]; todo: string[] };
 
 const at = (handle: string | null) => (handle ? ` as @${handle}` : '');
 

@@ -21,7 +21,7 @@ export type ClaudeSendResult =
     }
   | ClaudeFailure;
 
-export type ClaudeSendOptions = {
+type ClaudeSendOptions = {
   onPartial?: (json: string) => void;
   signal?: AbortSignal;
 };

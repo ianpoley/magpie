@@ -30,27 +30,27 @@ export type SyncFiles = Pick<
   | 'categoryFocus'
 >;
 
-export type Clock = { now?: () => Date };
+type Clock = { now?: () => Date };
 
 export type SyncDeps = PipelineDeps & Clock & {
   x: XAdapter;
   secrets: Pick<SecretStore, 'get'>;
 };
 
-export type XAuthStatus = 'ok' | 'rejected' | 'transient' | 'not_connected';
+type XAuthStatus = 'ok' | 'rejected' | 'transient' | 'not_connected';
 export type XAuth = { status: XAuthStatus; handle: string | null; message: string | null };
 
-export type Locked = { status: 'locked'; pid: number };
+type Locked = { status: 'locked'; pid: number };
 
 export type SyncRunResult = Locked | (PipelineResult & { status: 'complete'; xOk: boolean; auth: XAuth });
-export type CategorizeResult = Locked | (PipelineResult & { status: 'complete' });
+type CategorizeResult = Locked | (PipelineResult & { status: 'complete' });
 
 const COLLECTIONS = [
   { collection: 'bookmarks', stage: 'x_bookmarks', label: 'bookmark' },
   { collection: 'likes', stage: 'x_likes', label: 'like' },
 ] as const;
 
-export const X_COLLECTION_STAGES: readonly StageName[] = COLLECTIONS.map((collection) => collection.stage);
+const X_COLLECTION_STAGES: readonly StageName[] = COLLECTIONS.map((collection) => collection.stage);
 const X_STAGES: readonly StageName[] = ['x_auth', ...X_COLLECTION_STAGES];
 
 export const xFailureDetail = (stages: StageReport[]): string | null =>

@@ -30,13 +30,13 @@ type ParsedPost = Omit<PostRow, 'bookmarked' | 'liked'> & {
 
 type ExportRecord = { count: number; stamp: string; against: number };
 
-export type CollectionResult = {
+type CollectionResult = {
   inExport: number;
   cleared: number;
   skippedShrink: boolean;
 };
 
-export type IngestResult = {
+type IngestResult = {
   posts: { total: number; visible: number; inserted: number; updated: number };
   bookmarks: CollectionResult;
   likes: CollectionResult;

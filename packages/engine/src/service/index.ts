@@ -105,7 +105,7 @@ export function inRange(version: string, range: string): boolean {
 
 export type SetupCheck = { name: string; level: 'ok' | 'warn' | 'fail'; detail: string };
 
-export type SetupOptions = {
+type SetupOptions = {
   env?: Record<string, string | undefined>;
   platform?: NodeJS.Platform;
   nodeVersion?: string;
@@ -189,7 +189,7 @@ export type ServiceOptions = {
   codeRoot?: string;
 };
 
-export function installBlocker(options: Pick<ServiceOptions, 'codeRoot'> = {}): string | null {
+function installBlocker(options: Pick<ServiceOptions, 'codeRoot'> = {}): string | null {
   const codeRoot = options.codeRoot ?? CODE_ROOT;
   const main = mainCheckout(codeRoot);
   if (main !== codeRoot) {
@@ -298,7 +298,7 @@ export async function uninstallService(options: ServiceOptions & { purgeSecrets?
   log('the X cookies and the Jev key are deleted, and X is disconnected');
 }
 
-export type ServiceStatus = {
+type ServiceStatus = {
   units: { name: ServiceName; file: string; installed: boolean; loaded: boolean; running: boolean }[];
   worker: (Pick<WorkerStatus, 'heartbeatAt' | 'state' | 'schedule' | 'nextRunAt' | 'lastAttempt'> & { heartbeatAgeMs: number; fresh: boolean }) | null;
   secretBackend: BackendName | null;

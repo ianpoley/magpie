@@ -10,15 +10,15 @@ export type { SecretFailure } from './backends.ts';
 
 export type XSession = { authToken: string; ct0: string };
 
-export type Secrets = { 'x-session': XSession; 'typesafe-api-key': string };
-export type SecretName = keyof Secrets;
+type Secrets = { 'x-session': XSession; 'typesafe-api-key': string };
+type SecretName = keyof Secrets;
 export const SECRET_NAMES = ['x-session', 'typesafe-api-key'] as const satisfies readonly SecretName[];
 
 export type BackendName = 'keychain' | 'file';
 
-export type SecretRead<T> = { ok: true; value: T | null } | SecretFailure;
-export type SecretWrite = { ok: true; backend: BackendName } | SecretFailure;
-export type SecretDelete = { ok: true } | SecretFailure;
+type SecretRead<T> = { ok: true; value: T | null } | SecretFailure;
+type SecretWrite = { ok: true; backend: BackendName } | SecretFailure;
+type SecretDelete = { ok: true } | SecretFailure;
 
 export interface SecretStore {
   backend(): BackendName | null;
@@ -27,7 +27,7 @@ export interface SecretStore {
   delete(name: SecretName): Promise<SecretDelete>;
 }
 
-export type SecretStoreOptions = {
+type SecretStoreOptions = {
   env?: Record<string, string | undefined>;
   platform?: NodeJS.Platform;
   securityPath?: string;
