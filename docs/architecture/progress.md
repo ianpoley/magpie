@@ -46,6 +46,7 @@ Each round is reviewed by a fresh agent that is given the commits and the constr
 | 13 | `be38399` | A shared style and a shared hook leave the feature components that held them. 14 web names lose a needless export. | Unused-code lint | Pending |
 | 14 | `aad2f20` | `readAnswerPosts` moves from the `/api/answer` route into `lib/answer.ts`. | Two tests on a scratch store; ADR 0014.22 | Pending |
 | 15 | `697383c` | `appFetch` and `asRecord` replace eleven inline copies. | The compiler; ADR 0014.21 | Pending |
+| 16 | this commit | `MAGPIE_` variables are read only through `setting()` in `config.ts`. | `no-restricted-syntax` in `bun run lint:repo`; ADR 0019.12 | Pending |
 
 ## Seen in the browser
 
