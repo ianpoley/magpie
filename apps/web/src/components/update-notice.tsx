@@ -9,7 +9,7 @@ import type { UpdateState } from "@/lib/update-status";
 
 import { useDebugFlagValue, useRegisterDebugFlags } from "./debug-flags/client";
 import { SIDE_FOOTER_ROW } from "./sync-status";
-import { debugUpdate, updateDebugFlags } from "./update-debug-flags";
+import { debugUpdate, updateDebugFlags } from "@/lib/update-debug-flags";
 
 const DISMISSED_KEY = "magpie:update-dismissed";
 const COPIED_MS = 1_500;

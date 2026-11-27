@@ -19,7 +19,7 @@ The goal is near-zero clutter: one declaration, plus one substitution that feeds
 | `useDebugFlag`, `useDebugFlagActive`, `useDebugFlagValue`, `useDebugFlagQuery`, `useRegisterDebugFlags`, `RegisterDebugFlags` | `apps/web/src/components/debug-flags/client.ts` | client components |
 | Registry, launcher, provider | `apps/web/src/components/debug-flags/` | already mounted in `app/layout.tsx` |
 
-Existing sets: `components/home-debug-flags.ts` (setup step, saved posts, sync state, sync stage, cookies in a file) and `components/update-debug-flags.ts` (update notice). Extend one of these when the state belongs to it.
+Existing sets: `lib/home-debug-flags.ts` (setup step, saved posts, sync state, sync stage, cookies in a file) and `lib/update-debug-flags.ts` (update notice). Extend one of these when the state belongs to it.
 
 ## Steps
 

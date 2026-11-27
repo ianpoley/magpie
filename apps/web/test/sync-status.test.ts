@@ -11,7 +11,7 @@ import type { Run, RunStatus, SyncState } from "../src/lib/types.ts";
 
 after(cleanupScratch);
 resolveLikeNext();
-const { describeSync } = await import("../src/components/sync-panel.ts");
+const { describeSync } = await import("../src/lib/sync-panel.ts");
 const { GET } = await import("../src/app/api/sync-status/route.ts");
 const { loadSnapshot } = await import("../src/lib/snapshot.ts");
 

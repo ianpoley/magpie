@@ -9,7 +9,7 @@ import { HIDDEN_LABEL, noCategories, searchCategories, UNFILED_LABEL, type Categ
 import type { Area, FilterState, Post, Snapshot, Topic } from "@/lib/types";
 
 import { CategoryMenu, CategoryMenuTrigger, createCategoryMenu, type CategoryEdits, type CategoryMenuController } from "./category-menu";
-import { formatCount } from "./format";
+import { formatCount } from "@/lib/format";
 import { Marked } from "./post-body";
 
 export const UNFILED_NODE = "unfiled";

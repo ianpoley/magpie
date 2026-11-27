@@ -10,8 +10,8 @@ import { requestSync } from "@/app/actions";
 import type { SyncState } from "@/lib/types";
 
 import type { ConnectXController } from "./connect-x-dialog";
-import { describeSync, type PanelIcon } from "./sync-panel";
-import { syncProgress } from "./sync-progress";
+import { describeSync, type PanelIcon } from "@/lib/sync-panel";
+import { syncProgress } from "@/lib/sync-progress";
 import { SidebarSyncSteps } from "./sync-steps";
 import { Tip } from "./tip";
 

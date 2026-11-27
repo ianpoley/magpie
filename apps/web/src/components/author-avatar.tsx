@@ -2,7 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@ui-sdk/react/avatar";
 
 import { authorHue } from "@/lib/author-hues";
 
-import { initials } from "./format";
+import { initials } from "@/lib/format";
 
 const SIZES = {
   xs: "size-5 rounded-[6px] text-[9px]",

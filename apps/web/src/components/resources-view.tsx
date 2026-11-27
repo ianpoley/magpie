@@ -10,7 +10,7 @@ import type { Post, ResourceGroup } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
 import { FadeImg } from "./fade-img";
-import { formatCount, formatDate, plural } from "./format";
+import { formatCount, formatDate, plural } from "@/lib/format";
 import type { PostDialogController } from "./post-card";
 import { iconButton } from "./styles";
 import { Tip } from "./tip";

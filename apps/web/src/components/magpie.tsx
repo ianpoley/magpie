@@ -2,7 +2,7 @@
 
 import { useId, useState, type CSSProperties } from "react";
 
-import { useMagpieEvents } from "@/lib/magpie-events";
+import { useMagpieEvents } from "./magpie-events";
 
 const MAGPIE = [
   ".................KKKK......",
