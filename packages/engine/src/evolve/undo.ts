@@ -8,7 +8,7 @@ export const CHANGE_KIND = { newTopic: 'new_topic', split: 'split', undo: 'undo'
 export type NewTopicSnapshot = { topicId: number; areaId: number; areaCreated: boolean };
 export type SplitSnapshot = { parentId: number; subtopicIds: number[] };
 
-export type LoggedChange = {
+type LoggedChange = {
   id: number;
   kind: string;
   summary: string;

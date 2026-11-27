@@ -1,12 +1,12 @@
 export type Version = readonly [major: number, minor: number, patch: number];
-export type Bump = 'major' | 'minor' | 'patch';
+type Bump = 'major' | 'minor' | 'patch';
 
 const TAG = /^v(\d+)\.(\d+)\.(\d+)$/;
 const BREAKING = /^[a-z]+(\([^)]*\))?!:|^BREAKING[ -]CHANGE:/m;
 const FEATURE = /^feat(\([^)]*\))?:/;
 const FIX = /^(fix|perf)(\([^)]*\))?:/;
 
-export const FIRST_VERSION: Version = [0, 1, 0];
+const FIRST_VERSION: Version = [0, 1, 0];
 
 export function parseVersion(tag: string): Version | null {
   const match = TAG.exec(tag.trim());
@@ -20,7 +20,7 @@ export function isNewer(candidate: Version, current: Version): boolean {
   return differs !== undefined && candidate[differs] > current[differs];
 }
 
-export function bumpFor(messages: string[]): Bump | null {
+function bumpFor(messages: string[]): Bump | null {
   if (messages.some((message) => BREAKING.test(message))) return 'major';
   if (messages.some((message) => FEATURE.test(message))) return 'minor';
   if (messages.some((message) => FIX.test(message))) return 'patch';

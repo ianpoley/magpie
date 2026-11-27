@@ -8,9 +8,9 @@ import type { RoundDeps, RoundOutcome } from './apply.ts';
 import { proposeNewTopic, proposeSplit } from './propose.ts';
 import { newTopicTrigger, tooBroadTopics } from './triggers.ts';
 
-export type EvolveDeps = { claude: ClaudeAdapter; jev: JevClient; focus: FocusSetting; runId?: number; now?: () => Date };
+type EvolveDeps = { claude: ClaudeAdapter; jev: JevClient; focus: FocusSetting; runId?: number; now?: () => Date };
 
-export type EvolveResult = {
+type EvolveResult = {
   newTopics: number;
   splits: number;
   rejected: number;

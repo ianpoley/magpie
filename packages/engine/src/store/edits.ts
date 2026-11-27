@@ -28,9 +28,9 @@ export class EditError extends Error {
   }
 }
 
-export const PINNED_AREA_NAME = 'Pinned';
+const PINNED_AREA_NAME = 'Pinned';
 
-export type PinScore = { postId: string; probability: number };
+type PinScore = { postId: string; probability: number };
 
 const timestamp = (): string => new Date().toISOString();
 
@@ -190,7 +190,7 @@ export function removePost(db: Store, postId: string): { postId: string } {
   });
 }
 
-export const REMOVED_PURGED_THROUGH = 'removed_purged_through';
+const REMOVED_PURGED_THROUGH = 'removed_purged_through';
 
 export function restorePost(db: Store, postId: string): { postId: string } {
   return transaction(db, () => {

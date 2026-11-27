@@ -12,13 +12,13 @@ import type { HttpFetch, HttpResponse } from './http.ts';
 
 export type HostLookup = (host: string) => Promise<string[]>;
 
-export type LinkDeps = {
+type LinkDeps = {
   http: HttpFetch;
   now: () => Date;
   lookup?: HostLookup;
 };
 
-export type LinkCounts = {
+type LinkCounts = {
   attempted: number;
   resolved: number;
   notResource: number;

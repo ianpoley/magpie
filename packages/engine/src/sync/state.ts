@@ -6,7 +6,7 @@ import { isRecord } from '../util.ts';
 
 const text = (value: unknown): string | null => (typeof value === 'string' ? value : null);
 
-export type XRejection = { generation: string; at: string; message: string | null };
+type XRejection = { generation: string; at: string; message: string | null };
 export type XConnection = { handle: string | null; connectedAt: string; rejection?: XRejection };
 
 export function readConnection(path: string): XConnection | null {

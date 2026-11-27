@@ -12,7 +12,7 @@ const quote = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
 
 export const hookCommand = (hook: string, bun: string, runner: string) => `${quote(bun)} ${quote(runner)} ${hook} "$@" </dev/null || true`;
 
-export function hookScript(hook: string, bun: string, runner: string): string {
+function hookScript(hook: string, bun: string, runner: string): string {
   return ['#!/bin/sh', MARKER, `[ -x ${quote(bun)} ] && [ -f ${quote(runner)} ] || exit 0`, hookCommand(hook, bun, runner), 'exit 0', ''].join('\n');
 }
 
