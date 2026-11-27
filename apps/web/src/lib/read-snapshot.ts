@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 
 import { expandLinks, postAddress, usableTarget, withoutTracking } from "./post-links.ts";
-import type { Area, AreaKind, Band, Media, Post, QuotedPost, RemovedPost, Resource, ResourceKind, Run, RunStage, RunStatus, Snapshot, Topic, TopicKind, UpstreamSync } from "./types.ts";
+import type { Area, AreaKind, Band, Media, Post, QuotedPost, RemovedPost, Resource, ResourceKind, Run, RunStage, RunStatus, Snapshot, StageName, StageOutcome, Topic, TopicKind, UpstreamSync } from "./types.ts";
 
 export function emptySnapshot(storeExists: boolean): Snapshot {
   return {
@@ -101,8 +101,8 @@ export function readRuns(db: DatabaseSync): { lastRun: Run | null; lastCompleteR
       .prepare(`SELECT stage, outcome, message, reason, counts_json FROM run_stages WHERE run_id = ? ORDER BY id`)
       .all(Number(runRow.id))
       .map((row) => ({
-        stage: String(row.stage),
-        outcome: String(row.outcome),
+        stage: String(row.stage) as StageName,
+        outcome: String(row.outcome) as StageOutcome,
         message: text(row.message),
         reason: row.reason === "secret_store_unreadable" ? row.reason : null,
         counts: counts(row.counts_json),

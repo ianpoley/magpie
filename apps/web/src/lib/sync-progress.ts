@@ -1,4 +1,4 @@
-import type { SyncState } from "./types.ts";
+import type { StageName, SyncState } from "./types.ts";
 
 import { formatCount } from "./format.ts";
 
@@ -6,16 +6,16 @@ export type PhaseStatus = "done" | "current" | "upcoming";
 
 export type Phase = { key: string; label: string; status: PhaseStatus; detail: string | null };
 
-const ORDER = ["x_auth", "x_bookmarks", "x_likes", "export", "markdown", "ingest", "links", "tag", "discovery", "evolve", "retag"];
+export const STAGES = ["x_auth", "x_bookmarks", "x_likes", "export", "markdown", "ingest", "links", "tag", "discovery", "evolve", "retag"] as const satisfies readonly StageName[];
 
-const GROUPS = [
+const GROUPS: { key: string; stages: StageName[] }[] = [
   { key: "x", stages: ["x_auth", "x_bookmarks", "x_likes", "export", "markdown"] },
   { key: "import", stages: ["ingest"] },
   { key: "links", stages: ["links"] },
   { key: "topics", stages: ["tag", "discovery", "evolve", "retag"] },
 ];
 
-const NOW_DOING: Record<string, string> = {
+const NOW_DOING: Record<StageName, string> = {
   x_auth: "Checking your X sign-in",
   x_bookmarks: "Fetching bookmarks from X",
   x_likes: "Fetching likes from X",
@@ -31,9 +31,9 @@ const NOW_DOING: Record<string, string> = {
 
 export type SyncProgress = { firstSync: boolean; phases: Phase[]; startedAt: string | null };
 
-function nextStage(done: string[], firstSync: boolean): string {
-  const last = Math.max(-1, ...done.map((name) => ORDER.indexOf(name)));
-  const rest = ORDER.slice(last + 1).filter((name) => (firstSync ? name !== "evolve" && name !== "tag" : name !== "discovery" && name !== "retag"));
+function nextStage(done: StageName[], firstSync: boolean): StageName {
+  const last = Math.max(-1, ...done.map((name) => STAGES.indexOf(name)));
+  const rest = STAGES.slice(last + 1).filter((name) => (firstSync ? name !== "evolve" && name !== "tag" : name !== "discovery" && name !== "retag"));
   return rest[0] ?? "retag";
 }
 
@@ -41,7 +41,7 @@ export function syncProgress(state: SyncState): SyncProgress {
   const run = state.running && state.lastRun?.status === "running" ? state.lastRun : null;
   const firstSync = state.lastCompleteRunAt === null;
   const stages = run?.stages ?? [];
-  const count = (stage: string, key: string) => stages.find((entry) => entry.stage === stage)?.counts[key] ?? null;
+  const count = (stage: StageName, key: string) => stages.find((entry) => entry.stage === stage)?.counts[key] ?? null;
   const next = nextStage(stages.map((entry) => entry.stage), firstSync);
   const currentIndex = Math.max(0, GROUPS.findIndex((group) => group.stages.includes(next)));
   const linksChecked = count("links", "attempted");

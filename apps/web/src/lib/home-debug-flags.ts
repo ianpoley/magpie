@@ -1,10 +1,10 @@
 import { defineDebugFlags } from "./debug-flags/define.ts";
-import type { Run, RunStage, Snapshot, SyncState } from "./types.ts";
+import { STAGES } from "./sync-progress.ts";
+import type { Run, RunStage, Snapshot, StageName, StageOutcome, SyncState } from "./types.ts";
 
 const SETUP_STEPS = ["x", "jev", "focus"] as const;
 const POSTS_STATES = ["none", "no-store"] as const;
 const SYNC_KINDS = ["never-synced", "first-sync", "running", "requested", "synced", "no-worker", "needs-reconnect", "keychain-locked", "stage-failed", "run-failed", "export-stale", "stage-warning"] as const;
-const STAGES = ["x_auth", "x_bookmarks", "x_likes", "export", "markdown", "ingest", "links", "tag", "discovery", "evolve", "retag"] as const;
 
 export const homeDebugFlags = defineDebugFlags("home", {
   setup: {
@@ -40,14 +40,14 @@ export type SyncStage = (typeof STAGES)[number] | "default";
 
 const ago = (state: SyncState, minutes: number) => new Date(state.readAt - minutes * 60_000).toISOString();
 
-const FIRST_SYNC_COUNTS: Record<string, Record<string, number>> = {
+const FIRST_SYNC_COUNTS: Partial<Record<StageName, Record<string, number>>> = {
   links: { attempted: 3057, resolved: 834, notResource: 2168, failed: 55, resources: 753 },
   tag: { posts: 0, scored: 0 },
   discovery: { areas: 9, topics: 50, posts: 2283 },
   retag: { posts: 2283, scored: 2129, withoutContent: 154 },
 };
 
-const stage = (name: string, outcome = "ok", message: string | null = null): RunStage => ({ stage: name, outcome, message, reason: null, counts: FIRST_SYNC_COUNTS[name] ?? {} });
+const stage = (name: StageName, outcome: StageOutcome = "ok", message: string | null = null): RunStage => ({ stage: name, outcome, message, reason: null, counts: FIRST_SYNC_COUNTS[name] ?? {} });
 
 function run(state: SyncState, overrides: Partial<Run>): Run {
   return { id: 1_000_000, startedAt: ago(state, 4), finishedAt: ago(state, 1), status: "complete", upstreamSync: "ok", upstreamSyncDetail: null, message: null, stages: STAGES.map((name) => stage(name)), ...overrides };
