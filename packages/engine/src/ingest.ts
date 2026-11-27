@@ -5,8 +5,6 @@ import { transaction } from './store/db.ts';
 import type { Store } from './store/db.ts';
 import { isRecord } from './util.ts';
 
-type Json = Record<string, unknown>;
-
 type PostRow = {
   id: string;
   text: string;

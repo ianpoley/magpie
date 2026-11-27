@@ -184,7 +184,7 @@ test('--yes stops at services that belong to another clone and at an existing sk
 test('at a terminal, services for another clone are moved here only on an explicit yes, which defaults to no', async () => {
   const defaults: boolean[] = [];
   const m = machine({ services: { installed: true, running: true, dataRoot: '/other-clone' }, connected: true, jev: true, skill: 'linked' });
-  m.deps.confirm = async (question, defaultYes) => {
+  m.deps.confirm = async (_question, defaultYes) => {
     defaults.push(defaultYes);
     return true;
   };
