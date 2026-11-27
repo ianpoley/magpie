@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import type { ClaudeAdapter, ClaudeFailure, ClaudeRequest } from '../src/claude/cli.ts';
 import { evolve } from '../src/evolve/evolve.ts';
+import { listUndo, undoChange } from '../src/evolve/undo.ts';
 import type { FocusSetting } from '../src/focus/setting.ts';
 import { tagPosts } from '../src/jev/tagger.ts';
 import type { Store } from '../src/store/db.ts';
@@ -10,14 +11,12 @@ import {
   addPostTopic,
   deleteArea,
   deleteTopic,
-  listUndo,
   mergeTopics,
   pinQuery,
   removePostTopic,
   renameTopic,
   setAreaHidden,
   setTopicHidden,
-  undoChange,
 } from '../src/store/edits.ts';
 import { fakeJev, seedArea, seedLink, seedOverride, seedPost, seedScore, seedTopic, tempStore } from './fixtures/corpus.ts';
 import type { FakeJev } from './fixtures/corpus.ts';

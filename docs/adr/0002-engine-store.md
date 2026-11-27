@@ -99,6 +99,8 @@ Removes a pinned search and its scores. Nothing remembers it, so it can be pinne
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/store/edits.ts#L280)
 
+### `packages/engine/src/evolve/undo.ts`
+
 #### 0002.13 `listUndo`
 
 Every change that undoing `changeId` would reverse, newest first, for the confirmation shown before the undo. It lists more than one when later automatic changes built on the same topics.
