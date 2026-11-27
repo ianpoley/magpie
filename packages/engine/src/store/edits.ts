@@ -1,6 +1,6 @@
+import { confidentPostIds } from './confident-posts.ts';
 import { transaction } from './db.ts';
 import type { Store } from './db.ts';
-import { confidentPostIds } from './membership.ts';
 
 export type EditErrorCode =
   | 'unknown_topic'

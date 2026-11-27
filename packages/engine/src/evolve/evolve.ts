@@ -2,7 +2,7 @@ import type { ClaudeAdapter, ClaudeFailure } from '../claude/cli.ts';
 import type { FocusSetting } from '../focus/setting.ts';
 import type { JevClient } from '../jev/client.ts';
 import type { Store } from '../store/db.ts';
-import { confidentPostIds } from '../store/membership.ts';
+import { confidentPostIds } from '../store/confident-posts.ts';
 import { newTopicRound, splitRound } from './apply.ts';
 import type { RoundDeps, RoundOutcome } from './apply.ts';
 import { proposeNewTopic, proposeSplit } from './propose.ts';
