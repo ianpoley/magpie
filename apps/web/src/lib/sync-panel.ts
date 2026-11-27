@@ -1,4 +1,4 @@
-import type { Run, SyncState } from "../lib/types.ts";
+import type { Run, SyncState } from "./types.ts";
 import { relativeTime, timeUntil } from "./format.ts";
 
 const STAGE_NAMES: Record<string, string> = {

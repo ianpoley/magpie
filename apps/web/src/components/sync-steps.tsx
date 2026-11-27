@@ -1,7 +1,7 @@
 import { Check, RefreshCw } from "lucide-react";
 
-import { relativeTime } from "./format";
-import type { SyncProgress } from "./sync-progress";
+import { relativeTime } from "@/lib/format";
+import type { SyncProgress } from "@/lib/sync-progress";
 
 const SPIN = "animate-spin [animation-duration:2.4s] motion-reduce:animate-none";
 

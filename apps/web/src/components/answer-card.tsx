@@ -11,7 +11,7 @@ import { resourceName, resourcesFor } from "@/lib/resources";
 import type { Post, Snapshot } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
-import { formatCount, formatDay, plural } from "./format";
+import { formatCount, formatDay, plural } from "@/lib/format";
 import { Tip } from "./tip";
 
 const TOOLS = 4;

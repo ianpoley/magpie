@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { debugSyncState, type SyncKind, type SyncStage } from "../src/components/home-debug-flags.ts";
-import { describeSync } from "../src/components/sync-panel.ts";
+import { debugSyncState, type SyncKind, type SyncStage } from "../src/lib/home-debug-flags.ts";
+import { describeSync } from "../src/lib/sync-panel.ts";
 import { defineDebugFlags, toKebabCase } from "../src/lib/debug-flags/define.ts";
 import { flagQueryIn, readFlagValueIn, withFlag } from "../src/lib/debug-flags/parse.ts";
 import type { SyncState } from "../src/lib/types.ts";

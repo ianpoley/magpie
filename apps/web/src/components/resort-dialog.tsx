@@ -8,7 +8,7 @@ import { applyFocusChange, previewFocusChange } from "@/app/actions";
 import { RESORT_FAILED_MESSAGE } from "@/lib/focus";
 import type { ResortArea, ResortPreview } from "@/lib/types";
 
-import { formatCount, plural } from "./format";
+import { formatCount, plural } from "@/lib/format";
 import { alertBackdrop, dialogContent, primaryAnswer, quietAnswer } from "./styles";
 
 export type ResortOutcome = { changed: number; skipped: number };

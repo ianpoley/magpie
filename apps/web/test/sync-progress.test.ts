@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { debugSyncState } from "../src/components/home-debug-flags.ts";
-import { syncProgress } from "../src/components/sync-progress.ts";
+import { debugSyncState } from "../src/lib/home-debug-flags.ts";
+import { syncProgress } from "../src/lib/sync-progress.ts";
 import type { SyncState } from "../src/lib/types.ts";
 
 const REAL: SyncState = {

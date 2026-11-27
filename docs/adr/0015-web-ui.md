@@ -185,7 +185,7 @@ The scroll is left alone: the switch only shows near the top, and moving the pag
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L463)
 
-### `apps/web/src/components/dev-tools.ts`
+### `apps/web/src/lib/dev-tools.ts`
 
 #### 0015.23 `DevTools`
 
@@ -253,7 +253,7 @@ Fixed over <main>, behind its content column. <main> must be `relative` and the 
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/flock.tsx#L175-L178)
 
-### `apps/web/src/components/format.ts`
+### `apps/web/src/lib/format.ts`
 
 #### 0015.32 `DATE`
 
@@ -601,7 +601,7 @@ With text to clear, Escape clears it and goes no further, so the narrow-screen p
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/sidebar.tsx#L157)
 
-### `apps/web/src/components/sync-panel.ts`
+### `apps/web/src/lib/sync-panel.ts`
 
 #### 0015.77 `DOING_AFTER`
 
@@ -651,7 +651,7 @@ While the first sync runs (running, and no sync has ever completed), the panel b
 
 While a sync runs and the corpus is empty, the main card (`SyncingPosts` in `corpus-screen.tsx`) shows the same phases at page size, inside a sunken panel the width of the text with "Step N of 4" and the start time on top, so the copy and the steps read as one block. The copy says the first sync pulls in the whole history and that posts appear when it finishes; the time note lives only on the Find topics step.
 
-The phases group the engine's stages (`components/sync-progress.ts`). The engine writes a stage only when it finishes and records no progress inside one, so a phase can't show a percentage, and the slowest phase (finding topics, then sorting every post into them: about 13 of 14 minutes on the first real sync) shows only what it is doing now. Only top-level numeric counts reach the web app, so "links checked" and "topics found" can be shown but the number of posts imported cannot.
+The phases group the engine's stages (`lib/sync-progress.ts`). The engine writes a stage only when it finishes and records no progress inside one, so a phase can't show a percentage, and the slowest phase (finding topics, then sorting every post into them: about 13 of 14 minutes on the first real sync) shows only what it is doing now. Only top-level numeric counts reach the web app, so "links checked" and "topics found" can be shown but the number of posts imported cannot.
 
 Picked on 2026-11-24 from a live prototype in the real sidebar, against three other versions:
 
@@ -695,7 +695,7 @@ More than this many posts leaving at once is a sync or a reload, not a removal, 
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/lib/list-motion.ts#L9)
 
-### `apps/web/src/lib/magpie-events.ts`
+### `apps/web/src/components/magpie-events.ts`
 
 #### 0015.88 `emitMagpie/useMagpieEvents`
 

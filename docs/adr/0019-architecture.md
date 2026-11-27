@@ -57,6 +57,8 @@ The web app has three layers, and imports go one way: `src/app` imports `src/com
 
 A component may import one file from `src/app`: `actions.ts`, the server actions it calls. A server action is a call across the network, so this import does not tie the component to a route.
 
+`src/lib` also imports no React, UI SDK or icon package, except as a type. What is in `lib` is data and logic that plain node can run, which is how `bun run test` tests it. A hook, or anything that needs the DOM, belongs in `src/components`. On 2026-11-27 six pure modules moved from `components` to `lib` (`sync-panel.ts`, `sync-progress.ts`, `format.ts`, `home-debug-flags.ts`, `update-debug-flags.ts`, `dev-tools.ts`), and `magpie-events.ts`, a React hook, moved the other way. Before that, `lib` could not use the shared number and date formats, because they sat in `components`.
+
 #### 0019.7 `Shipped code does not import tests`
 
 No file under `apps/web/src`, `packages/engine/src`, `packages/engine/bin`, or at the top of `packages/skill` and `packages/mcp` imports from a `test` directory. Fixtures build scratch stores and stub outside systems. Code that ships must not depend on them.
