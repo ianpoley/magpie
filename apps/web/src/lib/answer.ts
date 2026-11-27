@@ -1,3 +1,5 @@
+import type { AnswerEffort } from "@magpie/engine/src/claude/answer-model.ts";
+
 import { answerText, FOLLOW_UPS_INSTRUCTION, parsePartialJson, PLAIN_STYLE, SHAPE_INSTRUCTIONS, toAnswer, type Answer, type Intent } from "./answer-shapes.ts";
 import { cleanQuery } from "./ask.ts";
 
@@ -7,9 +9,9 @@ export const MAX_POST_IDS = 2_000;
 export const READ_CHAR_BUDGET = 400_000;
 export const MIN_CONFIDENT = 3;
 const MINUTE_MS = 60 * 1000;
-const TIMEOUT_MINUTES_BY_EFFORT: Record<string, number> = { low: 4, medium: 4, high: 6, xhigh: 10, max: 15 };
+const TIMEOUT_MINUTES_BY_EFFORT: Record<AnswerEffort, number> = { low: 4, medium: 4, high: 6, xhigh: 10, max: 15 };
 
-export const answerTimeoutMs = (effort: string): number => (TIMEOUT_MINUTES_BY_EFFORT[effort] ?? 4) * MINUTE_MS;
+export const answerTimeoutMs = (effort: AnswerEffort): number => TIMEOUT_MINUTES_BY_EFFORT[effort] * MINUTE_MS;
 
 const MAX_THREAD_TURNS = 8;
 const THREAD_ANSWER_CHARS = 2_000;
