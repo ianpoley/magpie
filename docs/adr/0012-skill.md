@@ -84,7 +84,7 @@ The active areas and topics, and which posts are in which topic. Posts the user 
 
 Keyword search matches more than a post's own text: the post it quotes, and the title and description of each page it links to. A post that says only "this is great" above a link is found by what the link is about. This is the content Jev judges for topics and Find topic, so the two kinds of search can reach the same posts.
 
-The rules are copied from `postContent` and `quotedText` in `packages/engine/src/jev/questions.ts`, because this file imports only node built-ins (0018.3): resolved links only, the same quoted-text keys, and a title that only repeats the host is left out. Change both together: `packages/skill/test/content-parity.test.mjs` seeds one post per rule and fails when a word reaches keyword search but not Jev, or Jev but not keyword search.
+The rules are copied from `postContent` and `quotedText` in `packages/engine/src/jev/questions.ts`, because this file imports only node built-ins (0018.3): resolved links only, the same quoted-text keys, and a title that only repeats the host is left out. Change both together: `packages/skill/test/content-parity.test.mjs` seeds one post per rule and fails when a word in a quote, a link title or a link description reaches keyword search but not Jev, or Jev but not keyword search. The test does not cover two differences that are deliberate. Jev is sent at most `ASK.contentCharLimit` characters of a post, and search has no limit. Jev is also sent each page's host, and search does not match a host.
 
 The extra text comes from the store, so a search with no store matches post text and author alone. It changes which posts match and how often a term is counted. The score formula is unchanged.
 
