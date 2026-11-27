@@ -5,7 +5,7 @@ import { test } from "node:test";
 import tsParser from "@typescript-eslint/parser";
 import { Linter } from "eslint";
 
-import { aliases, zones } from "./boundaries.mjs";
+import { aliases, stacks, zones } from "./boundaries.mjs";
 import importBoundaries from "./import-boundaries.mjs";
 
 const cwd = process.cwd();
@@ -15,7 +15,7 @@ const config = [
     files: ["**/*.{ts,tsx,mjs}"],
     languageOptions: { parser: tsParser, parserOptions: { ecmaFeatures: { jsx: true } } },
     plugins: { magpie: { rules: { "import-boundaries": importBoundaries } } },
-    rules: { "magpie/import-boundaries": ["error", { aliases, zones }] },
+    rules: { "magpie/import-boundaries": ["error", { aliases, stacks, zones }] },
   },
 ];
 
@@ -36,11 +36,11 @@ test("the MCP server imports the skill's query library, never the engine", () =>
   assert.deepEqual(broken("packages/mcp/server.mjs", 'import { paths } from "@magpie/engine/src/config.ts";'), ["The MCP server reads the corpus through the skill"]);
 });
 
-test("the engine imports no other workspace, and src never imports bin", () => {
+test("the engine imports no other workspace, and its src never imports its bin", () => {
   assert.deepEqual(broken("packages/engine/src/jev/client.ts", 'import { TypeSafeClient } from "@typesafe-ai/sdk";\nimport { paths } from "../config.ts";'), []);
   assert.deepEqual(broken("packages/engine/src/store/db.ts", 'import { openStore } from "@magpie/skill/corpus.mjs";'), ["The engine depends on no other workspace"]);
   assert.deepEqual(broken("packages/engine/bin/sync.mjs", 'const web = await import("../../../apps/web/src/lib/ask.ts");'), ["The engine depends on no other workspace"]);
-  assert.deepEqual(broken("packages/engine/src/sync/run.ts", 'import { runWithLock } from "../../bin/run-cli.mjs";'), ["Engine src is the library and bin is the entry points"]);
+  assert.deepEqual(broken("packages/engine/src/sync/run.ts", 'import { runWithLock } from "../../bin/run-cli.mjs";'), ["Engine layers"]);
 });
 
 test("the web app loads workspace code at runtime through lib/engine.ts alone", () => {
@@ -63,4 +63,17 @@ test("web lib imports no component or route, and a component imports only the ac
 test("shipped code imports no test file, and tests are free to", () => {
   assert.deepEqual(broken("apps/web/src/lib/ask.ts", 'import { seedPost } from "../../test/fixtures/corpus.ts";'), ["Shipped code does not import tests"]);
   assert.deepEqual(broken("packages/mcp/test/server.test.mjs", 'import { seedPost } from "../../engine/test/fixtures/corpus.ts";'), []);
+});
+
+test("an engine module imports from its own layer and the layers before it", () => {
+  assert.deepEqual(broken("packages/engine/src/sync/run.ts", 'import { runPipeline } from "../pipeline.ts";\nimport { openStore } from "../store/db.ts";'), []);
+  assert.deepEqual(broken("packages/engine/src/focus/setting.ts", 'import { readJsonObject } from "../sync/state.ts";'), ["Engine layers"]);
+  assert.deepEqual(broken("packages/engine/src/store/edits.ts", 'import { undoChain } from "../evolve/undo.ts";'), ["Engine layers"]);
+  assert.deepEqual(broken("packages/engine/src/config.ts", 'const { openStore } = await import("./store/db.ts");'), ["Engine layers"]);
+  assert.deepEqual(broken("packages/engine/src/claude/discovery.ts", 'import type { FocusSetting } from "../focus/setting.ts";'), []);
+});
+
+test("a new engine module must be given a layer", () => {
+  assert.deepEqual(broken("packages/engine/src/reports/weekly.ts", 'import { paths } from "../config.ts";'), ["Engine layers"]);
+  assert.deepEqual(broken("packages/engine/test/reports.test.ts", 'import { weekly } from "../src/reports/weekly.ts";'), []);
 });
