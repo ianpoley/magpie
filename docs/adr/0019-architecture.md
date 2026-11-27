@@ -85,6 +85,16 @@ A type-only import may point either way. `claude/` and `evolve/` take the `Focus
 
 Before 2026-11-27 three imports pointed the wrong way, and each made a cycle between directories. `claude/answer-model.ts` and `focus/setting.ts` imported `sync/state.ts` to write a JSON file. That code is now `json-file.ts` (0003.31). `store/edits.ts` imported the undo code and `confidentPostIds` from `evolve/`. The undo entry points `listUndo` and `undoChange` now live with the undo code in `evolve/undo.ts`, and `confidentPostIds`, a query on the membership view, lives in `store/membership.ts`. No file-level cycle ever existed, so nothing failed at run time. The cost was that no directory could be read or changed without the ones above it.
 
+### `packages/engine/tsconfig.json`, `apps/web/package.json`
+
+#### 0019.10 `unused code fails the checks`
+
+An unused import, variable or parameter is an error. In the engine, `noUnusedLocals` and `noUnusedParameters` are on in `tsconfig.json`, so `bun run typecheck` fails. In the web app, `eslint --max-warnings 0` makes the `no-unused-vars` warning of the Next.js config fail `bun run lint`.
+
+Before 2026-11-27 both were warnings at most, and the root lint ran with `--quiet`, so nobody saw them. Code that is moved leaves imports behind, and a refactor is when that matters most. Three unused declarations were removed to turn the checks on.
+
+A parameter that an interface requires but a function does not read starts with an underscore.
+
 ### `docs/check.mjs`
 
 #### 0019.8 `the docs check`

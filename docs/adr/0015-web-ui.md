@@ -137,7 +137,7 @@ A follow-up scrolls inside the conversation only. `scrollIntoView` would also sc
 
 #### 0015.16 `selectionInAddress`
 
-Reads each key the way the server does (first value wins), so a URL with a repeated key seeds and re-reads to the same selection.
+Reads each key the way the server does (first value wins), so a URL with a repeated key seeds and re-reads to the same selection. It reads the address through `queryValues` in `lib/filter-url.ts`, which gives every value of a key as the server's query does, and the parser takes the first. The screen names no URL key itself.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L187-L188)
 
@@ -649,7 +649,7 @@ One element tree for both shapes, so the live region stays mounted and announces
 
 While the first sync runs (running, and no sync has ever completed), the panel becomes a "First sync" card listing four phases: Fetch from X, Import posts, Read links, Find topics. Done phases get a check and what they produced, the current one spins with what it is doing, the rest are numbered and muted, and Find topics says it is the longest step. A later sync keeps the one-line panel, so a routine run every half hour doesn't push the footer up about 150px. Entering and leaving the first sync swaps to a different tree once, which breaks 0015.82 for that one change; the card is its own `role="status"`, so each phase change inside it is announced.
 
-While a sync runs and the corpus is empty, the main card (`SyncingPosts` in `corpus-screen.tsx`) shows the same phases at page size, inside a sunken panel the width of the text with "Step N of 4" and the start time on top, so the copy and the steps read as one block. The copy says the first sync pulls in the whole history and that posts appear when it finishes; the time note lives only on the Find topics step.
+While a sync runs and the corpus is empty, the main card (`SyncingPosts` in `corpus-empty.tsx`) shows the same phases at page size, inside a sunken panel the width of the text with "Step N of 4" and the start time on top, so the copy and the steps read as one block. The copy says the first sync pulls in the whole history and that posts appear when it finishes; the time note lives only on the Find topics step.
 
 The phases group the engine's stages (`lib/sync-progress.ts`). The engine writes a stage only when it finishes and records no progress inside one, so a phase can't show a percentage, and the slowest phase (finding topics, then sorting every post into them: about 13 of 14 minutes on the first real sync) shows only what it is doing now. Only top-level numeric counts reach the web app, so "links checked" and "topics found" can be shown but the number of posts imported cannot.
 
