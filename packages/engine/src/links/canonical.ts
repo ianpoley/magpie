@@ -22,9 +22,10 @@ export function normalizeHost(hostname: string): string {
   return hostname.toLowerCase().replace(/^www\./, '');
 }
 
-function parse(url: string): URL | null {
+export function httpUrl(value: unknown): URL | null {
+  if (typeof value !== 'string') return null;
   try {
-    const parsed = new URL(url);
+    const parsed = new URL(value);
     return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed : null;
   } catch {
     return null;
@@ -49,7 +50,7 @@ export function npmPackageName(url: URL): string | null {
 }
 
 export function canonicalize(url: string): Canonical | null {
-  const parsed = parse(url);
+  const parsed = httpUrl(url);
   if (parsed === null) return null;
   const host = normalizeHost(parsed.hostname);
   const segments = parsed.pathname.split('/').filter(Boolean);

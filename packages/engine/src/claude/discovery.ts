@@ -130,7 +130,7 @@ function cleanCategoryList(list: CategoryList, focus: FocusSetting): NewArea[] {
 
 export async function runDiscovery(
   db: Store,
-  deps: { claude: ClaudeAdapter; focus: FocusSetting; runId?: number },
+  deps: { claude: ClaudeAdapter; focus: FocusSetting; runId?: number; now?: () => Date },
 ): Promise<DiscoveryResult> {
   if (db.prepare(`SELECT 1 FROM topics WHERE kind = 'auto' LIMIT 1`).get()) {
     return { status: 'skipped', reason: 'topics_exist' };
@@ -163,7 +163,7 @@ export async function runDiscovery(
   }
 
   return transaction(db, () => {
-    const now = new Date().toISOString();
+    const now = (deps.now?.() ?? new Date()).toISOString();
     const insertArea = db.prepare(
       `INSERT INTO areas (name, kind, hidden, position, created_at) VALUES (?, 'auto', ?, ?, ?)`,
     );
