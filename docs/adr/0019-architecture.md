@@ -43,7 +43,7 @@ Every file under `packages/mcp`, except its tests, imports `packages/skill/corpu
 
 #### 0019.4 `The engine depends on no other workspace`
 
-Every file under `packages/engine`, except its tests, imports node built-ins, the engine's own `src` and `bin`, and the TypeSafe SDK. The engine is the bottom of the dependency order: the web app and the tests of the other workspaces import it, and it imports none of them. `bird` and Birdclaw are run as commands and are not imported.
+Every file under `packages/engine`, except its tests, imports node built-ins, the engine's own files and the TypeSafe SDK. The engine is the bottom of the dependency order: the web app and the tests of the other workspaces import it, and it imports none of them. `bird` and Birdclaw are run as commands and are not imported.
 
 Inside the engine, `bin` imports `src` and `src` never imports `bin`. `src` is the library. `bin` holds the entry points, which parse arguments, print and set exit codes (0011). The layer order holds this: `bin` is its last layer (0019.9).
 
@@ -121,11 +121,13 @@ A parameter that an interface requires but a function does not read starts with 
 
 #### 0019.12 `MAGPIE_ variables have one reader`
 
-Code in the engine, the MCP server and the web app reads a `MAGPIE_` environment variable through `setting()` in `packages/engine/src/config.ts`, and usually through `paths()`, `xTools()` or `secretSettings()` there. The lint fails on `process.env.MAGPIE_…` and `env.MAGPIE_…` anywhere else in those three, so a new variable is added in one file and ADR 0001.11 can list every one.
+`setting()` in `packages/engine/src/config.ts` is the one function that turns a short name into a `MAGPIE_` variable and reads it. Most variables are read there, through `paths()`, `xTools()` and `secretSettings()`. Two are read by a call to `setting()` elsewhere: the port in `packages/engine/src/service/index.ts` and the bun path in `packages/engine/bin/magpie.mjs`.
 
-Two files are outside the rule, each for a reason. `packages/skill/corpus.mjs` reads `MAGPIE_STORE` and `MAGPIE_DIR` itself, because the skill imports nothing from the engine (0019.2). `apps/web/next.config.ts` reads `MAGPIE_NEXT_DIST` itself, because Next.js loads that file before any engine code.
+The lint fails on a direct read in the engine, the MCP server and the web app outside `config.ts`: `process.env.MAGPIE_…`, `env.MAGPIE_…`, `env["MAGPIE_…"]`, a destructuring of such a name, and a name built with a template or with `+`. It does not stop a new call to `setting()`, so the list in ADR 0001.11 covers the path variables only.
 
-Until 2026-11-27 `bin/magpie.mjs` read `MAGPIE_BUN` directly. It now calls `setting()`.
+Two files are outside the rule, each for a reason. `packages/skill/corpus.mjs` reads `MAGPIE_STORE` and `MAGPIE_DIR` itself, because the skill imports nothing from the engine (0019.2). `apps/web/next.config.ts` reads `MAGPIE_NEXT_DIST` itself, because Next.js loads that file before any engine code. The MCP server reads none: the web route hands it its paths (0018.7).
+
+Until 2026-11-27 `bin/magpie.mjs` read `MAGPIE_BUN` from `process.env`. It now calls `setting()`.
 
 ### `docs/check.mjs`
 

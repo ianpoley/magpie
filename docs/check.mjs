@@ -10,16 +10,16 @@ const GENERATED = /(^|\/)(\.next(-[ab]|-active)?|node_modules)(\/|$)/;
 const ADR_FILE = /^(\d{4})-.+\.md$/;
 const SECTION = /^### (.+)$/;
 const ENTRY = /^#### (\d{4})\.(\d+)\b(?: `([^`]+)`)?/;
-const CITED_ID = /(?<![0-9A-Za-z.])(00\d\d)\.(\d+)(?![0-9A-Za-z]|\.\d)/g;
+const CITED_ID = /(?<![0-9A-Za-z.])(0\d{3})\.(\d+)(?![0-9A-Za-z]|\.\d)/g;
 const BACKTICKED = /`([^`]+)`/g;
 const CODE_NAME = /^[A-Za-z_$][\w$]*/;
 const LOOKS_LIKE_CODE = /[a-z][A-Z]|_|^[A-Z0-9]+$/;
-const ONE_NAME = /^[A-Za-z_$][\w$]*$/;
+const ONE_NAME = /^(?:[A-Za-z_$][\w$]*\.)*([A-Za-z_$][\w$]*)(?:\(\))?$/;
 
 const read = (path) => readFileSync(join(root, path), "utf8");
 const isFile = (path) => existsSync(join(root, path)) && statSync(join(root, path)).isFile();
 const isDirectory = (path) => existsSync(join(root, path)) && statSync(join(root, path)).isDirectory();
-const filesUnder = (dir) => readdirSync(join(root, dir), { recursive: true }).map((name) => `${dir.replace(/\/$/, "")}/${name}`).filter(isFile);
+const filesUnder = (dir) => readdirSync(join(root, dir), { recursive: true }).map((name) => `${dir.replace(/\/$/, "")}/${name}`).filter((path) => !GENERATED.test(path) && isFile(path));
 const filesNamed = (path) => (isFile(path) ? [path] : isDirectory(path) ? filesUnder(path) : []);
 const markdownIn = (dir) => readdirSync(join(root, dir)).filter((name) => name.endsWith(".md")).map((name) => `${dir}/${name}`);
 const skillsIn = (dir) => readdirSync(join(root, dir)).map((name) => `${dir}/${name}/SKILL.md`).filter(isFile);
@@ -40,7 +40,7 @@ const liveDocs = [
   "CLAUDE.md",
   "CONCEPTS.md",
 ];
-const citingFiles = [...liveDocs, "eslint-rules/boundaries.mjs"];
+const citingFiles = [...liveDocs, "eslint-rules/boundaries.mjs", "eslint.config.mjs"];
 
 const problems = [];
 
@@ -69,8 +69,9 @@ for (const file of adrFiles) {
     if (prefix !== adrNumber(file)) problems.push(`${file} holds entry ${id}, which belongs to ADR ${prefix}.`);
     if (entries.has(id)) problems.push(`Entry ${id} appears twice (${[...new Set([entries.get(id), file])].join(" and ")}). Give the later one the next free number.`);
     entries.set(id, file);
-    const name = CODE_NAME.exec(title ?? "")?.[0];
-    if (!name || !(LOOKS_LIKE_CODE.test(name) || ONE_NAME.test(title)) || sectionFiles.length === 0) continue;
+    const oneName = ONE_NAME.exec(title ?? "")?.[1];
+    const name = oneName ?? CODE_NAME.exec(title ?? "")?.[0];
+    if (!name || !(oneName || LOOKS_LIKE_CODE.test(name)) || sectionFiles.length === 0) continue;
     const named = new RegExp(`(?<![\\w$])${name.replaceAll("$", "\\$")}(?![\\w$])`);
     if (!sectionFiles.some((path) => named.test(read(path)))) {
       const where = sectionFiles.length > 2 ? `none of the ${sectionFiles.length} files of its section` : `${sectionFiles.join(" and ")} does not`;
