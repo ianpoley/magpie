@@ -15,11 +15,10 @@ import {
   type AnswerRecord,
   type QuoteSource,
 } from "@/lib/answer";
-import { isSameOriginJson } from "@/lib/ask";
 import { engineAnswerModel, engineClaude, engineConfig, engineJev, engineQuestions, engineStore } from "@/lib/engine";
 import { errorName } from "@/lib/error-name";
-
-const refuse = (status: number, message: string): Response => Response.json({ message }, { status });
+import { ndjsonLine, ndjsonResponse } from "@/lib/ndjson";
+import { isSameOriginJson, refuse, refuseForeign } from "@/lib/request-guard";
 
 const FAILURES: Record<string, AnswerFailure> = { missing: "missing", timeout: "timeout" };
 
@@ -27,7 +26,7 @@ const flatText = (value: unknown): string =>
   typeof value === "string" ? value : Array.isArray(value) ? value.map(flatText).join("\n") : typeof value === "object" && value !== null ? Object.values(value).map(flatText).join("\n") : "";
 
 export async function POST(request: Request): Promise<Response> {
-  if (!isSameOriginJson(request.headers)) return refuse(403, "This question did not come from the app.");
+  if (!isSameOriginJson(request.headers)) return refuseForeign("question");
   let body: unknown;
   try {
     body = await request.json();
@@ -94,11 +93,10 @@ export async function POST(request: Request): Promise<Response> {
   const model = `${answerModelLabel(choice.model)} · ${choice.effort} effort`;
   const cli = createClaudeCli({ timeoutMs: answerTimeoutMs(choice.effort), choice });
   const today = new Date().toLocaleDateString("en-CA");
-  const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       const send = (record: AnswerRecord): void => {
-        if (!abort.signal.aborted) controller.enqueue(encoder.encode(`${JSON.stringify(record)}\n`));
+        if (!abort.signal.aborted) controller.enqueue(ndjsonLine(record));
       };
       send({ type: "start", refs, read: posts.length, intent, model });
       const written = await askJson<unknown>(
@@ -116,7 +114,5 @@ export async function POST(request: Request): Promise<Response> {
       abort.abort();
     },
   });
-  return new Response(stream, {
-    headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" },
-  });
+  return ndjsonResponse(stream);
 }
