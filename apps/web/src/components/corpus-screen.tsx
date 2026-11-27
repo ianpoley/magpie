@@ -22,7 +22,7 @@ import {
   toggleTopic,
   toggleUnfiled,
 } from "@/lib/filter";
-import { linkedQuery, parseLinked, parseView, queryValues, withView, type LinkedFilter, type LinkedView } from "@/lib/filter-url";
+import { linkedQuery, withView, type LinkedFilter, type LinkedView } from "@/lib/filter-url";
 import { formatCount, plural } from "@/lib/format";
 import { debugSnapshot, debugSyncState, homeDebugFlags } from "@/lib/home-debug-flags";
 import { resourcesFor } from "@/lib/resources";
@@ -56,6 +56,7 @@ import { useSyncStatus } from "./sync-status";
 import { joinQuery, useDebugFlagActive, useDebugFlagQuery, useDebugFlagValue } from "./debug-flags/client";
 import { iconButton } from "./styles";
 import { TipProvider } from "./tip";
+import { useAddressSync } from "./use-address-sync";
 
 const RESOURCE_KINDS = [
   { value: "repo", label: "Repos", none: "No repos here" },
@@ -105,10 +106,6 @@ const focusWhenShown = (postId: string, framesLeft: number) => {
   if (card && !card.closest("[inert]")) card.focus({ preventScroll: true });
   else if (framesLeft > 0) requestAnimationFrame(() => focusWhenShown(postId, framesLeft - 1));
 };
-
-const selectionInAddress = (): LinkedFilter => parseLinked(queryValues(window.location.search));
-
-const viewInAddress = (): LinkedView => parseView(queryValues(window.location.search));
 
 export function CorpusScreen({
   snapshot: storedSnapshot,
@@ -246,30 +243,11 @@ export function CorpusScreen({
   const shownQuery = joinQuery(withView(linkedQuery(browsed.state), view), useDebugFlagQuery(DEBUG_FLAG_SETS));
   const heldSelection = withView(linkedQuery({ ...filter, keyword: "" }), view);
   const appliedSelection = withView(linkedQuery({ ...browsed.state, keyword: "" }), view);
-  useEffect(() => {
-    const search = shownQuery === "" ? "" : `?${shownQuery}`;
-    if (window.location.search === search) return;
-    const addressed = withView(linkedQuery({ ...selectionInAddress(), keyword: "" }), viewInAddress());
-    const step = addressed === heldSelection || addressed === appliedSelection ? "replaceState" : "pushState";
-    window.history[step](null, "", `${window.location.pathname}${search}${window.location.hash}`);
-  }, [shownQuery, heldSelection, appliedSelection]);
-  useEffect(() => {
-    const follow = () => {
-      if (askRunner.getState() !== null) {
-        askRunner.clear();
-        chatRunner.clear();
-        setAskDraft("");
-        setMode("search");
-        setCited([]);
-        setChatWanted(false);
-        setDeck((current) => (current.front === "filters" ? current : { front: "filters" }));
-      }
-      setFilter((current) => ({ ...current, ...selectionInAddress() }));
-      setView(viewInAddress());
-    };
-    window.addEventListener("popstate", follow);
-    return () => window.removeEventListener("popstate", follow);
-  }, [askRunner, chatRunner]);
+  useAddressSync({ query: shownQuery, heldSelection, appliedSelection }, (addressed, addressedView) => {
+    if (askRunner.getState() !== null) endAsk("filters");
+    setFilter((current) => ({ ...current, ...addressed }));
+    setView(addressedView);
+  });
 
   const disconnected = sync.state.connection === "not_connected";
   useEffect(() => {
