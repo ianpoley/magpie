@@ -6,7 +6,7 @@ import { Check, CircleAlert, CircleArrowUp, Copy, ExternalLink, LoaderCircle, Ro
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { debugUpdate, updateDebugFlags } from "@/lib/update-debug-flags";
-import type { UpdateState } from "@/lib/update-status";
+import type { PullOutcome, UpdateState } from "@/lib/update-status";
 
 import { useDebugFlagValue, useRegisterDebugFlags } from "./debug-flags/client";
 import { SIDE_FOOTER_ROW } from "./sync-status";
@@ -18,7 +18,6 @@ const APPLYING_POLL_MS = 5_000;
 type Fetched = UpdateState | null | "unreachable";
 type ReleaseUpdate = Extract<UpdateState, { kind: "release" }>;
 type CommandUpdate = Extract<UpdateState, { kind: "failed" | "pending" }>;
-type PullOutcome = { ok: true; state: UpdateState | null } | { ok: false; reason: string };
 
 const NO_ANSWER = "the app did not answer";
 
