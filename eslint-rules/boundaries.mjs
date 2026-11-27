@@ -25,12 +25,6 @@ export const zones = [
     message: "It imports node built-ins, its own src and bin, and the TypeSafe SDK only (ADR 0019.4).",
   },
   {
-    name: "Engine src is the library and bin is the entry points",
-    files: ["^packages/engine/src/"],
-    deny: ["^packages/engine/bin/"],
-    message: "Move shared code into src; bin imports src, never the reverse (ADR 0019.4).",
-  },
-  {
     name: "The web app loads workspace code through lib/engine.ts",
     files: ["^apps/web/src/"],
     except: ["^apps/web/src/lib/engine\\.ts$"],
@@ -55,5 +49,26 @@ export const zones = [
     files: ["^apps/web/src/", "^packages/engine/(src|bin)/", "^packages/(skill|mcp)/[^/]+$"],
     deny: ["(^|/)test/"],
     message: "Test fixtures are for tests (ADR 0019.7).",
+  },
+];
+
+export const stacks = [
+  {
+    name: "Engine layers",
+    within: ["^packages/engine/(src|bin)/"],
+    order: [
+      ["^packages/engine/src/(util|config|terminal|lock|json-file|secrets)\\.ts$"],
+      ["^packages/engine/src/(store|secrets|x)/"],
+      ["^packages/engine/src/(links|jev|claude)/", "^packages/engine/src/ingest\\.ts$"],
+      ["^packages/engine/src/evolve/"],
+      ["^packages/engine/src/focus/"],
+      ["^packages/engine/src/pipeline\\.ts$"],
+      ["^packages/engine/src/sync/"],
+      ["^packages/engine/src/service/"],
+      ["^packages/engine/src/setup/"],
+      ["^packages/engine/src/release/"],
+      ["^packages/engine/bin/"],
+    ],
+    message: "A module imports from its own layer and the layers before it. A type-only import may point either way (ADR 0019.9).",
   },
 ];
