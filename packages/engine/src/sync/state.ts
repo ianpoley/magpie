@@ -1,28 +1,8 @@
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { readFileSync, rmSync } from 'node:fs';
 
+import { readJsonObject, updateJson, writeJson } from '../json-file.ts';
 import type { BackendName } from '../secrets/store.ts';
 import { isRecord } from '../util.ts';
-
-export function readJsonObject(path: string): Record<string, unknown> {
-  try {
-    const value: unknown = JSON.parse(readFileSync(path, 'utf8'));
-    return isRecord(value) ? value : {};
-  } catch {
-    return {};
-  }
-}
-
-function writeJson(path: string, value: unknown): void {
-  mkdirSync(dirname(path), { recursive: true });
-  const tmp = `${path}.${process.pid}.tmp`;
-  writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`);
-  renameSync(tmp, path);
-}
-
-export function updateJson(path: string, change: (current: Record<string, unknown>) => Record<string, unknown>): void {
-  writeJson(path, change(readJsonObject(path)));
-}
 
 const text = (value: unknown): string | null => (typeof value === 'string' ? value : null);
 
@@ -42,8 +22,7 @@ export function readConnection(path: string): XConnection | null {
 }
 
 export function writeConnection(path: string, connection: XConnection): void {
-  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
-  writeJson(path, connection);
+  writeJson(path, connection, { ownerOnlyDir: true });
 }
 
 export const needsReconnect = (connection: XConnection | null): boolean =>

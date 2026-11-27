@@ -236,19 +236,25 @@ An unreadable time parses to NaN and is never fresh.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/sync/scheduler.ts#L57)
 
-### `packages/engine/src/sync/state.ts`
+### `packages/engine/src/json-file.ts`
 
 #### 0003.31 `readJsonObject/writeJson (module)`
 
 The small JSON files the worker, the web app and the CLI share. None holds a secret. Every write goes to a `.tmp` file that is then renamed into place, so a reader never sees half a file. A missing or unreadable file reads as empty, never as an error.
 
+Since 2026-11-27 this module is the one writer for every such file: the sync state files, the X connection, the category focus, the answer model, the secret backend record (0008.6) and the update record. Until then the helpers lived in `sync/state.ts`, so the focus and answer-model modules imported the sync module to write a setting, and the update record and the backend record each had a copy of the write. `ownerOnlyDir` creates the directory with mode 0700, for the files in the per-user config directory.
+
+Two writers stay apart on purpose: the secrets file, which needs mode 0600 on the file itself (0008.17), and the Birdclaw export, which the child process streams into its draft file (0003.47).
+
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/sync/state.ts#L7-L12)
 
 #### 0003.32 `updateJson`
 
-Reads the object at `path` now, applies `change` and writes the result, so keys others wrote are kept.
+Reads the object at `path` now, applies `change` and writes the result, so keys others wrote are kept. A caller that replaces the whole file uses `writeJson`.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/sync/state.ts#L30)
+
+### `packages/engine/src/sync/state.ts`
 
 #### 0003.33 `XConnection`
 
