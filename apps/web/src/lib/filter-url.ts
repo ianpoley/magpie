@@ -21,6 +21,11 @@ export function selectionQuery(selection: CategorySelection): string {
 
 const first = (value: string | string[] | undefined): string => (Array.isArray(value) ? value[0] : value) ?? "";
 
+export function queryValues(search: string): QueryValues {
+  const params = new URLSearchParams(search);
+  return Object.fromEntries([...new Set(params.keys())].map((key) => [key, params.getAll(key)]));
+}
+
 function ids(value: string | string[] | undefined): number[] {
   const text = first(value);
   if (text.length > MAX_VALUE_LENGTH) return [];

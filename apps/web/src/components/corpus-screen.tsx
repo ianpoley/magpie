@@ -1,15 +1,14 @@
 "use client";
 
-import { Button } from "@ui-sdk/react/button";
 import { createDialogController, Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@ui-sdk/react/dialog";
 import { Toast, ToastAction, ToastRegion, ToastTitle, toast } from "@ui-sdk/react/toast";
-import { CircleAlert, CircleCheck, Menu as MenuIcon, ScanSearch, Sparkles, X } from "lucide-react";
+import { CircleAlert, CircleCheck, Menu as MenuIcon, Sparkles, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { pinQuery, purgeRemoved, removePost, restorePost } from "@/app/actions";
 import { createChatRunner, type AnswerRequest } from "@/lib/answer";
-import { cleanQuery, createAskRunner, MAX_QUERY_CHARS, rankAsk, type AskState } from "@/lib/ask";
+import { cleanQuery, createAskRunner, rankAsk } from "@/lib/ask";
 import {
   applyFilter,
   DEFAULT_FILTER,
@@ -23,14 +22,12 @@ import {
   toggleTopic,
   toggleUnfiled,
 } from "@/lib/filter";
-import { linkedQuery, parseLinked, parseView, withView, type LinkedFilter } from "@/lib/filter-url";
-import { formatCount, plural, relativeTime } from "@/lib/format";
+import { linkedQuery, parseLinked, parseView, queryValues, withView, type LinkedFilter, type LinkedView } from "@/lib/filter-url";
+import { formatCount, plural } from "@/lib/format";
 import { debugSnapshot, debugSyncState, homeDebugFlags } from "@/lib/home-debug-flags";
 import { resourcesFor } from "@/lib/resources";
 import { similarPosts } from "@/lib/similar";
-import { describeSync } from "@/lib/sync-panel";
-import { syncProgress } from "@/lib/sync-progress";
-import type { FilterResult, FilterState, Post, SettingsState, Snapshot, SyncState } from "@/lib/types";
+import type { FilterState, Post, SettingsState, Snapshot, SyncState } from "@/lib/types";
 import { updateDebugFlags } from "@/lib/update-debug-flags";
 
 import { emitMagpie } from "./magpie-events";
@@ -39,9 +36,10 @@ import { CategoryDialogs, createCategoryEdits } from "./category-menu";
 import { ConnectXDialog, createConnectXController } from "./connect-x-dialog";
 import { createSettingsController, SettingsDialog, settingsNeedAttention } from "./settings-dialog";
 import { areaNode } from "./category-tree";
+import { emptyAsk, emptyPosts, solidButton } from "./corpus-empty";
 import { EmptyState } from "./empty-state";
 import { Flock } from "./flock";
-import { PageHeader, SEARCH_INPUT_ID, type SearchMode, type View } from "./page-header";
+import { PageHeader, SEARCH_INPUT_ID, type SearchMode } from "./page-header";
 import { postCardOpen } from "./post-card";
 import { PostDialog } from "./post-dialog";
 import { saveLayout, type PostLayout } from "./post-layout";
@@ -54,10 +52,9 @@ import { Sidebar, type SidebarProps } from "./sidebar";
 import { SidebarDeck, type DeckFront, type DeckState } from "./sidebar-deck";
 import { useSettledKeyword } from "./settled-keyword";
 import { SidebarResizer } from "./sidebar-resizer";
-import { useMinuteClock, useSyncStatus } from "./sync-status";
-import { SyncStepsList } from "./sync-steps";
+import { useSyncStatus } from "./sync-status";
 import { joinQuery, useDebugFlagActive, useDebugFlagQuery, useDebugFlagValue } from "./debug-flags/client";
-import { iconButton, quietAnswer } from "./styles";
+import { iconButton } from "./styles";
 import { TipProvider } from "./tip";
 
 const RESOURCE_KINDS = [
@@ -85,13 +82,6 @@ const SIDE_CLOSE = "focus-ring-side pressable flex size-8 cursor-pointer items-c
 
 const randomItem = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
 
-const narrowing = (filter: FilterState): boolean =>
-  filter.collection !== "everything" ||
-  filter.author !== null ||
-  filter.keyword.trim() !== "" ||
-  filter.timeRange !== "all" ||
-  filter.mediaOnly;
-
 function heading(snapshot: Snapshot, filter: FilterState, authorName: string | null): { eyebrow: string | null; title: string; detail: string | null } {
   const collection = COLLECTION_TITLES[filter.collection];
   const selected = filter.topicIds.length + filter.areaIds.length;
@@ -110,183 +100,15 @@ function heading(snapshot: Snapshot, filter: FilterState, authorName: string | n
   return { eyebrow: null, title: collection, detail: null };
 }
 
-const solidButton = (label: string, action: () => void) => (
-  <Button data-variant="solid" onClick={action} className="pressable focus-ring h-9 px-4">
-    {label}
-  </Button>
-);
-
-function SyncingPosts({ sync }: { sync: SyncState }) {
-  const clock = useMinuteClock();
-  const now = clock === null ? sync.readAt : Math.max(clock, sync.readAt);
-  const firstSync = sync.lastCompleteRunAt === null;
-  if (describeSync(sync, sync.readAt).kind === "requested") {
-    return (
-      <EmptyState title="Syncing your saved posts">
-        The sync starts within half a minute. Your bookmarks and likes show up here when it finishes.
-      </EmptyState>
-    );
-  }
-  const progress = syncProgress(sync);
-  const step = progress.phases.findIndex((phase) => phase.status === "current") + 1;
-  return (
-    <EmptyState
-      title={firstSync ? "Your first sync is running" : "Syncing your saved posts"}
-      details={
-        <div className="w-[min(22rem,calc(100vw-5rem))] rounded-[14px] bg-sunken p-4">
-          <p className="mb-3 flex items-baseline justify-between gap-3 text-[12px] font-medium text-ink-muted tabular-nums">
-            <span>
-              Step {step} of {progress.phases.length}
-            </span>
-            {progress.startedAt ? <span>Started {relativeTime(progress.startedAt, now)}</span> : null}
-          </p>
-          <SyncStepsList progress={progress} tone="page" />
-        </div>
-      }
-    >
-      {firstSync ? "Magpie is pulling in your whole history. " : null}
-      Your bookmarks and likes show up here when the sync finishes.
-    </EmptyState>
-  );
-}
-
-const syncing = (sync: SyncState): boolean => {
-  const kind = describeSync(sync, sync.readAt).kind;
-  return kind === "running" || kind === "requested";
-};
-
-function emptyPosts(snapshot: Snapshot, sync: SyncState, result: FilterResult, clear: () => void, clearCategories: () => void, find: (query: string) => void) {
-  const filter = result.state;
-  if ((!snapshot.storeExists || snapshot.posts.length === 0) && syncing(sync)) return <SyncingPosts sync={sync} />;
-  if (!snapshot.storeExists) {
-    return (
-      <EmptyState title="Nothing has synced yet">
-        The sync job has not run on this computer. After its first run, every bookmark and like shows up here.
-      </EmptyState>
-    );
-  }
-  if (snapshot.posts.length === 0) {
-    return (
-      <EmptyState title="No saved posts yet">
-        Bookmark or like a post on X and it appears here after the next sync.
-      </EmptyState>
-    );
-  }
-  const selected = filter.topicIds.length + filter.areaIds.length;
-  const keyword = filter.keyword.trim();
-  if (keyword !== "") {
-    return (
-      <EmptyState
-        title="No posts match"
-        action={
-          <div className="flex flex-wrap justify-center gap-2">
-            <Button data-variant="solid" onClick={() => find(keyword.slice(0, MAX_QUERY_CHARS))} className="pressable focus-ring h-9 gap-1.5 px-4">
-              <ScanSearch className="size-3.5" aria-hidden="true" />
-              Find by meaning
-            </Button>
-            <Button onClick={clear} className={quietAnswer}>
-              Clear filters
-            </Button>
-          </div>
-        }
-      >
-        Nothing you saved says “{keyword}” under these filters. Find it by meaning to catch posts about it in other words, or try fewer words.
-      </EmptyState>
-    );
-  }
-  if (narrowing(filter)) {
-    return (
-      <EmptyState title="No posts match" action={solidButton("Clear filters", clear)}>
-        No saved post fits every filter that is on. Widen the time range or remove a filter.
-      </EmptyState>
-    );
-  }
-  if (filter.unfiled) {
-    return (
-      <EmptyState title="Nothing is unfiled">
-        Every saved post has at least one topic it clearly belongs to.
-      </EmptyState>
-    );
-  }
-  if (selected > 1) {
-    return (
-      <EmptyState title="No post is in all of these" action={solidButton("Clear categories", clearCategories)}>
-        Selecting several categories shows only posts that are in every one. Remove one to see more.
-      </EmptyState>
-    );
-  }
-  if (selected === 1) {
-    return (
-      <EmptyState title="No posts here yet">
-        Nothing you saved matches this category so far. New saves are sorted into it on every sync.
-      </EmptyState>
-    );
-  }
-  return (
-    <EmptyState title="No posts to show">
-      Every saved post is in a hidden category. Use Show hidden in the sidebar to see them.
-    </EmptyState>
-  );
-}
-
-function emptyAsk(ask: AskState, anyMatch: boolean, retry: () => void, clearFilters: () => void) {
-  if (ask.status === "running") {
-    return (
-      <EmptyState title="Judging your saved posts">
-        Matches appear here as they are found, strongest first.
-      </EmptyState>
-    );
-  }
-  if (ask.scores.length === 0) {
-    return (
-      <EmptyState title="The search could not be run" action={solidButton("Try again", retry)}>
-        {ask.refusal ?? "No post could be judged. Check that this computer is online, then try again."}
-      </EmptyState>
-    );
-  }
-  if (anyMatch) {
-    return (
-      <EmptyState title="No matches under these filters" action={solidButton("Clear filters", clearFilters)}>
-        Posts match “{ask.query}”, but none of them fit the filters that are on.
-      </EmptyState>
-    );
-  }
-  if (ask.failed > 0) {
-    return (
-      <EmptyState title="Some posts could not be read" action={solidButton("Try again", retry)}>
-        <span className="tabular-nums">{formatCount(ask.failed)}</span> {plural(ask.failed, "post")} could not be read, so matches may be missing. Check that this computer is online, then try again.
-      </EmptyState>
-    );
-  }
-  return (
-    <EmptyState title="Nothing matches">
-      No saved post is about “{ask.query}”. Try describing the topic in other words.
-    </EmptyState>
-  );
-}
-
-const selectionInAddress = (): LinkedFilter => {
-  const params = new URLSearchParams(window.location.search);
-  return parseLinked({
-    collection: params.get("collection") ?? undefined,
-    topics: params.get("topics") ?? undefined,
-    areas: params.get("areas") ?? undefined,
-    unfiled: params.get("unfiled") ?? undefined,
-    author: params.get("author") ?? undefined,
-    q: params.get("q") ?? undefined,
-    time: params.get("time") ?? undefined,
-    sort: params.get("sort") ?? undefined,
-    media: params.get("media") ?? undefined,
-  });
-};
-
 const focusWhenShown = (postId: string, framesLeft: number) => {
   const card = document.querySelector<HTMLElement>(postCardOpen(postId));
   if (card && !card.closest("[inert]")) card.focus({ preventScroll: true });
   else if (framesLeft > 0) requestAnimationFrame(() => focusWhenShown(postId, framesLeft - 1));
 };
 
-const viewInAddress = (): View => parseView({ view: new URLSearchParams(window.location.search).get("view") ?? undefined });
+const selectionInAddress = (): LinkedFilter => parseLinked(queryValues(window.location.search));
+
+const viewInAddress = (): LinkedView => parseView(queryValues(window.location.search));
 
 export function CorpusScreen({
   snapshot: storedSnapshot,
@@ -302,7 +124,7 @@ export function CorpusScreen({
   sync: SyncState;
   now: number;
   linked: LinkedFilter;
-  view: View;
+  view: LinkedView;
   layout: PostLayout;
   closedSections: string[];
   settings: SettingsState;
@@ -311,7 +133,7 @@ export function CorpusScreen({
   const fakePosts = useDebugFlagValue(homeDebugFlags.posts, "default");
   const snapshot = useMemo(() => debugSnapshot(storedSnapshot, fakePosts), [storedSnapshot, fakePosts]);
   const [filter, setFilter] = useState<FilterState>(() => ({ ...DEFAULT_FILTER, ...linked }));
-  const [view, setView] = useState<View>(initialView);
+  const [view, setView] = useState<LinkedView>(initialView);
   const [layout, setLayout] = useState(initialLayout);
   const [resourceKind, setResourceKind] = useState("all");
   const [expanded, setExpanded] = useState<string[]>(() => [
