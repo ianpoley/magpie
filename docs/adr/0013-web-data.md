@@ -369,6 +369,8 @@ A half-open range of string indexes: [start, end).
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/lib/types.ts#L223)
 
+### `apps/web/src/proxy.ts`
+
 #### 0013.51 `proxy`
 
 Answers only when addressed as this machine. A site that points its own name at 127.0.0.1 would otherwise share this app's origin, read the corpus and call its edits. There is no matcher on purpose: this covers every page, asset, route and server action.
