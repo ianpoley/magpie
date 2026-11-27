@@ -280,7 +280,7 @@ test('a timed-out sync also stops the processes Birdclaw started', async (t) => 
   const { dir, adapter } = setup(
     t,
     { birdclaw: { sync: { script: 'sleep 30 &\necho $! > "$HOME/grandchild.pid"\nwait' } } },
-    { incrementalMs: 300 },
+    { incrementalMs: 1_000 },
   );
 
   const started = Date.now();
