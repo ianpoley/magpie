@@ -1,13 +1,16 @@
-import type { AnswerEffort } from "@magpie/engine/src/claude/answer-model.ts";
+import type { DatabaseSync } from "node:sqlite";
 
-import { answerText, FOLLOW_UPS_INSTRUCTION, parsePartialJson, PLAIN_STYLE, SHAPE_INSTRUCTIONS, toAnswer, type Answer, type Intent } from "./answer-shapes.ts";
+import type { AnswerEffort } from "@magpie/engine/src/claude/answer-model.ts";
+import type { PostContent } from "@magpie/engine/src/jev/questions.ts";
+
+import { answerText, FOLLOW_UPS_INSTRUCTION, parsePartialJson, PLAIN_STYLE, SHAPE_INSTRUCTIONS, toAnswer, type Answer, type Intent, type QuoteSource } from "./answer-shapes.ts";
 import { cleanQuery } from "./ask.ts";
 import { readNdjson } from "./ndjson.ts";
 
 export * from "./answer-shapes.ts";
 
 export const MAX_POST_IDS = 2_000;
-export const READ_CHAR_BUDGET = 400_000;
+const READ_CHAR_BUDGET = 400_000;
 export const MIN_CONFIDENT = 3;
 const MINUTE_MS = 60 * 1000;
 const TIMEOUT_MINUTES_BY_EFFORT: Record<AnswerEffort, number> = { low: 4, medium: 4, high: 6, xhigh: 10, max: 15 };
@@ -76,6 +79,40 @@ export function answerPrompt(request: AnswerRequest, posts: string[], intent: In
     "Posts:",
     ...posts,
   ].join("\n");
+}
+
+const flatText = (value: unknown): string =>
+  typeof value === "string" ? value : Array.isArray(value) ? value.map(flatText).join("\n") : typeof value === "object" && value !== null ? Object.values(value).map(flatText).join("\n") : "";
+
+export type AnswerPosts = { refs: Record<string, string>; posts: string[]; sources: Map<string, QuoteSource> };
+
+export function readAnswerPosts(
+  db: DatabaseSync,
+  postIds: string[],
+  readPostContent: (db: DatabaseSync, postIds: string[], charLimit: number) => Map<string, PostContent>,
+  postCharLimit: number,
+  charBudget: number = READ_CHAR_BUDGET,
+): AnswerPosts {
+  const refs: Record<string, string> = {};
+  const posts: string[] = [];
+  const sources = new Map<string, QuoteSource>();
+  const visible = db.prepare(`SELECT author_name, created_at FROM posts WHERE id = ? AND id IN (SELECT id FROM visible_posts)`);
+  const sent = readPostContent(db, postIds, postCharLimit);
+  const full = readPostContent(db, postIds, Number.POSITIVE_INFINITY);
+  let chars = 0;
+  for (const id of postIds) {
+    const row = visible.get(id);
+    const content = sent.get(id);
+    if (!row || !content) continue;
+    const ref = `p${posts.length + 1}`;
+    const line = JSON.stringify({ ref, author: String(row.author_name), written: String(row.created_at ?? "").slice(0, 10), ...content });
+    if (posts.length > 0 && chars + line.length > charBudget) break;
+    chars += line.length;
+    refs[ref] = id;
+    posts.push(line);
+    sources.set(id, { full: flatText(full.get(id)), sent: flatText(content) });
+  }
+  return { refs, posts, sources };
 }
 
 export function partialAnswer(json: string, start: AnswerStart): Answer | null {
