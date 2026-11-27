@@ -96,7 +96,7 @@ Rule of thumb: when the real state has several inputs, use an enum that names ea
 ## Rules that apply here
 
 - A flag fakes what the page reads, not what it writes. Buttons and forms on a faked screen still run their real actions (Sync now, Connect X, saving the Jev key). Say so in the flag's description when the faked screen offers an action that changes real data.
-- No code comments (`bun run lint:comments`). Put a decision the code cannot state in `docs/adr/0015-web-ui.md`.
+- No code comments (`bun run lint:repo`). Put a decision the code cannot state in `docs/adr/0015-web-ui.md`.
 - Test a fake builder only if its cccc cognitive score is above 5 (see `CLAUDE.md`); `debugSyncState` is tested in `apps/web/test/debug-flags.test.ts` against `describeSync`.
 - Use UI SDK components and Murmur tokens if you touch the launcher.
 
