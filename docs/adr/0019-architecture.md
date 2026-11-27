@@ -28,8 +28,8 @@ To add a boundary, add a zone to the table and an entry to this record. The tabl
 Three ways to do this were compared:
 
 - ESLint's `no-restricted-imports`. It does not see `import()`, which is how `bin` loads `src` and how the web app loads the engine. It also cannot say "only these modules".
-- `dependency-cruiser` or `eslint-plugin-boundaries`. Each adds a dependency and its own config format for eight rules.
-- A rule of our own, about 70 lines, with tests. This was chosen.
+- `dependency-cruiser` or `eslint-plugin-boundaries`. Each adds a dependency and its own config format for a handful of rules.
+- A rule of our own, about 100 lines, with tests. This was chosen.
 
 #### 0019.2 `The skill stands alone`
 
@@ -43,7 +43,7 @@ Three ways to do this were compared:
 
 `packages/engine/src` and `packages/engine/bin` import node built-ins, each other and the TypeSafe SDK. The engine is the bottom of the dependency order: the web app and the tests of the other workspaces import it, and it imports none of them. `bird` and Birdclaw are run as commands and are not imported.
 
-Inside the engine, `bin` imports `src` and `src` never imports `bin`. `src` is the library. `bin` holds the entry points, which parse arguments, print and set exit codes (0011).
+Inside the engine, `bin` imports `src` and `src` never imports `bin`. `src` is the library. `bin` holds the entry points, which parse arguments, print and set exit codes (0011). The layer order holds this: `bin` is its last layer (0019.9).
 
 #### 0019.5 `The web app loads workspace code through lib/engine.ts`
 
@@ -60,6 +60,28 @@ A component may import one file from `src/app`: `actions.ts`, the server actions
 #### 0019.7 `Shipped code does not import tests`
 
 No file under `apps/web/src`, `packages/engine/src`, `packages/engine/bin`, or at the top of `packages/skill` and `packages/mcp` imports from a `test` directory. Fixtures build scratch stores and stub outside systems. Code that ships must not depend on them.
+
+#### 0019.9 `Engine layers`
+
+The engine's modules have an order, and a module imports only from its own layer and the layers before it:
+
+1. `util.ts`, `config.ts`, `terminal.ts`, `lock.ts`, `json-file.ts`, `secrets.ts`
+2. `store/`, `secrets/`, `x/`
+3. `links/`, `jev/`, `claude/`, `ingest.ts`
+4. `evolve/`
+5. `focus/`
+6. `pipeline.ts`
+7. `sync/`
+8. `service/`
+9. `setup/`
+10. `release/`
+11. `bin/`
+
+The table calls this a stack. It differs from a zone in one way: a file under `packages/engine/src` or `packages/engine/bin` that is in no layer fails the lint. So a new module gets a place in the order when it is written, not when a cycle is found.
+
+A type-only import may point either way. `claude/` and `evolve/` take the `FocusSetting` type from `focus/`, and a type import loads no code.
+
+Before 2026-11-27 three imports pointed the wrong way, and each made a cycle between directories. `claude/answer-model.ts` and `focus/setting.ts` imported `sync/state.ts` to write a JSON file. That code is now `json-file.ts` (0003.31). `store/edits.ts` imported the undo code and `confidentPostIds` from `evolve/`. The undo entry points `listUndo` and `undoChange` now live with the undo code in `evolve/undo.ts`, and `confidentPostIds`, a query on the membership view, lives in `store/membership.ts`. No file-level cycle ever existed, so nothing failed at run time. The cost was that no directory could be read or changed without the ones above it.
 
 ### `docs/check.mjs`
 
