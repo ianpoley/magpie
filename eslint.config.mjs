@@ -34,14 +34,20 @@ export default defineConfig([
     },
   },
   {
-    files: ["packages/engine/src/**", "packages/engine/bin/**", "packages/mcp/*.mjs", "apps/web/src/**"],
-    ignores: ["packages/engine/src/config.ts"],
+    files: ["packages/engine/src/**", "packages/engine/bin/**", "packages/mcp/**", "apps/web/src/**"],
+    ignores: ["packages/engine/src/config.ts", "packages/mcp/test/**"],
     rules: {
       "no-restricted-syntax": [
         "error",
         {
-          selector: "MemberExpression[property.name=/^MAGPIE_/], MemberExpression[property.value=/^MAGPIE_/]",
-          message: "Read a MAGPIE_ variable through setting() in packages/engine/src/config.ts, so each one has one reader (ADR 0019.12).",
+          selector: [
+            "MemberExpression[property.name=/^MAGPIE_/]",
+            "MemberExpression[property.value=/^MAGPIE_/]",
+            "ObjectPattern > Property[key.name=/^MAGPIE_/]",
+            "MemberExpression[computed=true] > TemplateLiteral.property[quasis.0.value.raw=/^MAGPIE_/]",
+            "MemberExpression[computed=true] > BinaryExpression.property[left.value=/^MAGPIE_/]",
+          ].join(", "),
+          message: "No direct read of a MAGPIE_ variable here. The engine and the web app call setting() or paths() from packages/engine/src/config.ts, and the MCP server is handed its paths by the web route (ADR 0019.12).",
         },
       ],
     },

@@ -53,7 +53,7 @@ Exits 0 when the run reached its end, even if a stage failed (the summary and th
 
 #### 0011.7 `bin takes names from src with no type check`
 
-The entry points in `bin` are plain `.mjs` files that load `src` with `await import()`. TypeScript does not check them, so a name that `src` renames or stops exporting fails only when the command runs. The test reads every `bin` file, finds each name it takes from a `src` module with `await import()`, and fails when the module does not export it. It does the same for a name that one `bin` file takes from another, by reading the other file's `export` lines, because importing a `bin` file would run it.
+The entry points in `bin` are plain `.mjs` files that load `src` with `await import()`. TypeScript does not check them, so a name that `src` renames or stops exporting fails only when the command runs. The test reads every `bin` file, finds each name it takes from a `src` module with `await import()`, and fails when the module does not export it. It does the same for a name that one `bin` file takes from another, with `import` or with `await import()`, by reading the other file's `export` lines, because importing a `bin` file would run it.
 
 Type-checking `bin` with `checkJs` was tried on 2026-11-27. It raised 120 errors, and most need a JSDoc type to fix, which the comment ban does not allow. Renaming the entry points to `.ts` would break installed services and git hooks, which hold the `.mjs` paths.
 

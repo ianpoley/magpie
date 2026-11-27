@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const BIN = fileURLToPath(new URL('../bin/', import.meta.url));
 const DESTRUCTURED = /\{([^{}]+)\}\s*=\s*await import\(['"](\.\.?\/[^'"]+)['"]\)/g;
 const NAMESPACE = /\b(\w+)\s*=\s*await import\(['"](\.\.\/src\/[^'"]+)['"]\)/g;
+const STATIC = /^import\s*\{([^{}]+)\}\s*from\s*['"](\.\.?\/[^'"]+)['"]/gm;
 const EXPORTED = /^export\s+(?:async\s+)?(?:function|const|let|class)\s+(\w+)/gm;
 
 async function exportsOf(specifier: string): Promise<Record<string, unknown>> {
@@ -26,7 +27,7 @@ test('every name a bin script takes from src is exported there', async () => {
   let checked = 0;
   for (const file of readdirSync(BIN).filter((name) => name.endsWith('.mjs'))) {
     const source = readFileSync(join(BIN, file), 'utf8');
-    for (const [, list, specifier] of source.matchAll(DESTRUCTURED)) {
+    for (const [, list, specifier] of [...source.matchAll(DESTRUCTURED), ...source.matchAll(STATIC)]) {
       const exported = await exportsOf(specifier);
       for (const name of takenNames(list)) {
         checked += 1;

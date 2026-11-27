@@ -6,31 +6,31 @@ The owner ticks tasks and decisions in the ledger. `progress.md` gives the link 
 
 ## Done
 
-| Id | Task | Commit |
-|---|---|---|
-| import-boundaries | One table and one lint rule hold the import boundaries between workspaces and web layers | `936f1d6` |
-| docs-check | A check fails on a stale path, a reused entry number or an unlisted ADR file | `7b01195` |
-| last-comment | The last code comment is ADR 0001.11 and the suppression list is gone | `7750eb6` |
-| content-parity | A test binds the skill's copied search-text rules to the engine's | `89d4fc0` |
-| json-file | One module, `src/json-file.ts`, writes the engine's JSON state files. Settings no longer import the sync module | `5436fa0` |
-| store-layer | The store imports nothing from `evolve/` | `fe94eed` |
-| engine-layers | The lint holds an order of eleven layers in the engine, and a new module must take a place in it | `c346246` |
-| lib-boundary | Six pure modules moved to `lib/`, the hook module to `components/`, and the lint keeps React out of `lib/` | `2c0d656` |
-| web-types | The web app imports engine vocabulary as types and keys its stage tables by `StageName`. `AreaKind`, `TopicKind` and `RunStatus` stay in the web app: the engine has them only as SQL text | `f7a0729` |
-| request-guard | The request guards and the record streams of the routes each have one module (`lib/request-guard.ts`, `lib/ndjson.ts`). This is the guard half of `ask-split` and part of `server-edge` and `ndjson-client` | `9e6b13e` |
-| corpus-screen-slice | The corpus screen's empty states are `components/corpus-empty.tsx`, the address is read through `queryValues`, and two duplicate types are gone | `5bee224` |
-| unused-code | Unused code fails typecheck in the engine and lint in the web app | `ffa7e53` |
-| engine-small-dupes | `errorText`, `isRecord`, the skipped-stage helper, the http-URL parser and the hooks question each have one home. `readHook` in `release/update.ts` is gone | `c28bda7` |
-| injected-clock | Ingest and discovery take the run's clock | `c28bda7` |
-| bin-imports | A test fails when a `bin` script takes a name that `src` does not export | `6af1bc7` |
-| needless-exports | 70 engine names that nothing else imports are no longer exported | `4a76966` |
-| review-fixes | The gaps that the reviews of rounds 1 to 8 found in the lint, the docs check and the parity test are closed. `confidentPostIds` has its own file (ADR 0019.11) | `1e61609`, `03f43a9`, `e3524d3` |
-| review-fixes-2 | The review of rounds 9 to 11 found that `4a76966` had deleted the engine package's `sync` and `categorize` scripts, which changed what `bun run sync` does inside `packages/engine`. Both are restored. The docs check also reads one-word headings and directory sections, the web stack no longer lets a type import point up, and the bin-imports test covers names taken from a sibling `bin` file | `1203a50` |
-| address-sync | `useAddressSync` writes the address and follows Back and Forward for the corpus screen. This is the URL half of `corpus-screen-hooks` | `b73057a` |
-| shared-bits | `sideFooterRow` is in `styles.ts`, `useCopied` is its own file, `pillControl` is deleted, and 14 web names lose a needless export | `be38399` |
-| answer-reader | `readAnswerPosts` in `lib/answer.ts`, with tests, replaces the read loop inside the `/api/answer` route. This is the tested half of `server-edge` | `aad2f20` |
-| app-fetch | `appFetch` sets the header the request guard needs, and `asRecord` replaces six inline object checks. These are parts of `ndjson-client` and `web-small-dupes` | `697383c` |
-| env-one-reader | `bin/magpie.mjs` reads `MAGPIE_BUN` through `setting()`, and the lint fails on a direct read of a `MAGPIE_` variable outside `config.ts` (ADR 0019.12) | `ac2e160` |
+| Id | Task |
+|---|---|
+| import-boundaries | One table and one lint rule hold the import boundaries between workspaces and web layers |
+| docs-check | A check fails on a stale path, a reused entry number or an unlisted ADR file |
+| last-comment | The last code comment is ADR 0001.11 and the suppression list is gone |
+| content-parity | A test binds the skill's copied search-text rules to the engine's |
+| json-file | One module, `src/json-file.ts`, writes the engine's JSON state files. Settings no longer import the sync module |
+| store-layer | The store imports nothing from `evolve/` |
+| engine-layers | The lint holds an order of eleven layers in the engine, and a new module must take a place in it |
+| lib-boundary | Six pure modules moved to `lib/`, the hook module to `components/`, and the lint keeps React out of `lib/` |
+| web-types | The web app imports engine vocabulary as types and keys its stage tables by `StageName`. `AreaKind`, `TopicKind` and `RunStatus` stay in the web app: the engine has them only as SQL text |
+| request-guard | The request guards and the record streams of the routes each have one module (`lib/request-guard.ts`, `lib/ndjson.ts`). This is the guard half of `ask-split` and part of `server-edge` and `ndjson-client` |
+| corpus-screen-slice | The corpus screen's empty states are `components/corpus-empty.tsx`, the address is read through `queryValues`, and two duplicate types are gone |
+| unused-code | Unused code fails typecheck in the engine and lint in the web app |
+| engine-small-dupes | `errorText`, `isRecord`, the skipped-stage helper, the http-URL parser and the hooks question each have one home. `readHook` in `release/update.ts` is gone |
+| injected-clock | Ingest and discovery take the run's clock |
+| bin-imports | A test fails when a `bin` script takes a name that `src` does not export |
+| needless-exports | 70 engine names that nothing else imports are no longer exported |
+| review-fixes | The gaps that the reviews of rounds 1 to 8 found in the lint, the docs check and the parity test are closed. `confidentPostIds` has its own file (ADR 0019.11) |
+| review-fixes-2 | The review of rounds 9 to 11 found that the export sweep had also deleted the engine package's `sync` and `categorize` scripts, which changed what `bun run sync` does inside `packages/engine`. Both are restored. The docs check also reads one-word headings and directory sections, the web stack no longer lets a type import point up, and the bin-imports test covers names taken from a sibling `bin` file |
+| address-sync | `useAddressSync` writes the address and follows Back and Forward for the corpus screen. This is the URL half of `corpus-screen-hooks` |
+| shared-bits | `sideFooterRow` is in `styles.ts`, `useCopied` is its own file, `pillControl` is deleted, and 14 web names lose a needless export |
+| answer-reader | `readAnswerPosts` in `lib/answer.ts`, with tests, replaces the read loop inside the `/api/answer` route. This is the tested half of `server-edge` |
+| app-fetch | `appFetch` sets the header the request guard needs, and `asRecord` replaces six inline object checks. These are parts of `ndjson-client` and `web-small-dupes` |
+| env-one-reader | `bin/magpie.mjs` reads `MAGPIE_BUN` through `setting()`, and the lint fails on a direct read of a `MAGPIE_` variable outside `config.ts` (ADR 0019.12) |
 
 ## Queued: not done in this run
 
