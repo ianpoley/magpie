@@ -33,4 +33,17 @@ export default defineConfig([
       "magpie/import-boundaries": ["error", { aliases, stacks, zones }],
     },
   },
+  {
+    files: ["packages/engine/src/**", "packages/engine/bin/**", "packages/mcp/*.mjs", "apps/web/src/**"],
+    ignores: ["packages/engine/src/config.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "MemberExpression[property.name=/^MAGPIE_/], MemberExpression[property.value=/^MAGPIE_/]",
+          message: "Read a MAGPIE_ variable through setting() in packages/engine/src/config.ts, so each one has one reader (ADR 0019.12).",
+        },
+      ],
+    },
+  },
 ]);

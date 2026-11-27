@@ -85,7 +85,7 @@ A file imports from its own layer and the ones below it. `src/lib` holds no Reac
 | Check | What it holds |
 |---|---|
 | The web app's ESLint config | Next.js and React rules |
-| `bun run lint:repo` | No code comments ([`CLAUDE.md`](../../CLAUDE.md)), and the import boundaries and layer orders in `eslint-rules/boundaries.mjs` |
+| `bun run lint:repo` | No code comments ([`CLAUDE.md`](../../CLAUDE.md)), the import boundaries and layer orders in `eslint-rules/boundaries.mjs`, and no read of a `MAGPIE_` variable outside `packages/engine/src/config.ts` |
 | `bun run lint:docs` | Paths named in the docs exist, ADR entry numbers are unique and every cited one exists, each entry's code name is in its file, and the ADR index is complete (`docs/check.mjs`) |
 | `bun run typecheck` | Types, unused code in the engine, and the engine names that the web app imports as types |
 | `bun run test` | Behaviour, plus three contract tests: the lint rule's own tests, the parity of the skill's search text with the engine's, and the names that `bin` takes from `src` |

@@ -131,7 +131,7 @@ async function setup(args) {
   const yes = args.includes('--yes');
   const { spawnSync } = await import('node:child_process');
   const { join } = await import('node:path');
-  const { codeRoot, mainCheckout, paths } = await import('../src/config.ts');
+  const { codeRoot, mainCheckout, paths, setting } = await import('../src/config.ts');
   const { createSecretStore } = await import('../src/secrets/store.ts');
   const { readConnection } = await import('../src/sync/state.ts');
   const { walkthrough } = await import('../src/setup/walkthrough.ts');
@@ -147,7 +147,7 @@ async function setup(args) {
     return found ? { handle: found.handle } : undefined;
   };
   const skillDir = join(code, 'packages', 'skill');
-  const bun = process.env.MAGPIE_BUN || null;
+  const bun = setting(process.env, 'BUN') ?? null;
   const runner = join(code, 'packages', 'engine', 'bin', 'after-pull.mjs');
   const hooksDir = await gitHooksDir(code);
 

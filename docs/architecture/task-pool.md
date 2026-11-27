@@ -29,6 +29,7 @@ The owner ticks tasks and decisions in the ledger. `progress.md` gives the link 
 | shared-bits | `sideFooterRow` is in `styles.ts`, `useCopied` is its own file, `pillControl` is deleted, and 14 web names lose a needless export | `be38399` |
 | answer-reader | `readAnswerPosts` in `lib/answer.ts`, with tests, replaces the read loop inside the `/api/answer` route. This is the tested half of `server-edge` | `aad2f20` |
 | app-fetch | `appFetch` sets the header the request guard needs, and `asRecord` replaces six inline object checks. These are parts of `ndjson-client` and `web-small-dupes` | `697383c` |
+| env-one-reader | `bin/magpie.mjs` reads `MAGPIE_BUN` through `setting()`, and the lint fails on a direct read of a `MAGPIE_` variable outside `config.ts` (ADR 0019.12) | this commit |
 
 ## Queued: not done in this run
 
