@@ -5,15 +5,20 @@ import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const BIN = fileURLToPath(new URL('../bin/', import.meta.url));
-const DESTRUCTURED = /\{([^{}]+)\}\s*=\s*await import\('(\.\.\/src\/[^']+)'\)/g;
-const NAMESPACE = /\b(\w+)\s*=\s*await import\('(\.\.\/src\/[^']+)'\)/g;
+const DESTRUCTURED = /\{([^{}]+)\}\s*=\s*await import\(['"](\.\.?\/[^'"]+)['"]\)/g;
+const NAMESPACE = /\b(\w+)\s*=\s*await import\(['"](\.\.\/src\/[^'"]+)['"]\)/g;
+const EXPORTED = /^export\s+(?:async\s+)?(?:function|const|let|class)\s+(\w+)/gm;
 
-const exportsOf = (specifier: string): Promise<Record<string, unknown>> => import(pathToFileURL(resolve(BIN, specifier)).href);
+async function exportsOf(specifier: string): Promise<Record<string, unknown>> {
+  const path = resolve(BIN, specifier);
+  if (specifier.startsWith('../src/')) return import(pathToFileURL(path).href);
+  return Object.fromEntries([...readFileSync(path, 'utf8').matchAll(EXPORTED)].map(([, name]) => [name, true]));
+}
 
 const takenNames = (list: string): string[] =>
   list
     .split(',')
-    .map((part) => part.trim().split(':')[0].trim())
+    .map((part) => part.split(':')[0].split('=')[0].trim())
     .filter(Boolean);
 
 test('every name a bin script takes from src is exported there', async () => {
@@ -30,7 +35,7 @@ test('every name a bin script takes from src is exported there', async () => {
     }
     for (const [, binding, specifier] of source.matchAll(NAMESPACE)) {
       const exported = await exportsOf(specifier);
-      for (const [, member] of source.matchAll(new RegExp(`(?<![\\w/-])${binding}\\.(\\w+)`, 'g'))) {
+      for (const [, member] of source.matchAll(new RegExp(`(?<![\\w/.-])${binding}\\.(\\w+)`, 'g'))) {
         checked += 1;
         if (!(member in exported)) missing.push(`${file} reads ${binding}.${member} from ${specifier}`);
       }

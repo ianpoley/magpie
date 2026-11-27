@@ -72,6 +72,8 @@ test("web lib imports no component or route, and a component imports only the ac
 test("the server actions sit under the components, and a new web directory must be given a layer", () => {
   assert.deepEqual(broken("apps/web/src/app/actions.ts", 'import { Sidebar } from "@/components/sidebar";'), ["Web layers"]);
   assert.deepEqual(broken("apps/web/src/proxy.ts", 'import { isLoopbackHost } from "@/lib/request-guard";'), []);
+  assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import { proxy } from "@/proxy";'), ["Web layers"]);
+  assert.deepEqual(broken("apps/web/src/lib/filter.ts", 'import type { SidebarProps } from "@/components/sidebar";'), ["Web layers"]);
   assert.deepEqual(broken("apps/web/src/hooks/use-thing.ts", 'import { filterPosts } from "@/lib/filter";'), ["Web layers"]);
 });
 

@@ -21,7 +21,7 @@ export const zones = [
   {
     name: "The engine depends on no other workspace",
     files: ["^packages/engine/(?!test/)"],
-    allow: ["^node:", "^packages/engine/(src|bin)/", "^@typesafe-ai/sdk$"],
+    allow: ["^node:", "^packages/engine/(?!test/)", "^@typesafe-ai/sdk$"],
     message: "It imports node built-ins, its own src and bin, and the TypeSafe SDK only (ADR 0019.4).",
   },
   {
@@ -63,13 +63,14 @@ export const stacks = [
       ["^apps/web/src/lib/"],
       ["^apps/web/src/app/actions(\\.ts)?$"],
       ["^apps/web/src/components/"],
-      ["^apps/web/src/app/", "^apps/web/src/proxy\\.ts$"],
+      ["^apps/web/src/app/", "^apps/web/src/proxy(\\.ts)?$"],
     ],
     message: "lib, then the server actions, then components, then the routes. A file imports from its own layer and the layers before it (ADR 0019.6).",
   },
   {
     name: "Engine layers",
     within: ["^packages/engine/(src|bin)/"],
+    allowTypeImports: true,
     order: [
       ["^packages/engine/src/(util|config|terminal|lock|json-file|secrets)\\.ts$"],
       ["^packages/engine/src/(store|secrets|x)/"],

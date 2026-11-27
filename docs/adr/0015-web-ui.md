@@ -317,8 +317,6 @@ Picks the topic another one folds into, and confirms it: a merge has no undo.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/merge-dialog.tsx#L53)
 
-### `apps/web/src/components/page-header.tsx`
-
 ### `apps/web/src/components/search-status.tsx`
 
 #### 0015.35 `useIsMac`
@@ -885,13 +883,19 @@ Debug flags fake a hard-to-reach state on a page from the querystring (`?sync=fi
 
 The URL is the only state. The client hooks (`components/debug-flags/client.ts`) and the server functions (`lib/debug-flags/server.ts`) both read through `parse.ts`, so a flag means the same thing in a client component and in a server page. Parsing never throws: an absent key, a number that does not parse, or an enum value outside its options returns the caller's real value. A boolean flag is on when its key is present (`?key-file`), whatever its value. The fallback may be a value outside the flag's own type (`"default"`), so a consumer can tell "no override" from any option.
 
+### `apps/web/src/lib/home-debug-flags.ts`
+
 #### 0015.123 `homeDebugFlags / debugSyncState`
 
 A flag substitutes a value that an existing render path already reads, instead of adding a branch. The sync flags replace the sync controller's `state` after `useSyncStatus`, so the sidebar panel, the dialogs and the empty state all agree, and real polling keeps running underneath. The posts flag replaces the snapshot. The setup flag is read on the server in `page.tsx`, because the page picks `SetupGate` before `CorpusScreen` mounts, and the set is registered in both branches so the launcher can turn it off again. Each substituted value is memoized, so a faked snapshot or sync state keeps its identity across renders and no effect re-runs on it.
 
+### `apps/web/src/components/corpus-screen.tsx`
+
 #### 0015.124 `CorpusScreen shownQuery`
 
 The filter effect rebuilds the whole querystring from filter state. It appends the flags of `DEBUG_FLAG_SETS` that are in the address, so changing a filter keeps the faked state. It names the sets itself rather than reading the registry, because registrations land in an effect, after the first run of the filter effect.
+
+### `apps/web/src/components/debug-flags/launcher.tsx`
 
 #### 0015.125 `DebugFlagsLauncher`
 

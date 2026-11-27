@@ -10,13 +10,17 @@ const GENERATED = /(^|\/)(\.next(-[ab]|-active)?|node_modules)(\/|$)/;
 const ADR_FILE = /^(\d{4})-.+\.md$/;
 const SECTION = /^### (.+)$/;
 const ENTRY = /^#### (\d{4})\.(\d+)\b(?: `([^`]+)`)?/;
-const CITED_ID = /(?<![\w.])(\d{4})\.(\d+)(?![\w]|\.\d)/g;
+const CITED_ID = /(?<![0-9A-Za-z.])(00\d\d)\.(\d+)(?![0-9A-Za-z]|\.\d)/g;
 const BACKTICKED = /`([^`]+)`/g;
 const CODE_NAME = /^[A-Za-z_$][\w$]*/;
 const LOOKS_LIKE_CODE = /[a-z][A-Z]|_|^[A-Z0-9]+$/;
+const ONE_NAME = /^[A-Za-z_$][\w$]*$/;
 
 const read = (path) => readFileSync(join(root, path), "utf8");
 const isFile = (path) => existsSync(join(root, path)) && statSync(join(root, path)).isFile();
+const isDirectory = (path) => existsSync(join(root, path)) && statSync(join(root, path)).isDirectory();
+const filesUnder = (dir) => readdirSync(join(root, dir), { recursive: true }).map((name) => `${dir.replace(/\/$/, "")}/${name}`).filter(isFile);
+const filesNamed = (path) => (isFile(path) ? [path] : isDirectory(path) ? filesUnder(path) : []);
 const markdownIn = (dir) => readdirSync(join(root, dir)).filter((name) => name.endsWith(".md")).map((name) => `${dir}/${name}`);
 const skillsIn = (dir) => readdirSync(join(root, dir)).map((name) => `${dir}/${name}/SKILL.md`).filter(isFile);
 
@@ -57,7 +61,7 @@ for (const file of adrFiles) {
   let sectionFiles = [];
   for (const line of read(file).split("\n")) {
     const section = SECTION.exec(line);
-    if (section) sectionFiles = [...section[1].matchAll(BACKTICKED)].map(([, path]) => path).filter(isFile);
+    if (section) sectionFiles = [...section[1].matchAll(BACKTICKED)].flatMap(([, path]) => filesNamed(path));
     const entry = ENTRY.exec(line);
     if (!entry) continue;
     const [, prefix, number, title] = entry;
@@ -66,17 +70,18 @@ for (const file of adrFiles) {
     if (entries.has(id)) problems.push(`Entry ${id} appears twice (${[...new Set([entries.get(id), file])].join(" and ")}). Give the later one the next free number.`);
     entries.set(id, file);
     const name = CODE_NAME.exec(title ?? "")?.[0];
-    if (!name || !LOOKS_LIKE_CODE.test(name) || sectionFiles.length === 0) continue;
+    if (!name || !(LOOKS_LIKE_CODE.test(name) || ONE_NAME.test(title)) || sectionFiles.length === 0) continue;
     const named = new RegExp(`(?<![\\w$])${name.replaceAll("$", "\\$")}(?![\\w$])`);
     if (!sectionFiles.some((path) => named.test(read(path)))) {
-      problems.push(`${file}: entry ${id} is about \`${name}\`, but ${sectionFiles.join(" and ")} does not contain that name. Move the entry under the file that does, rename it, or delete it.`);
+      const where = sectionFiles.length > 2 ? `none of the ${sectionFiles.length} files of its section` : `${sectionFiles.join(" and ")} does not`;
+      problems.push(`${file}: entry ${id} is about \`${name}\`, but ${where} contain${sectionFiles.length > 2 ? "s" : ""} that name. Move the entry under the file that does, rename it, or delete it.`);
     }
   }
 }
 
 for (const doc of citingFiles) {
   for (const [, prefix, number] of read(doc).matchAll(CITED_ID)) {
-    if (numbers.has(prefix) && !entries.has(`${prefix}.${number}`)) problems.push(`${doc} cites ${prefix}.${number}, which is not an entry in ${numbers.get(prefix)}.`);
+    if (!entries.has(`${prefix}.${number}`)) problems.push(`${doc} cites ${prefix}.${number}, which is not an entry in ${numbers.get(prefix) ?? "any ADR"}.`);
   }
 }
 
