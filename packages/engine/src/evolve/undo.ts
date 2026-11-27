@@ -1,4 +1,6 @@
+import { transaction } from '../store/db.ts';
 import type { Store } from '../store/db.ts';
+import { EditError } from '../store/edits.ts';
 import { suppressProposal } from './tombstones.ts';
 
 export const CHANGE_KIND = { newTopic: 'new_topic', split: 'split', undo: 'undo' } as const;
@@ -60,7 +62,7 @@ function mergedInto(
   return { own, made };
 }
 
-export function undoChain(db: Store, changeId: number): LoggedChange[] {
+function undoChain(db: Store, changeId: number): LoggedChange[] {
   const read = db.prepare(`SELECT id, kind, summary, post_count, created_at, snapshot_json FROM changes WHERE id = ?`);
   const target = read.get(changeId);
   if (!target) return [];
@@ -174,7 +176,7 @@ function reverse(db: Store, change: LoggedChange, created: Map<number, number>, 
   }
 }
 
-export function reverseChanges(db: Store, chain: LoggedChange[], now: string): number {
+function reverseChanges(db: Store, chain: LoggedChange[], now: string): number {
   const target = chain[chain.length - 1];
   const undo = db
     .prepare(
@@ -196,4 +198,27 @@ export function reverseChanges(db: Store, chain: LoggedChange[], now: string): n
     mark.run(now, undoId, change.id);
   }
   return undoId;
+}
+
+type UndoResult = { changeId: number; undone: LoggedChange[] };
+
+function undoableChain(db: Store, changeId: number): LoggedChange[] {
+  const change = db.prepare(`SELECT source, undoable, undone_at FROM changes WHERE id = ?`).get(changeId);
+  if (!change) throw new EditError('unknown_change', `Change ${changeId} does not exist.`);
+  if (change.undone_at !== null) throw new EditError('already_undone', `Change ${changeId} was already undone.`);
+  if (change.source !== 'auto' || change.undoable !== 1) {
+    throw new EditError('not_undoable', `Change ${changeId} cannot be undone.`);
+  }
+  return undoChain(db, changeId);
+}
+
+export function listUndo(db: Store, changeId: number): LoggedChange[] {
+  return undoableChain(db, changeId);
+}
+
+export function undoChange(db: Store, changeId: number): UndoResult {
+  return transaction(db, () => {
+    const undone = undoableChain(db, changeId);
+    return { changeId: reverseChanges(db, undone, new Date().toISOString()), undone };
+  });
 }
