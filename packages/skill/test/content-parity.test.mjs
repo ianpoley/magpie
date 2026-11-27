@@ -19,6 +19,17 @@ const POSTS = [
   { id: '8', link: { status: 'resolved', host: 'kappasite.dev', title: 'Kappasite.dev', description: 'About lambdadesc' }, words: ['kappasite', 'lambdadesc'] },
   { id: '9', link: { status: 'new', host: 'example.org', title: 'Mutitle pending' }, words: ['mutitle'] },
   { id: '10', link: { status: 'failed', host: 'example.net', description: 'Never xidesc' }, words: ['xidesc'] },
+  { id: '11', quoted: { content: 'omicronlater', text: 'pifirst' }, words: ['omicronlater', 'pifirst'] },
+  { id: '12', quoted: { full_text: '', text: 'rhofallback' }, words: ['rhofallback'] },
+  { id: '13', link: { status: 'resolved', host: 'sigmahost.dev', title: ' Sigmahost.dev ', description: 'Has taudesc' }, words: ['sigmahost', 'taudesc'] },
+  {
+    id: '14',
+    links: [
+      { status: 'resolved', host: 'one.example', title: 'Upsilonfirst page' },
+      { status: 'resolved', host: 'two.example', title: 'Phisecond page', description: 'With chidesc' },
+    ],
+    words: ['upsilonfirst', 'phisecond', 'chidesc'],
+  },
 ];
 
 function corpus(t) {
@@ -28,7 +39,8 @@ function corpus(t) {
   const records = POSTS.map((post) => {
     const text = post.text ?? `post ${post.id}`;
     seedPost(db, post.id, { text, quoted: post.quoted });
-    if (post.link) seedLink(db, post.id, `https://t.co/${post.id}`, post.link);
+    const links = post.links ?? (post.link ? [post.link] : []);
+    links.forEach((link, index) => seedLink(db, post.id, `https://t.co/${post.id}-${index}`, link));
     return { type: 'bookmark', id: post.id, handle: 'someone', name: 'Some One', created: '2026-01-01T00:00:00.000Z', url: `https://x.com/someone/status/${post.id}`, text };
   });
   writeFileSync(join(dir, 'bookmarks.normalized.jsonl'), `${records.map((record) => JSON.stringify(record)).join('\n')}\n`);
@@ -41,7 +53,7 @@ function judgedText(db, id) {
   return [content.text, content.quoted_post, ...pages.flatMap((page) => [page.title, page.description])].filter(Boolean).join('\n').toLowerCase();
 }
 
-test('keyword search reaches a quote or a linked page exactly when Jev is shown it', (t) => {
+test('keyword search and Jev read the same quoted text, link titles and link descriptions', (t) => {
   const { db, paths } = corpus(t);
   const verdicts = POSTS.flatMap((post) =>
     post.words.map((word) => ({
@@ -58,6 +70,6 @@ test('keyword search reaches a quote or a linked page exactly when Jev is shown 
   );
   assert.deepEqual(
     verdicts.filter((verdict) => verdict.found).map((verdict) => verdict.word),
-    ['nutext', 'alphaquote', 'betaquote', 'gammaquote', 'epsilonfull', 'etatitle', 'thetadesc', 'lambdadesc'],
+    ['nutext', 'alphaquote', 'betaquote', 'gammaquote', 'epsilonfull', 'etatitle', 'thetadesc', 'lambdadesc', 'pifirst', 'rhofallback', 'taudesc', 'upsilonfirst', 'phisecond', 'chidesc'],
   );
 });
