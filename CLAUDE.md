@@ -16,7 +16,11 @@ How to measure:
 
 ## No code comments
 
-Code carries no comments. `bun run lint:comments` (part of `bun run lint`) fails on any new one, and `eslint-suppressions.json` lists the few still waiting to be moved. Name things so the code says what it does. Put a decision the code cannot state in `docs/adr/`, in the file for its subsystem. Tool directives (`eslint-disable`, `@ts-expect-error`, `turbopackIgnore`) are allowed. To clear what is left, run `/delete-comment`.
+Code carries no comments. `bun run lint:repo` (part of `bun run lint`) fails on any new one, and `eslint-suppressions.json` lists the few still waiting to be moved. Name things so the code says what it does. Put a decision the code cannot state in `docs/adr/`, in the file for its subsystem. Tool directives (`eslint-disable`, `@ts-expect-error`, `turbopackIgnore`) are allowed. To clear what is left, run `/delete-comment`.
+
+## Module boundaries
+
+`eslint-rules/boundaries.mjs` is the one table of what each part of the repo may import, and `bun run lint:repo` fails on an import that breaks it. [ADR 0019](docs/adr/0019-architecture.md) gives the reason for each row. To add a boundary, add a row and an ADR entry in the same commit. Do not work round a row with an indirect import.
 
 ## Pull requests: rebase onto main, never merge it in
 
