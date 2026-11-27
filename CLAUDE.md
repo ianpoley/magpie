@@ -16,7 +16,7 @@ How to measure:
 
 ## No code comments
 
-Code carries no comments. `bun run lint:repo` (part of `bun run lint`) fails on any new one, and `eslint-suppressions.json` lists the few still waiting to be moved. Name things so the code says what it does. Put a decision the code cannot state in `docs/adr/`, in the file for its subsystem. Tool directives (`eslint-disable`, `@ts-expect-error`, `turbopackIgnore`) are allowed. To clear what is left, run `/delete-comment`.
+Code carries no comments, and `bun run lint:repo` (part of `bun run lint`) fails on one. No file is exempt. Name things so the code says what it does. Put a decision the code cannot state in `docs/adr/`, in the file for its subsystem. Tool directives (`eslint-disable`, `@ts-expect-error`, `turbopackIgnore`) are allowed. When the lint fails on a comment, `/delete-comment` says how to sort it and where it goes.
 
 ## Module boundaries
 

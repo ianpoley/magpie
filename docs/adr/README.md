@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Magpie bans code comments: `bun run lint:repo` fails on any new one. A decision the code cannot state by itself goes here, in the file for its subsystem, as a new numbered entry. Run the `/delete-comment` skill to move what is left of the old comments.
+Magpie bans code comments: `bun run lint:repo` fails on any new one. A decision the code cannot state by itself goes here, in the file for its subsystem, as a new numbered entry. When the lint fails on a comment, the `/delete-comment` skill says how to sort it and where it goes.
 
 Each entry has a heading with its number and the symbol it applies to, then the decision in plain prose and a link to where it came from. A new entry takes the next free number in its file.
 

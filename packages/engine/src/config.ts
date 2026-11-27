@@ -108,7 +108,6 @@ export const INGEST = {
 
 export const STORE_BUSY_TIMEOUT_MS = 5_000;
 
-
 export type Paths = {
   repoRoot: string;
   dataDir: string;
@@ -161,17 +160,6 @@ export function setting(env: Record<string, string | undefined>, name: string): 
   return env[`MAGPIE_${name}`] || undefined;
 }
 
-/**
- * Where things live on disk. Read when called, not at import, so a test can
- * set the overrides first:
- *   MAGPIE_ROOT        repo root (default: this checkout, or the main checkout
- *                      when this is a linked git worktree, so every worktree
- *                      shares one corpus, store and worker)
- *   MAGPIE_DATA_DIR    export directory (default: <root>/data)
- *   MAGPIE_STORE       store file (default: <root>/state/corpus.sqlite)
- *   MAGPIE_CONFIG_DIR  per-user config and secrets file (default: ~/.config/magpie)
- *   BIRDCLAW_HOME      Birdclaw's own home (default: ~/.birdclaw)
- */
 export function paths(env: Record<string, string | undefined> = process.env): Paths {
   const repoRoot = resolve(setting(env, 'ROOT') || mainCheckout(codeRoot()));
   const dataDir = resolve(setting(env, 'DATA_DIR') || join(repoRoot, 'data'));

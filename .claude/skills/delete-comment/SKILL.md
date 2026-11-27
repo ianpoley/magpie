@@ -1,24 +1,24 @@
 ---
 name: delete-comment
-description: Remove code comments from Magpie and keep what they knew. Sorts each comment as tautology, stale, excuse or decision record; deletes tautologies and stale ones, files a GitHub issue for each excuse's hack, moves decision records into docs/adr, then tightens the comment ratchet. Use when asked to delete or clean up comments, to pay down the no-comments ratchet, or when `bun run lint:repo` fails.
-argument-hint: "[path or glob, default: every file still in eslint-suppressions.json]"
+description: Remove code comments from Magpie and keep what they knew. Sorts each comment as tautology, stale, excuse or decision record; deletes tautologies and stale ones, files a GitHub issue for each excuse's hack, and moves decision records into docs/adr. Use when asked to delete or clean up comments, or when `bun run lint:repo` fails on a comment.
+argument-hint: "[path or glob, default: every file the comment rule fails on]"
 ---
 
 # Delete comments
 
-Magpie bans code comments. The rule is `magpie/no-comments` in the root `eslint.config.mjs`, and `bun run lint:repo` runs it on every `.ts`, `.tsx`, `.js`, `.mjs` and `.cjs` file in the repo. Comments that are still in the code are listed per file in `eslint-suppressions.json`. That file is the ratchet. A file can lose comments, but it cannot gain any, and a new file cannot have any.
+Magpie bans code comments. The rule is `magpie/no-comments` in the root `eslint.config.mjs`, and `bun run lint:repo` runs it on every `.ts`, `.tsx`, `.js`, `.mjs` and `.cjs` file in the repo. No file is exempt and there is no suppression list: the last old comment moved to ADR 0001.11 on 2026-11-27.
 
 The rule does not flag tool directives: `eslint-disable…`, `eslint-enable`, `@ts-expect-error`, `@ts-ignore`, `@ts-nocheck`, `/// <reference …>` and shebangs. CSS, shell, SQL and TOML are not linted. Clean them by hand with the same rubric.
 
-Argument: a path or glob to work on. Without one, work on every file listed in `eslint-suppressions.json`.
+Argument: a path or glob to work on. Without one, work on every file the rule fails on.
 
 ## 1. Inventory
 
 ```bash
-node_modules/.bin/eslint --format json --suppressions-location /tmp/no-suppressions.json <paths> > /tmp/comments.json
+node_modules/.bin/eslint --format json <paths> > /tmp/comments.json
 ```
 
-Point `--suppressions-location` at a file that does not exist so that suppressed comments show up too. Each `magpie/no-comments` message is one comment, with its start and end line. Never find comments with grep or a token scanner. `//` inside a URL, a regex or a template string fools them.
+Each `magpie/no-comments` message is one comment, with its start and end line. Never find comments with grep or a token scanner. `//` inside a URL, a regex or a template string fools them.
 
 ## 2. Classify
 
@@ -31,7 +31,7 @@ Read the code around every comment, then give it exactly one category:
 | Excuse | Explains away a hack, shortcut, workaround, duplication, magic number, "for now" or TODO that should be fixed instead | Delete, then file an issue |
 | Decision record | A non-obvious decision or constraint the code cannot express: why X over Y, an external system's quirk, an invariant, an ordering rule, what a threshold means, a compatibility promise | Move it into `docs/adr/`, then delete it |
 
-A comment that loses real information if deleted, and is none of the four, stays for now. An example is CLI usage text that users read. Report it, and leave it to the ratchet.
+A comment that loses real information if deleted, and is none of the four, still cannot stay in the code. An example is CLI usage text that users read. Report it, and ask where it should live.
 
 ## 3. Delete
 
@@ -76,14 +76,6 @@ The script compares the token stream of every modified JS and TS file with `<bas
 ```bash
 bun run lint && bun run typecheck && bun run test
 ```
-
-## 7. Tighten the ratchet
-
-```bash
-node_modules/.bin/eslint --quiet --prune-suppressions .
-```
-
-This removes every count that went down. Commit `eslint-suppressions.json` along with the deletions. `bun run lint:repo` fails while the file still allows more comments than the code has, so the ratchet can only move down.
 
 ## Report
 
