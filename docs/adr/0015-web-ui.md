@@ -239,11 +239,11 @@ Toward the middle of the screen, where the opened post appears.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/flock.tsx#L157)
 
-#### 0015.110 `createSky loop`
+#### 0015.128 `createSky loop`
 
 The flock steps and draws at most once every MIN_FRAME_MS (10ms). Birds move in 2px steps at about 40px a second, so frames past 60 a second show nothing new, and a 120Hz screen was running the flock twice as often as it needed. The gate is 10ms rather than 16.7ms so a 90Hz screen still steps every frame instead of falling to 45.
 
-#### 0015.111 `birdsFor`
+#### 0015.129 `birdsFor`
 
 One bird per post saturated at MAX_BIRDS (320), so in a collection of 2,000 posts Everything, Bookmarks, Likes and every top category showed the same full flock and the flock stopped saying how much was there. Up to ONE_BIRD_EACH (100) posts it is still one bird each; above that the count grows with log(count / 100) / log(collection / 100), so the whole collection is 320 and each step down the sidebar loses birds. It never gives more birds than posts. A collection of 320 or fewer keeps one bird per post throughout. The mapping lives in the Flock component, so the murmuration keeps taking a plain bird count.
 
@@ -271,7 +271,7 @@ The empty-state bird: a magpie flying side-on, in six frames of one wingbeat (up
 
 ### `apps/web/src/components/media-focus.ts`
 
-#### 0015.109 `requestMediaFocus`
+#### 0015.127 `requestMediaFocus`
 
 Clicking a thumbnail in the list opens the post window scrolled to that media and presses its play button. The dialog's payload stays a bare post id, because stepping with j/k and the nested layers depend on that, so the click leaves a one-shot request here instead. The window's body takes it when it mounts for that post, and a request for any other post is dropped. When the request is taken, it replaces the scroll to the first search hit.
 
@@ -848,7 +848,7 @@ The text from a little before the first match, when that match sits more than `a
 
 ### `apps/web/src/components/settings-dialog.tsx`
 
-#### 0015.109 `SettingsDialog`
+#### 0015.131 `SettingsDialog`
 
 Settings is a dialog over the corpus screen, opened from the Settings row in the sidebar footer, so the corpus screen's query-param state stays as it is. It replaced the `/settings` route on 2026-11-22, because the page was growing fast (see the settings round in `apps/web/DESIGN.md`). Its tabs are Categories (the focus setting), X, Answers, Jev key and Status (read-only status for background sync and the Claude skill link). A tab that needs attention carries a dot.
 
@@ -862,7 +862,7 @@ Every panel stays mounted (`keepMounted`), so an unsaved draft survives a switch
 
 ### `apps/web/src/components/update-notice.tsx`
 
-#### 0015.110 `UpdateNotice`
+#### 0015.130 `UpdateNotice`
 
 The update notice is one sidebar footer row, "Update to vX.Y.Z", above the sync status. It has the same height and type as the rows below it and a small primary-colored dot. Pressing it opens a popover to the right with the version you have, the full command (wrapped, never cut off), "Copy command", which shows "Copied" for 1.5 seconds, a "What's new" link to the release, and "Later". "Later" hides the row until a newer version comes out. The popover scales in from its trigger over 150ms, the same as the post topics editor.
 

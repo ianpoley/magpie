@@ -60,3 +60,17 @@ A component may import one file from `src/app`: `actions.ts`, the server actions
 #### 0019.7 `Shipped code does not import tests`
 
 No file under `apps/web/src`, `packages/engine/src`, `packages/engine/bin`, or at the top of `packages/skill` and `packages/mcp` imports from a `test` directory. Fixtures build scratch stores and stub outside systems. Code that ships must not depend on them.
+
+### `docs/check.mjs`
+
+#### 0019.8 `the docs check`
+
+`bun run lint:docs` reads the ADRs and the live docs: the READMEs, `CLAUDE.md`, `CONCEPTS.md`, the web app's `DESIGN.md`, and the files directly under `docs/` and `docs/architecture/`. It fails in three cases:
+
+- A path in backticks that starts at the repo root does not exist. Names of generated build directories, such as `.next`, pass.
+- An entry number is used twice, or an entry sits in a file with another ADR number.
+- The index in `docs/adr/README.md` has no row for an ADR file.
+
+Plans and solutions are records of their day, so the check does not read them.
+
+The check exists because the docs had drifted. On 2026-11-27 two entries still described a test file that `f95ebc0` deleted. Five entries in ADR 0015 shared three numbers, because parallel sessions had each taken "the next number". The index also had an Entries column, kept by hand, that was wrong in 10 of 18 rows. That column is gone: the files already say how many entries they hold.
