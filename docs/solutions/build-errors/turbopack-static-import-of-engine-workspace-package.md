@@ -64,8 +64,8 @@ The engine keeps to erasable TypeScript syntax so that launchd's node can run it
 
 ## Prevention
 
-- `apps/web/README.md` states the rule (engine code is loaded only through `apps/web/src/lib/engine.ts`) and the comment at the top of `engine.ts` states the reason. Nothing enforces it before `next build`.
-- A lint rule would catch it at edit time. Recommended, not yet added: in `apps/web/eslint.config.mjs`, `@typescript-eslint/no-restricted-imports` with a pattern for `@magpie/engine` and `@magpie/engine/*`, `allowTypeImports: true` (the object form `{ group, allowTypeImports, message }`), and the message "Load engine code through src/lib/engine.ts; a static import breaks the Turbopack build." The rule does not flag `import()`, so the loaders in `engine.ts` pass. The web tests import engine modules and fixtures by relative path and are not matched by the pattern.
+- `apps/web/README.md` states the rule: engine code is loaded only through `apps/web/src/lib/engine.ts`.
+- A lint rule catches it at edit time. The zone "The web app loads workspace code through lib/engine.ts" in `eslint-rules/boundaries.mjs` fails `bun run lint:repo` on any runtime import of a workspace package under `apps/web/src`, static or `import()`, outside `src/lib/engine.ts`. Type-only imports pass. The web tests import engine modules and fixtures by relative path and are in no zone. [ADR 0019.5](../../adr/0019-architecture.md) records it.
 - Do not reach for `transpilePackages` or `serverExternalPackages` to remove the loaders. Both were ruled out above.
 - If the engine ever stops deriving paths from `import.meta.url`, bundling becomes possible again. Re-test with a static import and `next build` before deleting the loaders.
 

@@ -5,23 +5,6 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  {
-    files: ["src/**/*.{ts,tsx}"],
-    rules: {
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["@magpie/engine", "@magpie/engine/*"],
-              allowTypeImports: true,
-              message: "Load engine code through src/lib/engine.ts; a static import breaks the Turbopack build.",
-            },
-          ],
-        },
-      ],
-    },
-  },
   globalIgnores([
     ".next/**",
     ".next-a/**",

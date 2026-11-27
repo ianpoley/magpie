@@ -1,6 +1,6 @@
 # Architecture decision records
 
-Magpie bans code comments: `bun run lint:comments` fails on any new one. A decision the code cannot state by itself goes here, in the file for its subsystem, as a new numbered entry. Run the `/delete-comment` skill to move what is left of the old comments.
+Magpie bans code comments: `bun run lint:repo` fails on any new one. A decision the code cannot state by itself goes here, in the file for its subsystem, as a new numbered entry. Run the `/delete-comment` skill to move what is left of the old comments.
 
 Each entry has a heading with its number and the symbol it applies to, then the decision in plain prose and a link to where it came from.
 
@@ -24,3 +24,4 @@ Each entry has a heading with its number and the symbol it applies to, then the 
 | [0016](0016-styles.md) | Design tokens and styles | 21 |
 | [0017](0017-tests.md) | Tests and fixtures | 15 |
 | [0018](0018-mcp.md) | The MCP server | 9 |
+| [0019](0019-architecture.md) | Module boundaries and the checks that hold them | 7 |

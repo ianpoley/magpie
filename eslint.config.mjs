@@ -1,6 +1,8 @@
 import tsParser from "@typescript-eslint/parser";
 import { defineConfig, globalIgnores } from "eslint/config";
 
+import { aliases, zones } from "./eslint-rules/boundaries.mjs";
+import importBoundaries from "./eslint-rules/import-boundaries.mjs";
 import noComments from "./eslint-rules/no-comments.mjs";
 
 export default defineConfig([
@@ -25,7 +27,10 @@ export default defineConfig([
   {
     files: ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
     linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: "off", reportUnusedInlineConfigs: "off" },
-    plugins: { magpie: { rules: { "no-comments": noComments } } },
-    rules: { "magpie/no-comments": "error" },
+    plugins: { magpie: { rules: { "no-comments": noComments, "import-boundaries": importBoundaries } } },
+    rules: {
+      "magpie/no-comments": "error",
+      "magpie/import-boundaries": ["error", { aliases, zones }],
+    },
   },
 ]);

@@ -68,7 +68,8 @@ Filtering runs in the browser over one snapshot of the store, so every control r
 
 - `DESIGN.md` is the design system (Murmur). Use its tokens; add a token in OKLCH with contrast checked before using a new color.
 - `AGENTS.md` covers the framework and component rules: read the bundled Next.js and UI SDK docs before using an API, and build controls from `@ui-sdk/react` wherever a component fits.
-- Engine code is loaded only through `src/lib/engine.ts`. A static import of `@magpie/engine` breaks the build.
+- Engine code is loaded only through `src/lib/engine.ts`. A static import of `@magpie/engine` breaks the build, and `bun run lint:repo` fails on one.
+- Imports go one way: `src/app` uses `src/components` and `src/lib`, `src/components` uses `src/lib`, and `src/lib` uses neither. A component imports `src/app/actions.ts` and nothing else from `src/app`. `bun run lint:repo` checks this ([ADR 0019](../../docs/adr/0019-architecture.md)).
 
 ## Checks
 

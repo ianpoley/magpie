@@ -1,12 +1,12 @@
 ---
 name: delete-comment
-description: Remove code comments from Magpie and keep what they knew. Sorts each comment as tautology, stale, excuse or decision record; deletes tautologies and stale ones, files a GitHub issue for each excuse's hack, moves decision records into docs/adr, then tightens the comment ratchet. Use when asked to delete or clean up comments, to pay down the no-comments ratchet, or when `bun run lint:comments` fails.
+description: Remove code comments from Magpie and keep what they knew. Sorts each comment as tautology, stale, excuse or decision record; deletes tautologies and stale ones, files a GitHub issue for each excuse's hack, moves decision records into docs/adr, then tightens the comment ratchet. Use when asked to delete or clean up comments, to pay down the no-comments ratchet, or when `bun run lint:repo` fails.
 argument-hint: "[path or glob, default: every file still in eslint-suppressions.json]"
 ---
 
 # Delete comments
 
-Magpie bans code comments. The rule is `magpie/no-comments` in the root `eslint.config.mjs`, and `bun run lint:comments` runs it on every `.ts`, `.tsx`, `.js`, `.mjs` and `.cjs` file in the repo. Comments that are still in the code are listed per file in `eslint-suppressions.json`. That file is the ratchet. A file can lose comments, but it cannot gain any, and a new file cannot have any.
+Magpie bans code comments. The rule is `magpie/no-comments` in the root `eslint.config.mjs`, and `bun run lint:repo` runs it on every `.ts`, `.tsx`, `.js`, `.mjs` and `.cjs` file in the repo. Comments that are still in the code are listed per file in `eslint-suppressions.json`. That file is the ratchet. A file can lose comments, but it cannot gain any, and a new file cannot have any.
 
 The rule does not flag tool directives: `eslint-disable…`, `eslint-enable`, `@ts-expect-error`, `@ts-ignore`, `@ts-nocheck`, `/// <reference …>` and shebangs. CSS, shell, SQL and TOML are not linted. Clean them by hand with the same rubric.
 
@@ -83,7 +83,7 @@ bun run lint && bun run typecheck && bun run test
 node_modules/.bin/eslint --quiet --prune-suppressions .
 ```
 
-This removes every count that went down. Commit `eslint-suppressions.json` along with the deletions. `bun run lint:comments` fails while the file still allows more comments than the code has, so the ratchet can only move down.
+This removes every count that went down. Commit `eslint-suppressions.json` along with the deletions. `bun run lint:repo` fails while the file still allows more comments than the code has, so the ratchet can only move down.
 
 ## Report
 
