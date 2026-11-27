@@ -86,7 +86,6 @@ export function useSyncStatus(initial: SyncState): SyncController {
 const SIDE_TEXT_BUTTON =
   "focus-ring-side pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border-0 px-3 text-[12px] font-semibold text-side-ink";
 
-
 export function useMinuteClock(): number | null {
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
