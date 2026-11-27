@@ -1,6 +1,5 @@
-import type { StageName, SyncState } from "./types.ts";
-
 import { formatCount } from "./format.ts";
+import type { StageName, SyncState } from "./types.ts";
 
 export type PhaseStatus = "done" | "current" | "upcoming";
 

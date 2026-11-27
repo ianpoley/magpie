@@ -3,11 +3,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { postChips } from "@/lib/filter";
+import { formatCount } from "@/lib/format";
 import { type Entrance, type Ghost, listChanges, withGhosts } from "@/lib/list-motion";
 import { monthRuns } from "@/lib/month-runs";
 import type { FilterState, Post, Topic } from "@/lib/types";
 
-import { formatCount } from "@/lib/format";
 import { createTopStore, type TopStore, useListScroll } from "./list-scroll";
 import { PostCard, type PostCardProps, type PostDialogController, postCardOpen, useRevealedPostCards } from "./post-card";
 import type { PostLayout } from "./post-layout";
