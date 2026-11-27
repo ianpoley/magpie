@@ -42,6 +42,16 @@ Each round is reviewed by a fresh agent that is given the commits and the constr
 | 9 | `9e6b13e` | `lib/request-guard.ts` and `lib/ndjson.ts` hold the request guards and the record streams that five routes had copied. | The compiler; ADR 0014.21 | Pending |
 | 10 | `5bee224`, `ffa7e53`, `309e879` | The corpus screen's empty states are their own file (925 to 747 lines). Unused code fails typecheck in the engine and lint in the web app. | `noUnusedLocals`, `--max-warnings 0`; ADR 0019.10 | Pending |
 | 11 | `c28bda7`, `6af1bc7`, `4a76966` | Six engine helpers written twice have one home. Ingest and discovery use the run's clock. 70 needless exports dropped. A test checks every name that `bin` takes from `src`. | `packages/engine/test/bin-imports.test.ts`; ADR 0011.7 | Pending |
+| 12 | `b73057a` | `useAddressSync` writes the address and follows Back and Forward. The corpus screen is 725 lines. | The compiler; ADR 0015.16 | Pending |
+| 13 | `be38399` | A shared style and a shared hook leave the feature components that held them. 14 web names lose a needless export. | Unused-code lint | Pending |
+| 14 | `aad2f20` | `readAnswerPosts` moves from the `/api/answer` route into `lib/answer.ts`. | Two tests on a scratch store; ADR 0014.22 | Pending |
+| 15 | `697383c` | `appFetch` and `asRecord` replace eleven inline copies. | The compiler; ADR 0014.21 | Pending |
+
+## Seen in the browser
+
+On 2026-11-27 the branch and the base commit `e38abbf` ran side by side as dev servers on the same real data, read-only. The empty state of a search with no match, the first-sync screen (through the debug flags) and a filtered list read from the address are the same on both. A repeated URL key takes the first value. A selection adds a history entry, typing replaces it, and Back and Forward restore both. Ten requests that the routes refuse return the same status, headers and body on both. Ask and Answer were not run to the end, because each run spends Jev and Claude usage.
+
+One run of the whole test suite showed one failure that nine later runs did not repeat. The name of the test was not captured. Later runs write their output to a file.
 
 ## How to continue
 
