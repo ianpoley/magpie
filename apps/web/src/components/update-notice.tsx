@@ -5,6 +5,7 @@ import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle
 import { Check, CircleAlert, CircleArrowUp, Copy, ExternalLink, LoaderCircle, RotateCw } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
+import { appFetch } from "@/lib/request-guard";
 import { debugUpdate, updateDebugFlags } from "@/lib/update-debug-flags";
 import type { PullOutcome, UpdateState } from "@/lib/update-status";
 
@@ -23,7 +24,7 @@ const NO_ANSWER = "the app did not answer";
 
 async function requestPull(): Promise<PullOutcome> {
   try {
-    const response = await fetch("/api/update", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store" });
+    const response = await appFetch("/api/update", { method: "POST", cache: "no-store" });
     const body = (await response.json()) as Partial<{ ok: boolean; state: UpdateState | null; reason: string; message: string }>;
     return body.ok === true ? { ok: true, state: body.state ?? null } : { ok: false, reason: body.reason ?? body.message ?? NO_ANSWER };
   } catch {
@@ -33,7 +34,7 @@ async function requestPull(): Promise<PullOutcome> {
 
 async function fetchUpdateState(): Promise<Fetched> {
   try {
-    const response = await fetch("/api/update-status", { headers: { "Content-Type": "application/json" }, cache: "no-store" });
+    const response = await appFetch("/api/update-status", { cache: "no-store" });
     return response.ok ? ((await response.json()) as UpdateState | null) : "unreachable";
   } catch {
     return "unreachable";

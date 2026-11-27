@@ -18,6 +18,8 @@ export function isSameOriginJson(headers: Headers): boolean {
   }
 }
 
+export const appFetch = (path: string, init: Omit<RequestInit, "headers"> = {}): Promise<Response> => fetch(path, { ...init, headers: { "Content-Type": "application/json" } });
+
 export const refuse = (status: number, message: string): Response => Response.json({ message }, { status });
 
 export const refuseForeign = (what: "request" | "search" | "question" = "request"): Response => refuse(403, `This ${what} did not come from the app.`);

@@ -59,6 +59,8 @@ The two guards, the 403 they answer with and the JSON refusal are one module, be
 
 `lib/ndjson.ts` holds the one reader and the one writer for the line-per-record streams that `/api/ask` and `/api/answer` send. Each end had its own copy of both.
 
+`appFetch` in the same module is the client half of the guard. `isSameOriginJson` refuses a request that does not declare JSON, even a GET with no body, so every fetch from the app's pages to its own routes must send that header. Five call sites set it by hand. They now call `appFetch`, so the rule and the code that meets it sit in one file.
+
 ### `apps/web/src/lib/ask.ts`
 
 #### 0014.7 `askPosts`

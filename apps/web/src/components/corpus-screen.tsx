@@ -25,6 +25,7 @@ import {
 import { linkedQuery, withView, type LinkedFilter, type LinkedView } from "@/lib/filter-url";
 import { formatCount, plural } from "@/lib/format";
 import { debugSnapshot, debugSyncState, homeDebugFlags } from "@/lib/home-debug-flags";
+import { appFetch } from "@/lib/request-guard";
 import { resourcesFor } from "@/lib/resources";
 import { similarPosts } from "@/lib/similar";
 import type { FilterState, Post, SettingsState, Snapshot, SyncState } from "@/lib/types";
@@ -72,10 +73,10 @@ const REFRESH_GAP_MS = 2000;
 const DEBUG_FLAG_SETS = [homeDebugFlags, updateDebugFlags];
 
 const postAsk = (query: string, signal: AbortSignal): Promise<Response> =>
-  fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query }), signal });
+  appFetch("/api/ask", { method: "POST", body: JSON.stringify({ query }), signal });
 
 const postAnswer = (request: AnswerRequest, signal: AbortSignal): Promise<Response> =>
-  fetch("/api/answer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request), signal });
+  appFetch("/api/answer", { method: "POST", body: JSON.stringify(request), signal });
 
 const SIDE_BUTTON =
   "focus-ring-side pressable flex h-8 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-side-hover px-3 text-[13px] font-semibold text-side-ink hover:bg-side-wash";

@@ -6,6 +6,7 @@ import type { PostContent } from "@magpie/engine/src/jev/questions.ts";
 import { answerText, FOLLOW_UPS_INSTRUCTION, parsePartialJson, PLAIN_STYLE, SHAPE_INSTRUCTIONS, toAnswer, type Answer, type Intent, type QuoteSource } from "./answer-shapes.ts";
 import { cleanQuery } from "./ask.ts";
 import { readNdjson } from "./ndjson.ts";
+import { asRecord } from "./record.ts";
 
 export * from "./answer-shapes.ts";
 
@@ -31,13 +32,13 @@ export type ThreadTurn = { question: string; answer: string };
 export type AnswerRequest = { query: string; postIds: string[]; thread: ThreadTurn[]; followUp: string | null };
 
 export function readAnswerRequest(body: unknown): AnswerRequest | null {
-  const record = typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
+  const record = asRecord(body);
   const query = cleanQuery(record.query);
   const postIds = Array.isArray(record.postIds) ? record.postIds.filter((id): id is string => typeof id === "string").slice(0, MAX_POST_IDS) : [];
   if (query === null || postIds.length === 0) return null;
   const turns = Array.isArray(record.thread) ? record.thread.slice(-MAX_THREAD_TURNS) : [];
   const thread = turns.flatMap((turn) => {
-    const said = typeof turn === "object" && turn !== null ? (turn as Record<string, unknown>) : {};
+    const said = asRecord(turn);
     const question = cleanQuery(said.question);
     return question !== null && typeof said.answer === "string" ? [{ question, answer: said.answer.slice(0, THREAD_ANSWER_CHARS) }] : [];
   });

@@ -1,6 +1,8 @@
 import type { JsonSchema } from "@magpie/engine/src/claude/schemas.ts";
 import type { JevChoice, JevChoiceQuestion } from "@magpie/engine/src/jev/client.ts";
 
+import { asRecord } from "./record.ts";
+
 export const INTENTS = ["find", "explain", "compare", "howto"] as const;
 export type Intent = (typeof INTENTS)[number];
 
@@ -121,7 +123,7 @@ const records = (value: unknown): Record<string, unknown>[] =>
 const citedIds = (value: unknown, refs: Record<string, string>): string[] => [...new Set(texts(value).flatMap((ref) => refs[ref] ?? []))];
 
 export function toAnswer(value: unknown, intent: Intent, refs: Record<string, string>, meta: { read: number; model: string }, partial: boolean): Answer | null {
-  const written = typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
+  const written = asRecord(value);
   const lead = text(written.lead);
   if (lead === "") return null;
   const keep = <T extends Cited>(items: T[], named: (item: T) => string): T[] => items.filter((item) => named(item) !== "" && (partial || item.postIds.length > 0));
