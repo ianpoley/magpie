@@ -84,5 +84,5 @@ Report these to the user:
 - the count in each category
 - the issues filed, with their URLs
 - the ADR entries added
-- the comments that stayed, with reasons
+- the comments you could not place, with what each one says
 - the lines removed, from `git diff --shortstat`

@@ -121,6 +121,8 @@ systemd stops a user's units when their last session ends and does not start the
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/service/systemd.ts#L72)
 
+### `packages/engine/src/service/index.ts`
+
 #### 0009.25 `upgradeSafeNodePath`
 
 `process.execPath` resolves Homebrew's symlinks to `Cellar/node/<version>/bin/node`, and `brew upgrade` deletes that directory, so services pinned to it stop. The keg's `opt/<formula>` link names the same binary and follows upgrades. It is used only while it resolves to the very Node running the install, so the version that passed the setup checks is the one the services run.
@@ -145,7 +147,7 @@ The running version is the newest release tag that the live build's `magpie-comm
 
 ### `apps/web/src/lib/update-status.ts`
 
-#### 0009.28 `checkForUpdate`
+#### 0009.28 `readUpdateState`
 
 The notice tells the user to run `git pull && bun run setup` in the clone, not the `curl` installer. That works from a clone in any folder. Setup runs `bun install` and offers to rebuild the services when the build is behind the code. When the clone has the update hooks (0009.31), the notice drops `&& bun run setup`: the pull applies itself. When the pull can run from the app (0009.32), the notice offers "Update now" and shows the command only as what it runs. Every hint in the app and in `service:status` names `bun run setup`, never `bun run service:install`. Setup finds a Node in the supported range itself; `service:install` uses the first `node` on PATH, which under nvm is often too old.
 
