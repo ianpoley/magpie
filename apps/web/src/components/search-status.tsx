@@ -15,14 +15,14 @@ const TEXT_BUTTON =
 const PIN_BUTTON =
   "focus-ring pressable relative inline-flex h-7 shrink-0 cursor-pointer touch-manipulation items-center gap-1 rounded-full border-0 bg-transparent px-2 text-[13px] font-semibold text-primary-text transition-[opacity,background-color] duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-2 hover:bg-primary-soft disabled:cursor-default disabled:opacity-50 data-pending:cursor-progress data-pending:opacity-70 [&>svg]:size-3.5";
 
-export const SOFT_BUTTON =
+const SOFT_BUTTON =
   "focus-ring pressable relative inline-flex h-8 shrink-0 cursor-pointer touch-manipulation items-center gap-1.5 rounded-full border-0 bg-sunken px-3 text-[13px] font-semibold text-ink before:absolute before:inset-x-0 before:-inset-y-1.5 hover:bg-[color-mix(in_oklch,var(--color-sunken)_86%,var(--color-ink))] [&>svg]:size-3.5 [&>svg]:shrink-0";
 
 export const KBD =
   "pointer-events-none hidden h-5 min-w-5 shrink-0 items-center justify-center rounded-[6px] bg-[color-mix(in_oklch,var(--color-ink)_7%,transparent)] px-1 font-sans text-[11px] font-semibold text-ink-muted pointer-fine:inline-flex";
 
 const noSubscribe = () => () => {};
-export const useIsMac = () =>
+const useIsMac = () =>
   useSyncExternalStore(
     noSubscribe,
     () => /Mac|iPhone|iPad/.test(navigator.platform),

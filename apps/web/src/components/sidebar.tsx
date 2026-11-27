@@ -19,7 +19,8 @@ import { SidebarSection } from "./sidebar-section";
 import type { RemovedPostsController } from "./removed-posts";
 import type { ConnectXController } from "./connect-x-dialog";
 import type { SettingsController } from "./settings-dialog";
-import { SIDE_FOOTER_ROW, SyncStatus, type SyncController } from "./sync-status";
+import { sideFooterRow } from "./styles";
+import { SyncStatus, type SyncController } from "./sync-status";
 import { UpdateNotice } from "./update-notice";
 
 const COLLECTIONS: { value: Collection; label: string; icon: LucideIcon }[] = [
@@ -234,7 +235,7 @@ export function Sidebar({
       <div className="flex flex-col gap-0.5 border-t border-[color-mix(in_oklch,var(--color-side-ink)_12%,transparent)] px-3 pt-2 pb-3">
         <UpdateNotice />
         <SyncStatus sync={sync} connectX={connectX} />
-        <DialogTrigger controller={settings} aria-keyshortcuts="Meta+, Control+," className={SIDE_FOOTER_ROW}>
+        <DialogTrigger controller={settings} aria-keyshortcuts="Meta+, Control+," className={sideFooterRow}>
           <Settings className="size-4 shrink-0 text-side-muted" aria-hidden="true" />
           Settings
           {settingsAttention ? (

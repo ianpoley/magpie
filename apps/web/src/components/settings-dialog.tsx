@@ -19,7 +19,7 @@ import { ResortDialog, type ResortOutcome } from "./resort-dialog";
 import { SecretField } from "./secret-field";
 import type { SyncController } from "./sync-status";
 import { dialogContent, iconButton, pageColors, primaryAnswer, softButton } from "./styles";
-import { useCopied } from "./update-notice";
+import { useCopied } from "./use-copied";
 
 export const createSettingsController = () => createDialogController<SectionId>();
 export type SettingsController = ReturnType<typeof createSettingsController>;
