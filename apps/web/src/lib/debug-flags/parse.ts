@@ -39,7 +39,7 @@ export function readFlagValueIn<D extends DebugFlagDefinition, R = DebugFlagValu
 const queryPart = (key: string, value: string): string =>
   value === "" ? encodeURIComponent(key) : `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
 
-export const bareQueryString = (params: URLSearchParams): string => [...params].map(([key, value]) => queryPart(key, value)).join("&");
+const bareQueryString = (params: URLSearchParams): string => [...params].map(([key, value]) => queryPart(key, value)).join("&");
 
 export function flagQueryIn(params: DebugSearchParams, sets: DebugFlagSet[]): string {
   const parts: string[] = [];

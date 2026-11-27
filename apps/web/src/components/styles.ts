@@ -5,10 +5,6 @@ const ICON_BUTTON =
 export const iconButton = `${ICON_BUTTON} hover:bg-sunken hover:text-ink`;
 export const dangerIconButton = `${ICON_BUTTON} hover:bg-like-soft hover:text-like-text disabled:cursor-progress disabled:opacity-60`;
 
-export const pillControl =
-  "focus-ring pressable inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-surface px-3.5 text-[13px] font-medium text-ink shadow-card " +
-  "[&>svg]:size-3.5 [&>svg]:text-ink-muted hover:bg-surface hover:shadow-card-hover";
-
 export const menuContent =
   "min-w-44 origin-(--transform-origin) rounded-[14px] border-0 bg-surface p-1.5 text-[13px] text-ink shadow-(--ui-shadow) " +
   "transition-[opacity,scale] duration-150 ease-out data-starting-style:scale-96 data-starting-style:opacity-0 " +
@@ -50,3 +46,6 @@ export const popupList =
 export const textField =
   "w-full rounded-full text-[16px] outline-none transition-shadow duration-150 ease-out placeholder:text-ink-muted " +
   "focus-visible:border-primary focus-visible:shadow-[0_0_0_1px_var(--color-primary)] sm:text-[14px]";
+
+export const sideFooterRow =
+  "focus-ring-side pressable flex h-8 w-full cursor-pointer items-center justify-start gap-2.5 rounded-[10px] border-0 bg-transparent px-2.5 text-left text-[13px] font-medium text-side-ink hover:bg-side-hover pointer-coarse:h-10";

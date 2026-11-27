@@ -9,10 +9,10 @@ import { debugUpdate, updateDebugFlags } from "@/lib/update-debug-flags";
 import type { PullOutcome, UpdateState } from "@/lib/update-status";
 
 import { useDebugFlagValue, useRegisterDebugFlags } from "./debug-flags/client";
-import { SIDE_FOOTER_ROW } from "./sync-status";
+import { sideFooterRow } from "./styles";
+import { useCopied } from "./use-copied";
 
 const DISMISSED_KEY = "magpie:update-dismissed";
-const COPIED_MS = 1_500;
 const APPLYING_POLL_MS = 5_000;
 
 type Fetched = UpdateState | null | "unreachable";
@@ -106,22 +106,6 @@ function useUpdateState(): { update: UpdateState | null; updated: boolean; dismi
 
   const hidden = update?.kind === "release" && update.latest === dismissed;
   return { update: hidden ? null : update, updated, dismiss, accept };
-}
-
-export function useCopied(text: string): [boolean, () => void] {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const copy = () =>
-    navigator.clipboard.writeText(text).then(
-      () => {
-        setCopied(true);
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => setCopied(false), COPIED_MS);
-      },
-      () => setCopied(false),
-    );
-  return [copied, copy];
 }
 
 const POPOVER_ACTION = "pressable inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full text-[13px] font-semibold pointer-coarse:h-11";
@@ -220,7 +204,7 @@ function PullActions({ update, onPulled, onDismiss }: { update: ReleaseUpdate; o
 function ReleasePopover({ update, onPulled, onDismiss }: { update: ReleaseUpdate; onPulled: (next: UpdateState | null) => void; onDismiss: () => void }) {
   return (
     <Popover>
-      <PopoverTrigger className={SIDE_FOOTER_ROW}>
+      <PopoverTrigger className={sideFooterRow}>
         <CircleArrowUp className="size-4 shrink-0 text-side-ink" aria-hidden="true" />
         <span className="min-w-0 truncate font-semibold">Update to {update.latest}</span>
         <span className="ml-auto size-2 shrink-0 rounded-full bg-primary-fill shadow-[0_0_0_3px_color-mix(in_oklch,var(--color-primary)_28%,transparent)]" aria-hidden="true" />
@@ -263,7 +247,7 @@ function CommandPopover({ update }: { update: CommandUpdate }) {
   const Icon = update.kind === "failed" ? CircleAlert : CircleArrowUp;
   return (
     <Popover>
-      <PopoverTrigger className={SIDE_FOOTER_ROW}>
+      <PopoverTrigger className={sideFooterRow}>
         <Icon className="size-4 shrink-0 text-side-ink" aria-hidden="true" />
         <span className="min-w-0 truncate font-semibold">{copy.row}</span>
         <span className="ml-auto size-2 shrink-0 rounded-full bg-primary-fill shadow-[0_0_0_3px_color-mix(in_oklch,var(--color-primary)_28%,transparent)]" aria-hidden="true" />
@@ -286,7 +270,7 @@ function CommandPopover({ update }: { update: CommandUpdate }) {
 
 function ApplyingRow() {
   return (
-    <div className={`${SIDE_FOOTER_ROW} cursor-default hover:bg-transparent`} role="status">
+    <div className={`${sideFooterRow} cursor-default hover:bg-transparent`} role="status">
       <LoaderCircle className="size-4 shrink-0 animate-spin text-side-ink motion-reduce:animate-none" aria-hidden="true" />
       <span className="min-w-0 truncate font-semibold">Updating Magpie…</span>
     </div>
@@ -295,7 +279,7 @@ function ApplyingRow() {
 
 function UpdatedRow() {
   return (
-    <Button onClick={() => window.location.reload()} className={SIDE_FOOTER_ROW}>
+    <Button onClick={() => window.location.reload()} className={sideFooterRow}>
       <RotateCw className="size-4 shrink-0 text-side-ink" aria-hidden="true" />
       <span className="min-w-0 truncate font-semibold">Magpie updated · Reload</span>
     </Button>

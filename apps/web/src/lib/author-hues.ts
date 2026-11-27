@@ -1,6 +1,6 @@
 export type AuthorHue = { bg: string; fg: string; ring: string };
 
-export const AUTHOR_HUES: readonly AuthorHue[] = [
+const AUTHOR_HUES: readonly AuthorHue[] = [
   { bg: "oklch(0.9 0.042 25)", fg: "oklch(0.42 0.153 25)", ring: "oklch(0.62 0.226 25)" },
   { bg: "oklch(0.9 0.06 70)", fg: "oklch(0.42 0.082 70)", ring: "oklch(0.62 0.121 70)" },
   { bg: "oklch(0.9 0.153 105)", fg: "oklch(0.42 0.08 105)", ring: "oklch(0.62 0.118 105)" },
