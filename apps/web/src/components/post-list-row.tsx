@@ -3,13 +3,13 @@
 import { DialogTrigger } from "@ui-sdk/react/dialog";
 import { Globe, Images, Play, Quote } from "lucide-react";
 
+import { formatLikes, formatPostDate } from "@/lib/format";
 import { leadMedia, mediaKind, mediaNoun } from "@/lib/media";
 import { withoutTrailingUrl } from "@/lib/post-links";
 import { aroundHit, highlightRanges } from "@/lib/search";
 import type { Post } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
-import { formatLikes, formatPostDate } from "@/lib/format";
 import { Marked, PostText, Thumb } from "./post-body";
 import { AuthorButton, CollectionMarks, hasMarks, MediaTrigger, PostActions, type PostCardProps, TopicChips } from "./post-card";
 

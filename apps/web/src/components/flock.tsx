@@ -2,9 +2,9 @@
 
 import { type RefObject, useEffect, useRef, useSyncExternalStore } from "react";
 
-import { useMagpieEvents } from "./magpie-events";
 import { createMurmuration, MAX_BIRDS, type Murmuration } from "@/lib/murmuration";
 
+import { useMagpieEvents } from "./magpie-events";
 import { FLY_DOWN, FLY_GOLD, FLY_INK, FLY_UP } from "./magpie";
 import { SEARCH_INPUT_ID } from "./page-header";
 

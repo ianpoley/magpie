@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type RefObject } from "react";
 
 import { connectX, saveFocus, saveJevKey } from "@/app/actions";
+import { CHROME_MAC, devToolsFor, type DevTools } from "@/lib/dev-tools";
 import type { ActionErrorCode, FocusMode, FormField, SyncState } from "@/lib/types";
 
 import { KEPT } from "./connect-x-dialog";
-import { CHROME_MAC, devToolsFor, type DevTools } from "@/lib/dev-tools";
 import { FocusChoice, focusIncomplete } from "./focus-choice";
 import { FormAlert } from "./form-alert";
 import { MagpieMark } from "./magpie";

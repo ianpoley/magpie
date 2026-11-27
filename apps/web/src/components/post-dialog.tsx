@@ -7,11 +7,11 @@ import { ChevronDown, ChevronUp, ExternalLink, Link2, Tags, Trash2, X } from "lu
 import { useRef, useState, useTransition } from "react";
 
 import { authorHue } from "@/lib/author-hues";
+import { formatDate, formatLikes } from "@/lib/format";
 import { withoutTrailingUrl } from "@/lib/post-links";
 import type { Area, Chip, Post, Topic } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
-import { formatDate, formatLikes } from "@/lib/format";
 import { focusRequestedMedia } from "./media-focus";
 import { LinkedPages, MediaGrid, PostText, Quoted } from "./post-body";
 import { CollectionMarks, postCardOpen, type PostDialogController, revealPostCard } from "./post-card";

@@ -4,13 +4,13 @@ import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTri
 import { DialogTrigger } from "@ui-sdk/react/dialog";
 import { ChevronDown, ExternalLink, FileText, GitBranch, Package, Play, type LucideIcon } from "lucide-react";
 
+import { formatCount, formatDate, plural } from "@/lib/format";
 import { shortenUrls } from "@/lib/post-links";
 import { resourceName, videoStill } from "@/lib/resources";
 import type { Post, ResourceGroup } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
 import { FadeImg } from "./fade-img";
-import { formatCount, formatDate, plural } from "@/lib/format";
 import type { PostDialogController } from "./post-card";
 import { iconButton } from "./styles";
 import { Tip } from "./tip";
