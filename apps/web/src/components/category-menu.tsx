@@ -16,9 +16,9 @@ import { Ellipsis, Eye, EyeOff, Merge, Pencil, Trash2 } from "lucide-react";
 import { useState, useTransition, type FormEvent, type SyntheticEvent } from "react";
 
 import { deleteArea, deleteTopic, renameArea, renameTopic, setAreaHidden, setTopicHidden } from "@/app/actions";
+import { formatCount, plural } from "@/lib/format";
 import type { Area, Topic } from "@/lib/types";
 
-import { formatCount, plural } from "@/lib/format";
 import { MergeDialog } from "./merge-dialog";
 import { runAction } from "./run-action";
 import { alertBackdrop, alertContent, dangerAnswer, dialogContent, menuContent, menuItem, pageColors, primaryAnswer, quietAnswer, textField } from "./styles";

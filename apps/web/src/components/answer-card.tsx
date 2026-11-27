@@ -7,11 +7,11 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { answerMarkdown, answerPostIds, canFollowUp, MIN_CONFIDENT, type Answer, type ChatState, type Turn } from "@/lib/answer";
 import type { AskState } from "@/lib/ask";
+import { formatCount, formatDay, plural } from "@/lib/format";
 import { resourceName, resourcesFor } from "@/lib/resources";
 import type { Post, Snapshot } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
-import { formatCount, formatDay, plural } from "@/lib/format";
 import { Tip } from "./tip";
 
 const TOOLS = 4;

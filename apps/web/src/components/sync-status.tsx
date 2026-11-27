@@ -7,11 +7,11 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { requestSync } from "@/app/actions";
+import { describeSync, type PanelIcon } from "@/lib/sync-panel";
+import { syncProgress } from "@/lib/sync-progress";
 import type { SyncState } from "@/lib/types";
 
 import type { ConnectXController } from "./connect-x-dialog";
-import { describeSync, type PanelIcon } from "@/lib/sync-panel";
-import { syncProgress } from "@/lib/sync-progress";
 import { SidebarSyncSteps } from "./sync-steps";
 import { Tip } from "./tip";
 

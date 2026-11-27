@@ -24,11 +24,16 @@ import {
   toggleUnfiled,
 } from "@/lib/filter";
 import { linkedQuery, parseLinked, parseView, withView, type LinkedFilter } from "@/lib/filter-url";
-import { emitMagpie } from "./magpie-events";
+import { formatCount, plural, relativeTime } from "@/lib/format";
+import { debugSnapshot, debugSyncState, homeDebugFlags } from "@/lib/home-debug-flags";
 import { resourcesFor } from "@/lib/resources";
 import { similarPosts } from "@/lib/similar";
+import { describeSync } from "@/lib/sync-panel";
+import { syncProgress } from "@/lib/sync-progress";
 import type { FilterResult, FilterState, Post, SettingsState, Snapshot, SyncState } from "@/lib/types";
+import { updateDebugFlags } from "@/lib/update-debug-flags";
 
+import { emitMagpie } from "./magpie-events";
 import { AnswerCard } from "./answer-card";
 import { CategoryDialogs, createCategoryEdits } from "./category-menu";
 import { ConnectXDialog, createConnectXController } from "./connect-x-dialog";
@@ -36,7 +41,6 @@ import { createSettingsController, SettingsDialog, settingsNeedAttention } from 
 import { areaNode } from "./category-tree";
 import { EmptyState } from "./empty-state";
 import { Flock } from "./flock";
-import { formatCount, plural, relativeTime } from "@/lib/format";
 import { PageHeader, SEARCH_INPUT_ID, type SearchMode, type View } from "./page-header";
 import { postCardOpen } from "./post-card";
 import { PostDialog } from "./post-dialog";
@@ -50,13 +54,9 @@ import { Sidebar, type SidebarProps } from "./sidebar";
 import { SidebarDeck, type DeckFront, type DeckState } from "./sidebar-deck";
 import { useSettledKeyword } from "./settled-keyword";
 import { SidebarResizer } from "./sidebar-resizer";
-import { describeSync } from "@/lib/sync-panel";
-import { syncProgress } from "@/lib/sync-progress";
 import { useMinuteClock, useSyncStatus } from "./sync-status";
 import { SyncStepsList } from "./sync-steps";
 import { joinQuery, useDebugFlagActive, useDebugFlagQuery, useDebugFlagValue } from "./debug-flags/client";
-import { debugSnapshot, debugSyncState, homeDebugFlags } from "@/lib/home-debug-flags";
-import { updateDebugFlags } from "@/lib/update-debug-flags";
 import { iconButton, quietAnswer } from "./styles";
 import { TipProvider } from "./tip";
 

@@ -9,12 +9,12 @@ import { Activity, AtSign, Check, CircleCheck, Copy, KeyRound, Sparkles, Tags, T
 import { useCallback, useEffect, useState, useTransition, type FormEvent, type ReactNode } from "react";
 
 import { loadSettings, saveAnswerModel, saveFocus, saveJevKey } from "@/app/actions";
+import { formatCount, plural } from "@/lib/format";
 import type { ActionErrorCode, AnswerModelState, FocusMode, SettingsState, SkillLink, SyncState } from "@/lib/types";
 
 import { KEPT, type ConnectXController } from "./connect-x-dialog";
 import { FocusChoice, focusIncomplete } from "./focus-choice";
 import { FormAlert } from "./form-alert";
-import { formatCount, plural } from "@/lib/format";
 import { ResortDialog, type ResortOutcome } from "./resort-dialog";
 import { SecretField } from "./secret-field";
 import type { SyncController } from "./sync-status";

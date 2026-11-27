@@ -5,11 +5,11 @@ import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle
 import { Check, CircleAlert, CircleArrowUp, Copy, ExternalLink, LoaderCircle, RotateCw } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
+import { debugUpdate, updateDebugFlags } from "@/lib/update-debug-flags";
 import type { UpdateState } from "@/lib/update-status";
 
 import { useDebugFlagValue, useRegisterDebugFlags } from "./debug-flags/client";
 import { SIDE_FOOTER_ROW } from "./sync-status";
-import { debugUpdate, updateDebugFlags } from "@/lib/update-debug-flags";
 
 const DISMISSED_KEY = "magpie:update-dismissed";
 const COPIED_MS = 1_500;

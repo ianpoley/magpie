@@ -15,11 +15,11 @@ import { createDialogController, Dialog, DialogBackdrop, DialogClose, DialogCont
 import { ExternalLink, Trash2, Undo2, X } from "lucide-react";
 import { useTransition } from "react";
 
+import { formatCount, formatDate, plural } from "@/lib/format";
 import { shortenUrls } from "@/lib/post-links";
 import type { Post, RemovedPost } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
-import { formatCount, formatDate, plural } from "@/lib/format";
 import { alertBackdrop, alertContent, dangerAnswer, dangerButton, dialogContent, iconButton, quietAnswer, softButton } from "./styles";
 
 export const createRemovedPostsController = () => createDialogController();

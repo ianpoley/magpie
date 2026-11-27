@@ -9,9 +9,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { MAX_QUERY_CHARS, type AskState } from "@/lib/ask";
 import { DEFAULT_FILTER } from "@/lib/filter";
+import { formatCount, plural } from "@/lib/format";
 import type { Area, FilterState, Post, Sort, TimeRange, Topic } from "@/lib/types";
 
-import { formatCount, plural } from "@/lib/format";
 import { BAND_H } from "./list-scroll";
 import type { PostLayout } from "./post-layout";
 import { Announce, FindLine, KBD, RunAgain, RunLine, SearchProgress } from "./search-status";

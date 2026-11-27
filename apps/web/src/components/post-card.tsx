@@ -6,13 +6,13 @@ import { Bookmark, ExternalLink, Globe, Heart, Link2, Quote, Tags, Trash2 } from
 import { useEffect, useRef, useTransition } from "react";
 
 import { authorHue } from "@/lib/author-hues";
+import { formatLikes, formatPostDate } from "@/lib/format";
 import { leadMedia, mediaKind, mediaNoun } from "@/lib/media";
 import { withoutTrailingUrl } from "@/lib/post-links";
 import { aroundHit, highlightRanges } from "@/lib/search";
 import type { Chip, Collection, Media, Post, Topic } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
-import { formatLikes, formatPostDate } from "@/lib/format";
 import { requestMediaFocus } from "./media-focus";
 import { MediaPreview } from "./media-preview";
 import { Marked, PostText, Thumb } from "./post-body";

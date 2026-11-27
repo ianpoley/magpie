@@ -1,7 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@ui-sdk/react/avatar";
 
 import { authorHue } from "@/lib/author-hues";
-
 import { initials } from "@/lib/format";
 
 const SIZES = {

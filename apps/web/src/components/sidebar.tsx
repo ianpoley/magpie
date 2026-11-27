@@ -8,12 +8,12 @@ import { Toggle, ToggleIcon } from "@ui-sdk/react/toggle";
 import { Bookmark, Eye, Heart, Layers, Search, Settings, Tags, Trash2, X, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { formatCount } from "@/lib/format";
 import type { AuthorCount, Collection, FilterState, Post, Snapshot } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
 import type { CategoryEdits } from "./category-menu";
 import { CategoryTree } from "./category-tree";
-import { formatCount } from "@/lib/format";
 import { MagpieMark } from "./magpie";
 import { SidebarSection } from "./sidebar-section";
 import type { RemovedPostsController } from "./removed-posts";

@@ -1,5 +1,5 @@
-import type { Run, StageName, SyncState } from "./types.ts";
 import { relativeTime, timeUntil } from "./format.ts";
+import type { Run, StageName, SyncState } from "./types.ts";
 
 const STAGE_NAMES: Record<StageName, string> = {
   x_auth: "X sign-in check",

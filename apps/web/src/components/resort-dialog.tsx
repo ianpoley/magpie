@@ -6,9 +6,9 @@ import { useEffect, useState, useTransition } from "react";
 
 import { applyFocusChange, previewFocusChange } from "@/app/actions";
 import { RESORT_FAILED_MESSAGE } from "@/lib/focus";
+import { formatCount, plural } from "@/lib/format";
 import type { ResortArea, ResortPreview } from "@/lib/types";
 
-import { formatCount, plural } from "@/lib/format";
 import { alertBackdrop, dialogContent, primaryAnswer, quietAnswer } from "./styles";
 
 export type ResortOutcome = { changed: number; skipped: number };
