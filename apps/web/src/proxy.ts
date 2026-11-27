@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { isLoopbackHost } from "@/lib/ask";
+import { isLoopbackHost } from "@/lib/request-guard";
 
 const FOREIGN_HOST =
   "Forbidden: Magpie answers only requests addressed to localhost. A reverse proxy in front of it must send a loopback Host header, such as Caddy's header_up Host localhost.\n";

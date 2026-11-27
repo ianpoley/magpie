@@ -11,8 +11,6 @@ import {
   askPosts,
   cleanQuery,
   createAskRunner,
-  isLoopbackHost,
-  isSameOriginJson,
   rankAsk,
   readAskPosts,
   type AskDeps,
@@ -20,6 +18,7 @@ import {
   type AskScore,
 } from "../src/lib/ask.ts";
 import { DEFAULT_FILTER } from "../src/lib/filter.ts";
+import { isLoopbackHost, isSameOriginJson } from "../src/lib/request-guard.ts";
 import { NOW, ids, post, snapshot } from "./fixtures/snapshot.ts";
 
 const deps = (jev: JevClient, overrides: Partial<AskDeps> = {}): AskDeps => ({
