@@ -7,7 +7,7 @@ import { dirname } from 'node:path';
 import { X_SYNC, paths, xTools } from '../config.ts';
 import type { XTool } from '../config.ts';
 import type { XSession } from '../secrets/store.ts';
-import { MESSAGE_MAX_CHARS, errorText } from '../util.ts';
+import { MESSAGE_MAX_CHARS, errorText, isRecord } from '../util.ts';
 
 export type Collection = 'bookmarks' | 'likes';
 export type SyncMode = 'backfill' | 'incremental';
@@ -59,8 +59,6 @@ export type Birdclaw = XAdapter & {
   killActive(): void;
   playableMedia(session: Cookies, tweetId: string): Promise<PlayableResult>;
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
 function videoHostUrl(value: unknown): string | null {
   if (typeof value !== 'string') return null;

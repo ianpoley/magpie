@@ -9,6 +9,7 @@ const { RELEASES, paths } = await import('../src/config.ts');
 const { acquireLock, lockHolder } = await import('../src/lock.ts');
 const { applyFiles, behindReason, hookSkipReason, writeApplyRecord } = await import('../src/release/apply.ts');
 const { readBuiltCommit } = await import('../src/service/web-build.ts');
+const { errorText } = await import('../src/util.ts');
 
 const realpath = (path) => {
   try {
@@ -92,5 +93,5 @@ try {
   if (mode === '--apply') apply();
   else if (mode) fromHook(mode, args);
 } catch (error) {
-  console.error(`magpie: the update after git pull did not start: ${error instanceof Error ? error.message : String(error)}`);
+  console.error(`magpie: the update after git pull did not start: ${errorText(error)}`);
 }

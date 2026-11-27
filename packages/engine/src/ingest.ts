@@ -157,7 +157,7 @@ function readExport(path: string): { posts: ParsedPost[]; withoutId: number } {
   return { posts, withoutId: records.length - posts.length };
 }
 
-export function ingest(db: Store, files: { bookmarksPath: string; likesPath: string }): IngestResult {
+export function ingest(db: Store, files: { bookmarksPath: string; likesPath: string }, clock: () => Date = () => new Date()): IngestResult {
   const bookmarks = readExport(files.bookmarksPath);
   const likes = readExport(files.likesPath);
 
@@ -209,7 +209,7 @@ export function ingest(db: Store, files: { bookmarksPath: string; likesPath: str
       return 0;
     };
 
-    const now = new Date().toISOString();
+    const now = clock().toISOString();
     const insertPost = db.prepare(
       `INSERT INTO posts (${POST_COLUMNS.join(', ')}, first_seen_at)
        VALUES (${POST_COLUMNS.map(() => '?').join(', ')}, ?)`,

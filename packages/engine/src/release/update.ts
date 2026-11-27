@@ -1,10 +1,9 @@
 import { execFile } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 
 import { RELEASES, mainCheckout, paths } from '../config.ts';
 import { readBuiltCommit } from '../service/web-build.ts';
-import { UPDATE_HOOKS, hasUpdateHook } from '../setup/git-hooks.ts';
+import { updateHooksInstalled } from '../setup/git-hooks.ts';
 import { applyFiles, localUpdate, type LocalUpdate } from './apply.ts';
 import { formatVersion, isNewer, parseVersion, type Version } from './version.ts';
 
@@ -65,15 +64,7 @@ export async function updateStatus(
 async function autoApplies(codeRoot: string, git: Git): Promise<boolean> {
   const hooks = await git(['rev-parse', '--git-path', 'hooks']);
   if (hooks === null) return false;
-  return UPDATE_HOOKS.every((hook) => hasUpdateHook(readHook(join(resolve(codeRoot, hooks), hook))));
-}
-
-function readHook(path: string): string | null {
-  try {
-    return readFileSync(path, 'utf8');
-  } catch {
-    return null;
-  }
+  return updateHooksInstalled(resolve(codeRoot, hooks));
 }
 
 export async function localUpdateStatus(codeRoot: string, deps: { git?: Git } = {}): Promise<LocalUpdate | null> {

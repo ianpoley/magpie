@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import type { Paths } from '../config.ts';
 import { acquireLock } from '../lock.ts';
-import { runPipeline, startRun } from '../pipeline.ts';
+import { runPipeline, skipped, startRun } from '../pipeline.ts';
 import type { OpenRun, PipelineDeps, PipelineOptions, PipelineResult, StageBody, StageName, StageReport, Upstream } from '../pipeline.ts';
 import type { SecretStore, XSession } from '../secrets/store.ts';
 import { openStore } from '../store/db.ts';
@@ -59,8 +59,6 @@ export const xFailureDetail = (stages: StageReport[]): string | null =>
     .map((report) => `${report.stage}: ${report.message}`)
     .join('; ')
     .slice(0, MESSAGE_MAX_CHARS) || null;
-
-const skipped = (message: string): StageBody => ({ outcome: 'skipped', counts: {}, message });
 
 async function underLock<T>(files: SyncFiles, clock: Clock, work: (run: OpenRun) => Promise<T>): Promise<Locked | T> {
   const lock = acquireLock(files.lock);

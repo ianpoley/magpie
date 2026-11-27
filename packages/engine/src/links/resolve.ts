@@ -5,7 +5,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { LINKS } from '../config.ts';
 import { transaction } from '../store/db.ts';
 import { errorText } from '../util.ts';
-import { canonicalize, normalizeHost, npmPackageName } from './canonical.ts';
+import { canonicalize, httpUrl, normalizeHost, npmPackageName } from './canonical.ts';
 import type { Canonical } from './canonical.ts';
 import { homepageHost, lookupRepo, onHost } from './github.ts';
 import type { HttpFetch, HttpResponse } from './http.ts';
@@ -134,16 +134,6 @@ function pageMetadata(html: string): { title: string | null; description: string
       plainText(meta.get('description'), DESCRIPTION_MAX) ??
       plainText(meta.get('twitter:description'), DESCRIPTION_MAX),
   };
-}
-
-function httpUrl(value: unknown): URL | null {
-  if (typeof value !== 'string') return null;
-  try {
-    const parsed = new URL(value);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed : null;
-  } catch {
-    return null;
-  }
 }
 
 function isPublicHost(hostname: string): boolean {
