@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { readPostContent } from "../../../packages/engine/src/jev/questions.ts";
+import { seedLink, seedPost, tempStore } from "../../../packages/engine/test/fixtures/corpus.ts";
 import {
   checkQuotes,
   createChatRunner,
   MAX_POST_IDS,
   parsePartialJson,
   partialAnswer,
+  readAnswerPosts,
   readAnswerRequest,
   type Answer,
   type AnswerRecord,
@@ -229,4 +232,44 @@ test("clearing cancels the call in flight and a late answer changes nothing", as
 
   assert.equal((signalSeen as AbortSignal | null)?.aborted, true);
   assert.equal(chat.getState(), null);
+});
+
+test("the posts Claude reads are numbered in the order asked, and a removed or unknown post is left out", (t) => {
+  const { db } = tempStore(t);
+  seedPost(db, "100", { text: "first post about springs" });
+  seedPost(db, "200", { text: "removed post" });
+  seedPost(db, "300", { text: "third post", quoted: { full_text: "the quoted words" } });
+  seedLink(db, "300", "https://t.co/a", { status: "resolved", host: "example.com", title: "Spring docs", description: "How springs settle" });
+  db.prepare(`UPDATE posts SET created_at = '2026-03-04T10:00:00.000Z' WHERE id = '300'`).run();
+  db.prepare(`UPDATE posts SET removed_at = '2026-04-01T00:00:00.000Z' WHERE id = '200'`).run();
+
+  const read = readAnswerPosts(db, ["300", "200", "999", "100"], readPostContent, 1_000);
+
+  assert.deepEqual(read.refs, { p1: "300", p2: "100" });
+  assert.deepEqual(
+    read.posts.map((line) => JSON.parse(line)),
+    [
+      { ref: "p1", author: "Some One", written: "2026-03-04", text: "third post", quoted_post: "the quoted words", linked_pages: [{ host: "example.com", title: "Spring docs", description: "How springs settle" }] },
+      { ref: "p2", author: "Some One", written: "", text: "first post about springs" },
+    ],
+  );
+  assert.deepEqual([...read.sources.keys()], ["300", "100"]);
+  assert.equal(read.sources.get("300")?.sent, "third post\nthe quoted words\nexample.com\nSpring docs\nHow springs settle");
+});
+
+test("reading stops at the character budget but always takes the first post, and a source keeps the text that was cut", (t) => {
+  const { db } = tempStore(t);
+  seedPost(db, "1", { text: "a".repeat(300) });
+  seedPost(db, "2", { text: "b".repeat(300) });
+  seedPost(db, "3", { text: "c".repeat(300) });
+
+  const one = readAnswerPosts(db, ["1", "2", "3"], readPostContent, 1_000, 10);
+  assert.deepEqual(one.refs, { p1: "1" });
+
+  const two = readAnswerPosts(db, ["1", "2", "3"], readPostContent, 1_000, 800);
+  assert.deepEqual(two.refs, { p1: "1", p2: "2" });
+
+  const cut = readAnswerPosts(db, ["1"], readPostContent, 100);
+  assert.equal(cut.sources.get("1")?.sent.length, 100);
+  assert.equal(cut.sources.get("1")?.full.length, 300);
 });

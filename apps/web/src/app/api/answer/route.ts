@@ -8,12 +8,12 @@ import {
   checkQuotes,
   INTENT_QUESTION,
   intentFrom,
-  READ_CHAR_BUDGET,
+  readAnswerPosts,
   readAnswerRequest,
   toAnswer,
   type AnswerFailure,
+  type AnswerPosts,
   type AnswerRecord,
-  type QuoteSource,
 } from "@/lib/answer";
 import { engineAnswerModel, engineClaude, engineConfig, engineJev, engineQuestions, engineStore } from "@/lib/engine";
 import { errorName } from "@/lib/error-name";
@@ -21,9 +21,6 @@ import { ndjsonLine, ndjsonResponse } from "@/lib/ndjson";
 import { isSameOriginJson, refuse, refuseForeign } from "@/lib/request-guard";
 
 const FAILURES: Record<string, AnswerFailure> = { missing: "missing", timeout: "timeout" };
-
-const flatText = (value: unknown): string =>
-  typeof value === "string" ? value : Array.isArray(value) ? value.map(flatText).join("\n") : typeof value === "object" && value !== null ? Object.values(value).map(flatText).join("\n") : "";
 
 export async function POST(request: Request): Promise<Response> {
   if (!isSameOriginJson(request.headers)) return refuseForeign("question");
@@ -47,28 +44,11 @@ export async function POST(request: Request): Promise<Response> {
   const { store } = paths();
   if (!existsSync(store)) return refuse(503, "Nothing has been synced yet.");
 
-  const refs: Record<string, string> = {};
-  const posts: string[] = [];
-  const sources = new Map<string, QuoteSource>();
+  let read: AnswerPosts;
   try {
     const db = openStore(store, { readOnly: true });
     try {
-      const visible = db.prepare(`SELECT author_name, created_at FROM posts WHERE id = ? AND id IN (SELECT id FROM visible_posts)`);
-      const sent = questions.readPostContent(db, asked.postIds, ASK.answerCharLimit);
-      const full = questions.readPostContent(db, asked.postIds, Number.POSITIVE_INFINITY);
-      let chars = 0;
-      for (const id of asked.postIds) {
-        const row = visible.get(id);
-        const content = sent.get(id);
-        if (!row || !content) continue;
-        const ref = `p${posts.length + 1}`;
-        const line = JSON.stringify({ ref, author: String(row.author_name), written: String(row.created_at ?? "").slice(0, 10), ...content });
-        if (posts.length > 0 && chars + line.length > READ_CHAR_BUDGET) break;
-        chars += line.length;
-        refs[ref] = id;
-        posts.push(line);
-        sources.set(id, { full: flatText(full.get(id)), sent: flatText(content) });
-      }
+      read = readAnswerPosts(db, asked.postIds, questions.readPostContent, ASK.answerCharLimit);
     } finally {
       db.close();
     }
@@ -76,6 +56,7 @@ export async function POST(request: Request): Promise<Response> {
     console.error("answer: could not read posts:", errorName(error));
     return refuse(503, "Answers are not available right now.");
   }
+  const { refs, posts, sources } = read;
   if (posts.length === 0) return refuse(400, "None of those posts can be read.");
 
   const abort = new AbortController();
