@@ -26,11 +26,11 @@ function around(index: number, total: number) {
 function Divider({ count, total }: { count: number; total: number }) {
   return (
     <li role="separator" aria-label="Possible matches" className="flex items-center gap-3 py-3">
-      <span className="h-px flex-1 bg-[color-mix(in_oklch,var(--color-ink)_16%,transparent)]" />
+      <span className="h-px flex-1 bg-rule" />
       <span className="text-eyebrow text-ink-muted">
         {count === total ? "Only possible matches" : "Possible matches"} · <span className="tabular-nums">{formatCount(count)}</span>
       </span>
-      <span className="h-px flex-1 bg-[color-mix(in_oklch,var(--color-ink)_16%,transparent)]" />
+      <span className="h-px flex-1 bg-rule" />
     </li>
   );
 }
