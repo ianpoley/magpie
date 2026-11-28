@@ -187,7 +187,8 @@ export function CorpusScreen({
 
   const shownSelection = (current: FilterState): FilterState => ({ ...current, topicIds: applied.topicIds, areaIds: applied.areaIds });
 
-  const selectTopic = (topicId: number, areaId: number | null | undefined = topicsById.get(topicId)?.areaId) => {
+  const selectTopic = (topicId: number, givenAreaId?: number | null) => {
+    const areaId = givenAreaId === undefined ? topicsById.get(topicId)?.areaId : givenAreaId;
     if (ask) session.leave();
     if (areaId != null) setExpanded((open) => (open.includes(areaNode(areaId)) ? open : [...open, areaNode(areaId)]));
     setFilter((current) => selectTopicOnly(current, topicId));
