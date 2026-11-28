@@ -70,10 +70,13 @@ for (const file of adrFiles) {
     if (entries.has(id)) problems.push(`Entry ${id} appears twice (${[...new Set([entries.get(id), file])].join(" and ")}). Give the later one the next free number.`);
     entries.set(id, file);
     const first = CODE_NAME.exec(title ?? "")?.[0];
-    const names = ONE_NAME.test(title ?? "") ? title.replaceAll("()", "").split(".") : first && LOOKS_LIKE_CODE.test(first) ? [first] : [];
-    if (names.length === 0 || sectionFiles.length === 0) continue;
+    const lead = (title ?? "").split(" ")[0];
+    const dotted = ONE_NAME.test(title ?? "") ? title : lead.includes(".") && ONE_NAME.test(lead) ? lead : null;
+    const names = dotted ? dotted.replaceAll("()", "").split(".") : first && LOOKS_LIKE_CODE.test(first) ? [first] : [];
+    if (names.length === 0 || sectionFiles.length === 0 || sectionFiles.some((path) => path.endsWith(`/${lead}`))) continue;
     const texts = sectionFiles.map(read);
-    const name = names.find((part) => !texts.some((text) => new RegExp(`(?<![\\w$])${part.replaceAll("$", "\\$")}(?![\\w$])`).test(text)));
+    const holds = (text, part) => new RegExp(`(?<![\\w$])${part.replaceAll("$", "\\$")}(?![\\w$])`).test(text);
+    const name = texts.some((text) => names.every((part) => holds(text, part))) ? undefined : (names.find((part) => !texts.some((text) => holds(text, part))) ?? names.join("."));
     if (name !== undefined) {
       const where = sectionFiles.length > 2 ? `none of the ${sectionFiles.length} files of its section` : `${sectionFiles.join(" and ")} does not`;
       problems.push(`${file}: entry ${id} is about \`${name}\`, but ${where} contain${sectionFiles.length > 2 ? "s" : ""} that name. Move the entry under the file that does, rename it, or delete it.`);
