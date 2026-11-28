@@ -1,3 +1,5 @@
+import { TRACKING_PARAM } from './tracking.ts';
+
 export type ResourceKind = 'repo' | 'package' | 'video' | 'page';
 
 export type Canonical = {
@@ -6,8 +8,6 @@ export type Canonical = {
   url: string;
   host: string;
 };
-
-const TRACKING_PARAM = /^(utm_.+|fbclid|gclid|gclsrc|dclid|msclkid|mc_cid|mc_eid|igshid|si|ref|ref_src|ref_url)$/i;
 
 const GITHUB_SITE_PAGES = new Set([
   'about', 'account', 'apps', 'codespaces', 'collections', 'contact', 'copilot', 'customer-stories', 'enterprise',

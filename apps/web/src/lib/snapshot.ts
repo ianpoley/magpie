@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 
 import { connection } from "next/server";
 
-import { engineConfig, engineStore } from "./engine.ts";
+import { engineConfig, engineStore, engineTracking } from "./engine.ts";
 import { errorName } from "./error-name.ts";
 import { emptySnapshot, readSnapshot } from "./read-snapshot.ts";
 import { readSyncState } from "./sync-state.ts";
@@ -10,7 +10,7 @@ import type { Snapshot, SyncState } from "./types.ts";
 
 export async function loadSnapshot(): Promise<Snapshot> {
   await connection();
-  const [{ openStore }, { paths }] = await Promise.all([engineStore(), engineConfig()]);
+  const [{ openStore }, { paths }, { TRACKING_PARAM }] = await Promise.all([engineStore(), engineConfig(), engineTracking()]);
   const { store } = paths();
   if (!existsSync(store)) return emptySnapshot(false);
   let db: ReturnType<typeof openStore>;
@@ -21,7 +21,7 @@ export async function loadSnapshot(): Promise<Snapshot> {
     return emptySnapshot(false);
   }
   try {
-    return readSnapshot(db);
+    return readSnapshot(db, TRACKING_PARAM);
   } finally {
     db.close();
   }

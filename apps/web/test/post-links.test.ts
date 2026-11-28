@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { canonicalize } from "../../../packages/engine/src/links/canonical.ts";
-import { TRACKING_NAMES, displayUrl, expandLinks, postAddress, shortenUrls, trimUrl, usableTarget, withoutTracking } from "../src/lib/post-links.ts";
+import { TRACKING_PARAM } from "../../../packages/engine/src/links/tracking.ts";
+import { displayUrl, expandLinks, postAddress, shortenUrls, trimUrl, usableTarget, withoutTracking } from "../src/lib/post-links.ts";
 
 const targets = new Map([
   ["https://t.co/repo", "https://github.com/firecrawl/firecrawl"],
@@ -58,10 +58,22 @@ test("a link to the post it quotes is dropped, like X does, but a link to anothe
 });
 
 test("tracking parameters are taken off an address, and nothing else is", () => {
-  assert.equal(withoutTracking("https://blog.example.com/post/?utm_source=twitter&utm_medium=social"), "https://blog.example.com/post/");
-  assert.equal(withoutTracking("https://example.com/a?id=4&utm_campaign=x"), "https://example.com/a?id=4");
-  assert.equal(withoutTracking("https://example.com/a?id=4"), "https://example.com/a?id=4");
-  assert.equal(withoutTracking("not a url"), "not a url");
+  assert.equal(withoutTracking("https://blog.example.com/post/?utm_source=twitter&utm_medium=social", TRACKING_PARAM), "https://blog.example.com/post/");
+  assert.equal(withoutTracking("https://example.com/a?id=4&utm_campaign=x", TRACKING_PARAM), "https://example.com/a?id=4");
+  assert.equal(withoutTracking("https://example.com/a?id=4", TRACKING_PARAM), "https://example.com/a?id=4");
+  assert.equal(withoutTracking("https://example.com/watch?v=7&si=abc&ref=home", TRACKING_PARAM), "https://example.com/watch?v=7");
+  assert.equal(withoutTracking("not a url", TRACKING_PARAM), "not a url");
+  const page = (name: string) => `https://example.com/page?${name}=1&keep=2`;
+  const stripped = ["utm_source", "utm_a-b", "UTM_Source", "fbclid", "gclid", "gclsrc", "dclid", "msclkid", "mc_cid", "mc_eid", "igshid", "si", "ref", "ref_src", "ref_url"];
+  const kept = ["utm_", "refs", "sid", "keep", "id"];
+  assert.deepEqual(
+    stripped.filter((name) => withoutTracking(page(name), TRACKING_PARAM) !== "https://example.com/page?keep=2"),
+    [],
+  );
+  assert.deepEqual(
+    kept.filter((name) => withoutTracking(page(name), TRACKING_PARAM) !== page(name)),
+    [],
+  );
 });
 
 test("a closing bracket that belongs to the address is kept, and one that closes the sentence is dropped", () => {
@@ -77,24 +89,4 @@ test("a post opens at its own http(s) address, and anything else falls back to i
   assert.equal(postAddress("https://x.com/ada/status/1", "ada", "1"), "https://x.com/ada/status/1");
   assert.equal(postAddress("javascript:alert(1)", "ada", "42"), "https://x.com/ada/status/42");
   assert.equal(postAddress("", "a/b", "4?2"), "https://x.com/a%2Fb/status/4%3F2");
-});
-
-test("the web app strips no tracking parameter that the engine keeps, and the engine strips seven more", () => {
-  const page = (name: string) => `https://example.com/page?${name}=1&keep=2`;
-  const strips = (shown: string | undefined, name: string) => shown !== undefined && !new URL(shown).searchParams.has(name);
-  const names = ["utm_source", "utm_medium", ...TRACKING_NAMES, "gclsrc", "dclid", "msclkid", "igshid", "si", "ref", "utm_a-b", "keep", "id", "page"];
-  const sides = names.map((name) => ({ name, web: strips(withoutTracking(page(name)), name), engine: strips(canonicalize(page(name))?.url, name) }));
-  assert.deepEqual(
-    sides.filter((side) => side.web && !side.engine).map((side) => side.name),
-    [],
-    "apps/web/src/lib/post-links.ts (TRACKING) and packages/engine/src/links/canonical.ts (TRACKING_PARAM) must change together: ADR 0019.13",
-  );
-  assert.deepEqual(
-    sides.filter((side) => side.engine && !side.web).map((side) => side.name),
-    ["gclsrc", "dclid", "msclkid", "igshid", "si", "ref", "utm_a-b"],
-  );
-  assert.deepEqual(
-    sides.filter((side) => !side.engine && !side.web).map((side) => side.name),
-    ["keep", "id", "page"],
-  );
 });
