@@ -35,6 +35,7 @@ The owner ticks tasks and decisions in the ledger. `progress.md` gives the link 
 | node-range | The two `inRange` checks stay two, because the copy in `bin/setup.mjs` runs before a Node that reads TypeScript is chosen. A test now gives both the same inputs and fails when they differ (ADR 0010.21) |
 | update-hooks | `gitHooksDir` in `release/update.ts` is the one lookup of the hooks directory. The checkout record of the hook runner and the build-behind test of the service status stay apart, for the reasons in ADR 0009.34 |
 | bin-logic | `appUrl` and `webRunning` in `service/index.ts` replace three copies of the address and two of the test (ADR 0009.33). The three backend sentences and the two-line dependency wiring stay in `bin`: see Discarded |
+| action-result-mapper | Every refused result of a server action is built by `refused`, and `invalidInput` is the one mapper of a bad input. No `prepare` step throws an input error with a field, so each result is the same object as before |
 
 ## Queued: not done in this run
 
@@ -44,7 +45,6 @@ Each task says why the run stopped short of it. None is unsafe to do later.
 |---|---|---|---|
 | engine-package-scripts | `packages/engine/package.json` has `sync` and `categorize` scripts that no doc or root script uses and that skip the node chooser. | Delete them, or point them at `with-node.mjs`. | Deleting them changes what `bun run sync` does inside `packages/engine`: bun then falls through to `/bin/sync`. The run deleted them, a review caught it, and they are back. It is the owner's call. |
 | env-file-name | `src/secrets.ts` is the parser for env-style files. It reads `secrets.env` and the user-edited `settings.env`, and it sits beside the `secrets/` directory. | Rename it `env-file.ts`. | A rename only. Low value next to the churn. |
-| action-result-mapper | In `app/actions.ts`, `InvalidInput` is mapped to a result twice, once with the field and once without. `withStore` builds results by hand though `refused()` exists. | One mapper. | The two mappers differ, and making them one changes a result that a form reads. It needs a decision on which is right. |
 | action-form | Four forms repeat one state machine, and three files map failures to text. | `useActionForm` beside `runAction`. | Visible copy changes. It needs a design pass. |
 | style-roles | Dialog body text is the same class string in 5 places, inline error text in 5, the notice card in 2. Three "soft button" strings are near matches. `color-mix()` tints with no token appear on 27 lines. | Role constants in `styles.ts` for exact matches. Tokens for the repeated tints. | Near matches change pixels. It needs a design pass. |
 | runner-store | `createAskRunner` and `createChatRunner` each build the same listener-set store, as do `list-scroll.ts`, `sidebar-resizer.tsx` and `sidebar-section.tsx`. | One `createStore` helper. | Low value: each copy is eight lines. |
