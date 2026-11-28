@@ -5,9 +5,9 @@
   "type": "module",
   "description": "Birdclaw sync, export and categorization pipeline: X bookmarks and likes into a local corpus (data, markdown, state)",
   "scripts": {
-    "sync": "node bin/sync.mjs",
+    "sync": "bun bin/with-node.mjs packages/engine/bin/sync.mjs",
     "build:markdown": "bun bin/with-node.mjs packages/engine/bin/markdown.mjs",
-    "categorize": "node bin/categorize.mjs",
+    "categorize": "bun bin/with-node.mjs packages/engine/bin/categorize.mjs",
     "test": "node --test 'test/**/*.test.ts'",
     "typecheck": "tsc -p tsconfig.json"
   },

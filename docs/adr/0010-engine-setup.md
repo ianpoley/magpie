@@ -29,6 +29,12 @@ Bun runs this file, and Bun reads TypeScript, so the import at the top is safe b
 
 For a range that the check cannot read, such as `^26`, the installer stops with an error. Setup catches that one error and says that no version is in range, as its own copy did for `^26`. The old copy in setup was looser than the installer's. It gave an answer for many shapes that the installer refused: an empty range, a `v` before the number, a fourth part, a number such as `1e1`, and text after the part that decides, as in `>=25.x`. Setup now treats each of these as unreadable. The range comes from `package.json` in this repo, and it has none of these shapes.
 
+### `packages/engine/package.json`
+
+#### 0010.22 `categorize` and `sync` scripts of the engine package
+
+`bun run sync` and `bun run categorize` typed inside `packages/engine` run the same entry points as the root scripts, under the Node that `with-node.mjs` chooses. The scripts stay because without them Bun falls through to a program of the same name on `PATH`, and `/bin/sync` is one. Until 2026-11-28 they ran `node` from `PATH`, which nvm and other version managers often set to an old Node. The owner chose the Node chooser.
+
 ### `packages/engine/src/service/index.ts`
 
 #### 0010.10 `SetupCheck`
