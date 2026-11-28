@@ -27,7 +27,7 @@ const searchTexts = new WeakMap<Post, string>();
 function searchText(post: Post): string {
   let text = searchTexts.get(post);
   if (text === undefined) {
-    const fields = [post.text.replace(X_URL, ""), post.authorName, post.authorHandle, (post.quoted?.text ?? "").replace(X_URL, ""), ...post.linkedPages.map((page) => page.title)];
+    const fields = [post.text.replace(X_URL, ""), post.authorName, post.authorHandle, (post.quoted?.text ?? "").replace(X_URL, ""), ...post.linkedPages.flatMap((page) => [page.title, page.description ?? ""])];
     text = fields.join("\n").toLowerCase();
     searchTexts.set(post, text);
   }

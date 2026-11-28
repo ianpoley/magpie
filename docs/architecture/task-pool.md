@@ -50,6 +50,7 @@ The owner ticks tasks and decisions in the ledger. `progress.md` gives the link 
 | engine-package-scripts | The owner chose the Node chooser. The engine package's `sync` and `categorize` scripts run their entry points through `with-node.mjs`, as the root scripts do (ADR 0010.22) |
 | magpie-dir-name | The owner chose to keep both meanings. `docs/usage.md` now says that `MAGPIE_DIR` is the clone folder for the installer and the data folder for the skill |
 | style-near-matches | The owner chose tokens for exact repeats. Five `color-mix()` tints that repeated with one value are tokens in `globals.css`, and each compiles to the declaration its 14 sites had (ADR 0016.23). The three pill buttons stay apart, because their sizes differ on purpose |
+| web-quoted-text | The owner chose one rule. The web snapshot reads a quoted post from the same four keys as the engine, through the `engineRecordText` loader, and each linked page carries its description, which the keyword search reads (ADR 0013.25, 0019.13). In the owner's store, 894 of the 969 pages in the snapshot have a description, and the snapshot is 136 KB (3.9%) larger |
 | env-file-name | `src/secrets.ts` is now `src/env-file.ts` with `parseEnvFile` and `readEnvFile`. It parses `secrets.env` and `settings.env` (ADR 0008.8) |
 
 Seven ids of the first list were split. Six of them have no row of their own now. `engine-scripts` became the decisions `engine-package-scripts` and `build-markdown-root`. `server-edge` became `request-guard`, `answer-reader` and `action-result-mapper`. `ndjson-client` became `request-guard` and `app-fetch`, and its store factory is the discarded `runner-store`. `corpus-screen-hooks` became `address-sync`, `ask-session-hook` and `corpus-screen-slices`. `ask-split` gave its guards to `request-guard`, and the rest is discarded. `web-small-dupes` became `app-fetch`, `shared-bits` and `small-idioms`, and the rest is discarded. The seventh, `style-roles`, kept its row for the exact matches, and the near matches are the decision `style-near-matches`.
@@ -63,7 +64,6 @@ No task is queued. Each task of the first list is done, is a decision for the ow
 | Id | Question | Recommendation |
 |---|---|---|
 | ci-checks | No workflow runs lint, typecheck or tests on a pull request. The repo is public, so Actions minutes are free, and every package comes from the public registry. | Add a `checks` workflow on pull requests. |
-| web-quoted-text | The web app shows a quoted post, and searches it, from the `text` key of the stored record. The engine and the skill now read four keys (`full_text`, `text`, `content`, `tweet`), in that order. The web's keyword search also leaves out link descriptions, which the skill and Jev read. | Say if the web card and the web search should read the same four keys and the descriptions. It changes what a card shows for a record that has `full_text` and `text`. |
 | button-rule | 51 raw `<button>` elements and 13 UI SDK `Button`s, sometimes in one file. No rule says when each applies. | Write the rule in `AGENTS.md` first. Migrating changes default styles, so it needs a design pass. |
 
 ## Discarded

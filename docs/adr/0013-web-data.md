@@ -197,7 +197,7 @@ A still from a YouTube video, from the address the engine files it under; null f
 
 #### 0013.25 `matchesKeyword`
 
-Whether every word of the query, and every phrase in quotes, occurs somewhere in the post: its text, its quoted post's text, the author's name or handle, or the title of a page it links to. Separate words need not be next to each other or in the same place. Addresses on X itself are left out, so words like "status" match what a post says, not its links to other posts. A blank query matches every post.
+Whether every word of the query, and every phrase in quotes, occurs somewhere in the post: its text, its quoted post's text, the author's name or handle, or the title or description of a page it links to. Separate words need not be next to each other or in the same place. Addresses on X itself are left out, so words like "status" match what a post says, not its links to other posts. A blank query matches every post.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/lib/search.ts#L36-L43)
 

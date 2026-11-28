@@ -20,11 +20,11 @@ const p = post("1", {
   quoted,
   authorName: "Ada Lovelace",
   authorHandle: "ada_l",
-  linkedPages: [{ title: "Motion Library Docs", url: null, host: null }],
+  linkedPages: [{ title: "Motion Library Docs", url: null, host: null, description: "Covers easing curves" }],
 });
 
-test("matches text, quoted text, author name, handle and linked page titles, ignoring case", () => {
-  for (const query of ["tracing", "SHADERS", "lovelace", "ADA_L", "motion library"]) {
+test("matches text, quoted text, author name, handle, and linked page titles and descriptions, ignoring case", () => {
+  for (const query of ["tracing", "SHADERS", "lovelace", "ADA_L", "motion library", "easing curves"]) {
     assert.equal(matchesKeyword(p, query), true, query);
   }
   assert.equal(matchesKeyword(p, "absent"), false);
