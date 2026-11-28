@@ -32,6 +32,7 @@ The owner ticks tasks and decisions in the ledger. `progress.md` gives the link 
 | app-fetch | `appFetch` sets the header the request guard needs, and `asRecord` replaces six inline object checks. These are parts of `ndjson-client` and `web-small-dupes` |
 | env-one-reader | `bin/magpie.mjs` reads `MAGPIE_BUN` through `setting()`, and the lint fails on a direct read of a `MAGPIE_` variable outside `config.ts` (ADR 0019.12) |
 | ask-session-hook | `useAskSession` holds the Ask, the Find and the answer that follows. The corpus screen is 652 lines. Checked against the base commit on a scratch install with stub Jev and Claude: the same screen states and the same prompts (ADR 0015.132) |
+| node-range | The two `inRange` checks stay two, because the copy in `bin/setup.mjs` runs before a Node that reads TypeScript is chosen. A test now gives both the same inputs and fails when they differ (ADR 0010.21) |
 
 ## Queued: not done in this run
 
@@ -39,7 +40,6 @@ Each task says why the run stopped short of it. None is unsafe to do later.
 
 | Id | Disorder and evidence | Plan | Why it waits |
 |---|---|---|---|
-| node-range | The node-range check exists twice: `bin/setup.mjs:14` (lenient) and `service/index.ts:73` (strict). | One node-only module that both import. `setup.mjs` runs before node is chosen, so the module must stay plain JavaScript. | It can only be proved by running setup, which this worktree must not do on the real install. |
 | update-hooks | The hooks directory lookup, the checkout record and the build-behind test are each computed in two places across `release/update.ts`, `release/apply.ts`, `bin/magpie.mjs`, `bin/after-pull.mjs` and `service/index.ts`. ADR 0009.31 admits it. | `apply.ts` exports `readCheckout`, and `git-hooks.ts` owns the hooks directory. | The code runs during a real update. It needs a scratch clone with services to verify. |
 | bin-logic | `bin/sync.mjs`, `bin/categorize.mjs` and `bin/worker.mjs` repeat the dependency wiring. `bin/magpie.mjs` holds the backend label text three times, the app URL, the health rule and an `endsWith('-web')` test. | `src` owns `runDeps`, `serviceHealth`, `appUrl` and the labels. `bin` only parses, prints and exits. | `test/service.test.ts` covers part of it. The rest is CLI output on a real install. |
 | engine-package-scripts | `packages/engine/package.json` has `sync` and `categorize` scripts that no doc or root script uses and that skip the node chooser. | Delete them, or point them at `with-node.mjs`. | Deleting them changes what `bun run sync` does inside `packages/engine`: bun then falls through to `/bin/sync`. The run deleted them, a review caught it, and they are back. It is the owner's call. |
