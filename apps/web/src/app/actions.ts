@@ -73,6 +73,10 @@ function pinScores(value: unknown): { postId: string; probability: number }[] {
   });
 }
 
+const refused = (code: ActionErrorCode, message: string, field?: FormField) => ({ ok: false as const, code, message, ...(field ? { field } : {}) });
+
+const invalidInput = (error: InvalidInput) => refused("invalid_input", error.message, error.field);
+
 async function withStore<A, T extends object>(
   options: { write: boolean },
   prepare: () => A,
@@ -82,12 +86,12 @@ async function withStore<A, T extends object>(
   try {
     args = prepare();
   } catch (error) {
-    if (error instanceof InvalidInput) return { ok: false, code: "invalid_input", message: error.message };
+    if (error instanceof InvalidInput) return invalidInput(error);
     throw error;
   }
   const [{ openStore }, edits, { paths }] = await Promise.all([engineStore(), engineEdits(), engineConfig()]);
   const { store } = paths();
-  if (!existsSync(store)) return { ok: false, code: "no_store", message: "Nothing has been synced yet." };
+  if (!existsSync(store)) return refused("no_store", "Nothing has been synced yet.");
   let result: T;
   try {
     const db = openStore(store, { readOnly: !options.write });
@@ -97,9 +101,9 @@ async function withStore<A, T extends object>(
       db.close();
     }
   } catch (error) {
-    if (error instanceof edits.EditError) return { ok: false, code: error.code, message: STALE_EDIT[error.code] ?? error.message };
+    if (error instanceof edits.EditError) return refused(error.code, STALE_EDIT[error.code] ?? error.message);
     console.error(error);
-    return { ok: false, code: "failed", message: "The change could not be saved." };
+    return refused("failed", "The change could not be saved.");
   }
   if (options.write) refresh();
   return { ok: true, ...result };
@@ -214,8 +218,6 @@ function cookie(value: unknown, name: "auth_token" | "ct0"): string {
   return value;
 }
 
-const refused = (code: ActionErrorCode, message: string, field?: FormField) => ({ ok: false as const, code, message, ...(field ? { field } : {}) });
-
 const LOCKED_MESSAGE = "Can't reach the keychain. Unlock it, then try again.";
 
 const storeFailure = (reason: "locked" | "unavailable" | "invalid") =>
@@ -225,7 +227,7 @@ async function guarded<T extends object>(what: string, work: () => Promise<Actio
   try {
     return await work();
   } catch (error) {
-    if (error instanceof InvalidInput) return refused("invalid_input", error.message, error.field);
+    if (error instanceof InvalidInput) return invalidInput(error);
     console.error(`${what}:`, errorName(error));
     return refused("failed", "That did not work. Try again.");
   }
