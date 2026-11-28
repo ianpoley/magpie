@@ -11,6 +11,12 @@ When the code changes, update or remove the entry here in the same commit.
 
 ## Decisions
 
+### `packages/engine/bin/markdown.mjs`, `packages/engine/src/sync/run.ts`
+
+#### 0003.58 `buildMarkdownFiles`
+
+`buildMarkdownFiles` builds the markdown and the jsonl of each export that exists, from the paths in `paths()`. The markdown stage of a sync and `bun run build:markdown` both call it, through `bin/markdown.mjs`. Until 2026-11-28 the package script named `../../data` itself, so it ignored `MAGPIE_ROOT`, and in a linked worktree it read the worktree's own empty data directory. The owner chose to fix that. The script runs under the Node that `with-node.mjs` chooses, like the root scripts. It skips an export that is missing, as the stage does. It exits 1 when one export fails or when it built nothing. It names the collections it built, and no longer the number of files in each, because the stage does not read the output of `build-markdown.mjs`.
+
 ### `packages/engine/bin/build-markdown.mjs`
 
 #### 0003.1 `exportedPost`
