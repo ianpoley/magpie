@@ -28,7 +28,7 @@ The goal is a codebase where each rule, definition and responsibility has one ho
 
 ## Rounds
 
-Each round is reviewed by a fresh agent that is given the commits and the constraints, not the author's conclusion. A round counts as done after its review finds no blocker and the fixes for what it did find are committed. Fourteen reviews covered the 25 rounds and the commits that fixed what the reviews found. None found a blocker, and each found something to fix or to state more exactly. The fixes for the eleventh review were read by the thirteenth. The fixes for the thirteenth and the fourteenth are folded into the commits that they correct, and they have the checks but no further review. They are test lines that a reviewer wrote or asked for, each tried against changed code, one condition in the docs check that was tried on ten headings, and wording. The same holds for the docs commit that closes round 24, which changes only this file, the map, the task pool and two entries of ADR 0015.
+Each round is reviewed by a fresh agent that is given the commits and the constraints, not the author's conclusion. A round counts as done after its review finds no blocker and the fixes for what it did find are committed. Sixteen reviews covered the 29 rounds and the commits that fixed what the reviews found. None found a blocker, and each found something to fix or to state more exactly. The fixes for the eleventh review were read by the thirteenth. The fixes for the thirteenth and the later reviews are folded into the commits that they correct, and they have the checks but no further review. They are test lines that a reviewer wrote or asked for, each tried against changed code, one condition in the docs check that was tried on ten headings, and wording. The same holds for the docs commit that closes round 24, which changes only this file, the map, the task pool and two entries of ADR 0015.
 
 The rounds are not named by commit hash, because a rebase merge gives each commit a new one. `git log --grep` on a round's words finds its commits.
 
@@ -58,7 +58,11 @@ The rounds are not named by commit hash, because a rebase merge gives each commi
 | 22 | `alertBody`, `inlineError` and `textLink` name three class strings that twelve sites repeated. | ADR 0016.22 | No blocker. Each constant is the old string, character for character, and Tailwind sees the same classes. |
 | 23 | `prefersReducedMotion` and `savePreferenceCookie` hold two browser idioms. `src/secrets.ts` is now `src/env-file.ts`. | The engine layer order; ADR 0008.8 | No blocker. The reviewer held the old modules of the web server and the worker, swapped in the new files and imported all 53 modules: no failure. Fixed after review: ADR 0019.11 still named `secrets.ts`, and one decision had dropped out of the task pool. |
 | 24 | The window listeners, the toast skin and the heading text leave the corpus screen as the same text. The screen is 567 lines. | The compiler; a zone keeps React out of `lib`; ADR 0015.134 | No blocker and nothing to fix in the code. Each moved block is the old text. Two wording points in the ADR are corrected. |
-| 25 | Four rules that had a second copy have one home: the text keys of an export record, the cookie and key formats, and the result limit and clip length. A contract test binds the two lists of tracking parameters, and ADR 0019.13 lists each rule that still has a copy. | `apps/web/test/post-links.test.ts`; the engine layer order; ADR 0019.13 and 0008.22 | No blocker, and each moved value is the same: the lists, the two patterns with their flags, and the text that the MCP server shows. Fixed after review: the contract test read a list of names written in the test, so a new name in the web list passed. The web list is now exported and the test reads it. ADR 0019.13 now also names the one copy that no test binds. |
+| 25 | Four rules that had a second copy have one home: the text keys of an export record, the cookie and key formats, and the result limit and clip length. A contract test bound the two lists of tracking parameters until round 27 made them one, and ADR 0019.13 lists each rule that still has a copy. | `apps/web/test/post-links.test.ts`; the engine layer order; ADR 0019.13 and 0008.22 | No blocker, and each moved value is the same: the lists, the two patterns with their flags, and the text that the MCP server shows. Fixed after review: the contract test read a list of names written in the test, so a new name in the web list passed. The web list is now exported and the test reads it. ADR 0019.13 now also names the one copy that no test binds. |
+| 26 | The owner's choice: scoring with Jev and the skill's search read a quoted post's text from the same four keys as ingest and discovery. A behaviour change, so its commit is a fix. | The parity test, with a post for the key `tweet`; ADR 0019.13 | No blocker. The engine and the skill pick the same text on 14 trial records, and the parity test fails when either side drops `tweet` or changes the order. Fixed after review: the record now names every reader that the change reaches (a sync, Ask, Answer, topic proposals and the MCP search). |
+| 27 | The owner's choice: one list of tracking parameters, in `packages/engine/src/links/tracking.ts`. A link on a post card loses the same parameters as a resource. A behaviour change, so its commit is a fix. | The compiler: `withoutTracking` takes the pattern as an argument; ADR 0019.13 | No blocker. The engine's own result is the same on 51 links. Fixed after review: the deleted contract test had held nine names that no test held any more, so one test now names each parameter that the pattern strips and five that it keeps. |
+| 28 | The owner's choice: the React Compiler compiles the corpus screen. The default value of one parameter moved into the body. | The compiler run alone on the file; ADR 0015.135 | No blocker. Both forms give the same area for every argument. The compiler reported an error before and success after. The reviewer found nothing in the screen that was right only because it ran again on each render. |
+| 29 | The owner's choice: the undo code that nothing has called since the What changed panel is deleted, with its tests, four error codes and ten ADR entries. The change log and its data stay. | Typecheck and the unused-code checks; ADR 0007.24 | No blocker and nothing to fix in the code. No live caller of a deleted name, no live assertion lost, and the SQL that writes the change log is the same. One note is added to ADR 0007.24: two maps now have the same values. |
 
 ## Checked on a scratch install
 
@@ -88,6 +92,15 @@ On 2026-11-27 the branch and the base commit `e38abbf` ran side by side as dev s
 
 One run of the whole test suite showed one failure that nine later runs did not repeat. A reviewer later saw it twice and named it: `a timed-out sync also stops the processes Birdclaw started` in `packages/engine/test/birdclaw.test.ts`. Its stub had 300 ms to write a pid file, which is too short when the suites run in parallel. The test now gives it one second. That makes the failure rarer and does not remove it: a reviewer ran the test 96 times in parallel and it still failed once. The fault was there before this run.
 
+## Four decisions that the owner made at the end
+
+When only decisions were left, the run asked the owner four of them, and the owner answered on 2026-11-28. Rounds 26 to 29 carry out the answers. Two change what the app does, and their commits are fixes that publish a patch release.
+
+- Scoring and the skill's search read all four text keys. In the owner's store on that day, each of the 499 quoted posts has its text under `text`, so no score changes there.
+- One list of tracking parameters. In the owner's store, 3 of 3,365 resolved links carry a parameter that a post card now loses (`si` twice, `ref` once).
+- The React Compiler compiles the corpus screen. On a scratch install, the branch and the base commit gave the same twelve screen states for a topic chip, a keyword, the media filter, a collection, Back, find, pin, an Ask with its answer and a click on a category during the Ask. The shortcuts and the remove toast with Undo also work on the compiled screen.
+- The undo code is deleted.
+
 ## The last scan
 
 When no task was left in the pool, a fresh agent scanned the engine, the web app and the code between them. It had the lists of what was done, what waits for the owner and what was discarded. It found no change of high value, and no refactor of medium value that keeps behaviour the same. Its verdict: this kind of work has reached diminishing returns.
@@ -96,9 +109,9 @@ It found three things of medium value. Two are decisions and are in the task poo
 
 ## State at the end of the run
 
-The branch sits on `main` at `e38abbf`. No commit is pushed and there is no pull request. `bun run lint`, `bun run typecheck`, `bun run test` (601 tests) and `bun run build` pass at the tip.
+The branch sits on `main` at `e38abbf`. No commit is pushed and there is no pull request. `bun run lint`, `bun run typecheck`, `bun run test` (590 tests, after the undo tests went with the undo code) and `bun run build` pass at the tip.
 
-No task is queued. Eleven decisions wait for the owner in `task-pool.md`. The run did not make them, because each changes what the app does or shows.
+No task is queued. Eight decisions wait for the owner in `task-pool.md`. The run did not make them, because each changes what the app does or shows.
 
 Two things were not checked, and cannot be from a worktree:
 
