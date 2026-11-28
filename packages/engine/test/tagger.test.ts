@@ -7,7 +7,7 @@ import { BANDS } from '../src/config.ts';
 import type { JevClient } from '../src/jev/client.ts';
 import { hasSomethingToJudge, postContent, topicQuestionId } from '../src/jev/questions.ts';
 import { scorePairs, tagPosts } from '../src/jev/tagger.ts';
-import { parseSecrets, readSecrets } from '../src/secrets.ts';
+import { parseEnvFile, readEnvFile } from '../src/env-file.ts';
 import { openStore } from '../src/store/db.ts';
 import type { Store } from '../src/store/db.ts';
 import { fakeJev, seedLink, seedOverride, seedPost, seedScore, seedTopic, tempStore } from './fixtures/corpus.ts';
@@ -20,7 +20,7 @@ const ids = (db: Store, view: string): string[] =>
     .map((row) => String(row.post_id));
 
 test('a secrets file is parsed without a shell: export prefix, quotes, comments', () => {
-  const secrets = parseSecrets(
+  const secrets = parseEnvFile(
     [
       '# keys for the corpus',
       'export TYPESAFE_API_KEY="ts-abc=123"',
@@ -40,10 +40,10 @@ test('a secrets file is parsed without a shell: export prefix, quotes, comments'
 test('reading secrets from a missing file yields none; from a file, its keys', (t) => {
   const { dir, cleanup } = tempDir();
   t.after(cleanup);
-  assert.deepEqual(readSecrets(join(dir, 'absent.env')), {});
+  assert.deepEqual(readEnvFile(join(dir, 'absent.env')), {});
   const path = join(dir, 'secrets.env');
   writeFileSync(path, 'export TYPESAFE_API_KEY="k1"\n');
-  assert.deepEqual(readSecrets(path), { TYPESAFE_API_KEY: 'k1' });
+  assert.deepEqual(readEnvFile(path), { TYPESAFE_API_KEY: 'k1' });
 });
 
 test('post content names only the parts a post has', () => {

@@ -72,7 +72,7 @@ export const stacks = [
     within: ["^packages/engine/(src|bin)/"],
     allowTypeImports: true,
     order: [
-      ["^packages/engine/src/(util|config|terminal|lock|json-file|secrets)\\.ts$"],
+      ["^packages/engine/src/(util|config|terminal|lock|json-file|env-file)\\.ts$"],
       ["^packages/engine/src/(store|secrets|x)/"],
       ["^packages/engine/src/(links|jev|claude)/", "^packages/engine/src/ingest\\.ts$"],
       ["^packages/engine/src/evolve/"],

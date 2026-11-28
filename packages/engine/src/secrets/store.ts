@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 
 import { SECRETS, paths, secretSettings } from '../config.ts';
 import { readJsonObject, writeJson } from '../json-file.ts';
-import { readSecrets } from '../secrets.ts';
+import { readEnvFile } from '../env-file.ts';
 import { fileBackend, secretToolBackend, securityBackend } from './backends.ts';
 import type { SecretBackend, SecretFailure } from './backends.ts';
 
@@ -147,7 +147,7 @@ export function createSecretStore(options: SecretStoreOptions = {}): SecretStore
   const legacyRead = <N extends SecretName>(name: N): SecretRead<Secrets[N]> => {
     if (name !== 'typesafe-api-key') return { ok: true, value: null };
     try {
-      const key = env.TYPESAFE_API_KEY || readSecrets(secrets).TYPESAFE_API_KEY || null;
+      const key = env.TYPESAFE_API_KEY || readEnvFile(secrets).TYPESAFE_API_KEY || null;
       return { ok: true, value: key as Secrets[N] | null };
     } catch (error) {
       return {

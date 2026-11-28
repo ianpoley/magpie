@@ -74,7 +74,7 @@ No file under `apps/web/src`, and no file under `packages/engine`, `packages/ski
 
 The engine's modules have an order, and a module imports only from its own layer and the layers before it:
 
-1. `util.ts`, `config.ts`, `terminal.ts`, `lock.ts`, `json-file.ts`, `secrets.ts`
+1. `util.ts`, `config.ts`, `terminal.ts`, `lock.ts`, `json-file.ts`, `env-file.ts`
 2. `store/`, `secrets/`, `x/`
 3. `links/`, `jev/`, `claude/`, `ingest.ts`
 4. `evolve/`

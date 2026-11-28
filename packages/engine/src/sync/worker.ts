@@ -4,7 +4,7 @@ import { SCHEDULE } from '../config.ts';
 import type { Paths } from '../config.ts';
 import { lockHolder } from '../lock.ts';
 import type { BackendName } from '../secrets/store.ts';
-import { parseSecrets } from '../secrets.ts';
+import { parseEnvFile } from '../env-file.ts';
 import { MESSAGE_MAX_CHARS, errorText } from '../util.ts';
 import { xFailureDetail } from './run.ts';
 import type { SyncRunResult } from './run.ts';
@@ -39,7 +39,7 @@ type Outcome = { run: SyncRunResult; error?: undefined } | { run?: undefined; er
 
 function readSettings(path: string): Record<string, string> {
   try {
-    return parseSecrets(readFileSync(path, 'utf8'));
+    return parseEnvFile(readFileSync(path, 'utf8'));
   } catch {
     return {};
   }
