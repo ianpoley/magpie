@@ -18,7 +18,7 @@ import { FormAlert } from "./form-alert";
 import { ResortDialog, type ResortOutcome } from "./resort-dialog";
 import { SecretField } from "./secret-field";
 import type { SyncController } from "./sync-status";
-import { dialogContent, iconButton, pageColors, primaryAnswer, softButton } from "./styles";
+import { dialogContent, iconButton, inlineError, pageColors, primaryAnswer, softButton, textLink } from "./styles";
 import { useActionForm, type Refusal } from "./use-action-form";
 import { useCopied } from "./use-copied";
 
@@ -297,7 +297,7 @@ function JevSection({ stored, kept, onDirty }: { stored: boolean; kept: string; 
       <StatusRow ok={stored || replaced} title={replaced ? "New key saved" : stored ? "A key is saved" : "No key saved"} hint={null} />
       <p className="text-[13px] leading-snug text-pretty text-ink-muted">
         Jev keys come from{" "}
-        <a href="https://docs.typesafe.ai" target="_blank" rel="noreferrer" className="focus-ring rounded-sm font-medium text-primary-text underline underline-offset-2">
+        <a href="https://docs.typesafe.ai" target="_blank" rel="noreferrer" className={textLink}>
           TypeSafe
         </a>
         .
@@ -315,7 +315,7 @@ function JevSection({ stored, kept, onDirty }: { stored: boolean; kept: string; 
           />
         </fieldset>
         {formError ? (
-          <p role="alert" className="text-[13px] leading-snug text-like-text">
+          <p role="alert" className={inlineError}>
             {formError}
           </p>
         ) : null}

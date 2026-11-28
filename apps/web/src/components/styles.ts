@@ -29,6 +29,10 @@ export const alertContent =
 export const alertBackdrop =
   "bg-[color-mix(in_oklch,var(--color-ink)_45%,transparent)] transition-opacity duration-150 ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none";
 
+export const alertBody = "mt-2 text-[14px] leading-[1.55] text-pretty text-ink-muted";
+export const inlineError = "text-[13px] leading-snug text-like-text";
+export const textLink = "focus-ring rounded-sm font-medium text-primary-text underline underline-offset-2";
+
 const ANSWER = "focus-ring pressable h-9 cursor-pointer rounded-full px-4 text-[13px] font-semibold data-pending:cursor-progress data-pending:opacity-70";
 
 export const quietAnswer = `${ANSWER} border-0 bg-surface text-ink shadow-card hover:bg-surface hover:shadow-card-hover`;
