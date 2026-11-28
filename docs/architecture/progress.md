@@ -58,7 +58,7 @@ One run of the whole test suite showed one failure that nine later runs did not 
 
 ## State at the end of the run
 
-The branch sits on `main` at `e38abbf`. None is pushed and there is no pull request. `bun run lint`, `bun run typecheck`, `bun run test` (598 tests) and `bun run build` pass at the tip. The run stopped because each task that is left needs a real install to verify, spends Jev or Claude usage, or changes what the owner sees. `task-pool.md` gives the reason for each, and the eight decisions that wait for the owner.
+The branch sits on `main` at `e38abbf`. No commit is pushed and there is no pull request. `bun run lint`, `bun run typecheck`, `bun run test` (598 tests) and `bun run build` pass at the tip. The run stopped because each task that is left needs a real install to verify, spends Jev or Claude usage, or changes what the owner sees. `task-pool.md` gives the reason for each, and the eight decisions that wait for the owner.
 
 ## How to continue
 
