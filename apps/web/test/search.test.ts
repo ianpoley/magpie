@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { aroundHit, highlightRanges, keywordTerms, matchesKeyword, narrows } from "../src/lib/search.ts";
+import { aroundHit, descriptionTerms, highlightRanges, keywordTerms, matchesKeyword, narrows, pageForKeyword } from "../src/lib/search.ts";
 import { post } from "./fixtures/snapshot.ts";
 
 const quoted = {
@@ -119,4 +119,19 @@ test("a term never matches across two fields", () => {
   const split = post("5", { text: "ends with spring", authorName: "Animation Fan" });
   assert.equal(matchesKeyword(split, '"spring animation"'), false);
   assert.equal(matchesKeyword(split, "spring animation"), true);
+});
+
+test("a keyword picks the linked page that holds it, by title or description, else the first page", () => {
+  const first = { title: "Release notes", url: null, host: null, description: "What shipped this week" };
+  const second = { title: "Motion guide", url: null, host: null, description: "Covers easing curves" };
+  assert.equal(pageForKeyword([first, second], "easing"), second);
+  assert.equal(pageForKeyword([first, second], "motion"), second);
+  assert.equal(pageForKeyword([first, second], "absent"), first);
+  assert.equal(pageForKeyword([first, second], ""), first);
+  assert.equal(pageForKeyword([], "easing"), null);
+  assert.equal(descriptionTerms(second, "easing"), "easing");
+  assert.equal(descriptionTerms(second, "motion easing"), "easing");
+  assert.equal(descriptionTerms(second, "motion guide"), "");
+  assert.equal(descriptionTerms(second, '"easing curves"'), '"easing curves"');
+  assert.equal(descriptionTerms(first, "easing"), "");
 });

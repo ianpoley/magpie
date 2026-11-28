@@ -201,6 +201,10 @@ Whether every word of the query, and every phrase in quotes, occurs somewhere in
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/lib/search.ts#L36-L43)
 
+#### 0013.60 `pageForKeyword`
+
+A post that a search finds only through a linked page's description must show why. So while a keyword is set, a card and a list row show the linked page that holds it, by title or description, and not always the first. When a word of the query is in the description and not in the title, the card shows a short part of the description with the words marked, in place of the host, and the post window shows that part under the page's title. The text of the card still drops a trailing link by the first page, as the row and the post window do. Without a keyword, all three show the first page, as before.
+
 ### `apps/web/src/lib/similar.ts`
 
 #### 0013.26 `MIN_SCORE`
