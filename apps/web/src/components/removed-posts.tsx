@@ -15,12 +15,12 @@ import { createDialogController, Dialog, DialogBackdrop, DialogClose, DialogCont
 import { ExternalLink, Trash2, Undo2, X } from "lucide-react";
 import { useTransition } from "react";
 
+import { formatCount, formatDate, plural } from "@/lib/format";
 import { shortenUrls } from "@/lib/post-links";
 import type { Post, RemovedPost } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
-import { formatCount, formatDate, plural } from "./format";
-import { alertBackdrop, alertContent, dangerAnswer, dangerButton, dialogContent, iconButton, quietAnswer, softButton } from "./styles";
+import { alertBackdrop, alertBody, alertContent, dangerAnswer, dangerButton, dialogContent, iconButton, quietAnswer, softButton } from "./styles";
 
 export const createRemovedPostsController = () => createDialogController();
 export type RemovedPostsController = ReturnType<typeof createRemovedPostsController>;
@@ -47,7 +47,7 @@ export function ConfirmRemove({
           return (
             <>
               <AlertDialogTitle className="text-display text-[20px]">Remove this post?</AlertDialogTitle>
-              <AlertDialogDescription className="mt-2 text-[14px] leading-[1.55] text-pretty text-ink-muted">
+              <AlertDialogDescription className={alertBody}>
                 {post.authorName}’s post leaves Magpie and won’t come back on sync. It stays bookmarked or liked on X, and you can restore it from Removed.
               </AlertDialogDescription>
               <div className="mt-5 flex justify-end gap-2">
@@ -80,8 +80,7 @@ function Row({ post, onRestore }: { post: RemovedPost; onRestore: (postId: strin
       <a href={post.url} target="_blank" rel="noreferrer" aria-label={`Open the post by ${post.authorName} on X`} className={iconButton}>
         <ExternalLink aria-hidden="true" />
       </a>
-      <button
-        type="button"
+      <Button
         disabled={restoring}
         data-restore=""
         onClick={(event) => {
@@ -98,11 +97,11 @@ function Row({ post, onRestore }: { post: RemovedPost; onRestore: (postId: strin
           });
         }}
         aria-label={`Restore the post by ${post.authorName}`}
-        className={softButton}
+        className={`${softButton} w-auto border-0`}
       >
         <Undo2 className="size-3.5" aria-hidden="true" />
         {restoring ? "Restoring…" : "Restore"}
-      </button>
+      </Button>
     </li>
   );
 }
@@ -118,7 +117,7 @@ function EmptyRemoved({ count, onEmpty }: { count: number; onEmpty: () => Promis
       <AlertDialogBackdrop className={alertBackdrop} />
       <AlertDialogContent className={alertContent}>
         <AlertDialogTitle className="text-display text-[20px]">Empty Removed?</AlertDialogTitle>
-        <AlertDialogDescription className="mt-2 text-[14px] leading-[1.55] text-pretty text-ink-muted">
+        <AlertDialogDescription className={alertBody}>
           {posts} leave this list for good. You can’t restore them afterwards, and syncing won’t bring them back, even though they stay bookmarked or liked on X.
         </AlertDialogDescription>
         <div className="mt-5 flex justify-end gap-2">

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { linkSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-export type LockAttempt = { held: true; release: () => void } | { held: false; pid: number };
+type LockAttempt = { held: true; release: () => void } | { held: false; pid: number };
 
 type LockRecord = { pid: number; boot: string | null; started: string | null };
 

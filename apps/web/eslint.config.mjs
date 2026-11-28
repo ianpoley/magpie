@@ -6,18 +6,13 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    files: ["src/**/*.{ts,tsx}"],
+    files: ["src/**/*.tsx"],
     rules: {
-      "@typescript-eslint/no-restricted-imports": [
+      "no-restricted-syntax": [
         "error",
         {
-          patterns: [
-            {
-              group: ["@magpie/engine", "@magpie/engine/*"],
-              allowTypeImports: true,
-              message: "Load engine code through src/lib/engine.ts; a static import breaks the Turbopack build.",
-            },
-          ],
+          selector: "JSXOpeningElement[name.name='button']",
+          message: "A button in the web app is a UI SDK Button from @ui-sdk/react/button, not a raw <button> (apps/web/AGENTS.md, ADR 0016.24).",
         },
       ],
     },

@@ -19,16 +19,16 @@ The goal is near-zero clutter: one declaration, plus one substitution that feeds
 | `useDebugFlag`, `useDebugFlagActive`, `useDebugFlagValue`, `useDebugFlagQuery`, `useRegisterDebugFlags`, `RegisterDebugFlags` | `apps/web/src/components/debug-flags/client.ts` | client components |
 | Registry, launcher, provider | `apps/web/src/components/debug-flags/` | already mounted in `app/layout.tsx` |
 
-Existing sets: `components/home-debug-flags.ts` (setup step, saved posts, sync state, sync stage, cookies in a file) and `components/update-debug-flags.ts` (update notice). Extend one of these when the state belongs to it.
+Existing sets: `lib/home-debug-flags.ts` (setup step, saved posts, sync state, sync stage, cookies in a file) and `lib/update-debug-flags.ts` (update notice). Extend one of these when the state belongs to it.
 
 ## Steps
 
 ### 1. Declare the set at module scope
 
-Create or extend a `*-debug-flags.ts` beside the component. It must be a plain `.ts` module with relative `.ts` imports (no `@/`, no `"use client"`), so server pages, client components and `node --test` can all import it. Define the set at module scope: registration keys off the set's identity.
+Create or extend a `*-debug-flags.ts` in `apps/web/src/lib/`. It must be a plain `.ts` module with relative `.ts` imports (no `@/`, no `"use client"`), so server pages, client components and `node --test` can all import it. Define the set at module scope: registration keys off the set's identity.
 
 ```ts
-import { defineDebugFlags } from "../lib/debug-flags/define.ts";
+import { defineDebugFlags } from "./debug-flags/define.ts";
 
 const ROLES = ["viewer", "editor"] as const;
 
@@ -96,7 +96,7 @@ Rule of thumb: when the real state has several inputs, use an enum that names ea
 ## Rules that apply here
 
 - A flag fakes what the page reads, not what it writes. Buttons and forms on a faked screen still run their real actions (Sync now, Connect X, saving the Jev key). Say so in the flag's description when the faked screen offers an action that changes real data.
-- No code comments (`bun run lint:comments`). Put a decision the code cannot state in `docs/adr/0015-web-ui.md`.
+- No code comments (`bun run lint:repo`). Put a decision the code cannot state in `docs/adr/0015-web-ui.md`.
 - Test a fake builder only if its cccc cognitive score is above 5 (see `CLAUDE.md`); `debugSyncState` is tested in `apps/web/test/debug-flags.test.ts` against `describeSync`.
 - Use UI SDK components and Murmur tokens if you touch the launcher.
 

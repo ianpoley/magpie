@@ -1,17 +1,22 @@
+import type { BANDS } from "@magpie/engine/src/config.ts";
+import type { ResortArea, ResortPreview as ResortOutcome } from "@magpie/engine/src/focus/resort.ts";
+import type { FocusMode, ResolvedFocus } from "@magpie/engine/src/focus/setting.ts";
 import type { ResourceKind } from "@magpie/engine/src/links/canonical.ts";
-import type { StageReason, UpstreamSync } from "@magpie/engine/src/pipeline.ts";
+import type { StageName, StageOutcome, StageReason, UpstreamSync } from "@magpie/engine/src/pipeline.ts";
+import type { BackendName } from "@magpie/engine/src/secrets/store.ts";
+import type { SkillState } from "@magpie/engine/src/setup/walkthrough.ts";
+import type { EditErrorCode } from "@magpie/engine/src/store/edits.ts";
+import type { PlayableMedia } from "@magpie/engine/src/x/birdclaw.ts";
 
-export type { ResourceKind, StageReason, UpstreamSync };
+export type { FocusMode, PlayableMedia, ResortArea, ResourceKind, StageName, StageOutcome, StageReason, UpstreamSync };
 
-export type Band = "confident" | "unsure";
+export type Band = keyof typeof BANDS;
 
 export type Membership = { topicId: number; band: Band };
 
 export type Media = { type: string; url: string };
 
-export type PlayableMedia = { thumbUrl: string; videoUrl: string; kind: "video" | "gif"; durationMs: number | null };
-
-export type LinkedPage = { url: string | null; title: string; host: string | null };
+export type LinkedPage = { url: string | null; title: string; host: string | null; description: string | null };
 
 export type QuotedPost = {
   id: string | null;
@@ -98,8 +103,8 @@ export type Resource = {
 };
 
 export type RunStage = {
-  stage: string;
-  outcome: string;
+  stage: StageName;
+  outcome: StageOutcome;
   message: string | null;
   reason: StageReason | null;
   counts: Record<string, number>;
@@ -131,7 +136,7 @@ export type SyncState = {
   readAt: number;
   connection: "connected" | "needs_reconnect" | "not_connected";
   handle: string | null;
-  secretBackend: "keychain" | "file" | null;
+  secretBackend: BackendName | null;
   secretStoreLocked: boolean;
   running: boolean;
   requested: boolean;
@@ -181,20 +186,7 @@ export type Range = [start: number, end: number];
 export type ResourceGroup = { resource: Resource; posts: Post[] };
 
 export type ActionErrorCode =
-  | "unknown_topic"
-  | "unknown_area"
-  | "unknown_post"
-  | "unknown_change"
-  | "not_active"
-  | "invalid_name"
-  | "invalid_score"
-  | "merge_into_self"
-  | "pinned_target"
-  | "not_pinned"
-  | "system_area"
-  | "not_undoable"
-  | "already_undone"
-  | "purged"
+  | EditErrorCode
   | "invalid_input"
   | "no_store"
   | "x_rejected"
@@ -212,17 +204,13 @@ export type FormField = "auth_token" | "ct0" | "jev";
 
 export type ActionResult<T> = ({ ok: true } & T) | { ok: false; code: ActionErrorCode; message: string; field?: FormField };
 
-export type FocusMode = "all" | "focus";
+export type FocusState = ResolvedFocus;
 
-export type FocusState = { mode: FocusMode; focus: string; chosen: boolean };
-
-export type ResortArea = { id: number; name: string };
-
-export type ResortPreview = { toHide: ResortArea[]; toShow: ResortArea[] };
+export type ResortPreview = Omit<Extract<ResortOutcome, { ok: true }>, "ok">;
 
 export type ResortChoice = { toHide: Pick<ResortArea, "id">[]; toShow: Pick<ResortArea, "id">[] };
 
-export type SkillLink = "linked" | "elsewhere" | "missing" | "none";
+export type SkillLink = SkillState;
 
 export type AnswerModelOption = { id: string; label: string };
 

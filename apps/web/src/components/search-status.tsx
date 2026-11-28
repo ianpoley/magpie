@@ -5,25 +5,24 @@ import { CornerDownLeft, MessageSquareText, Pin, RotateCw, ScanSearch } from "lu
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import type { AskState } from "@/lib/ask";
+import { formatCount, plural } from "@/lib/format";
 import { topicOverlap } from "@/lib/topic-overlap";
 import type { Post, Topic } from "@/lib/types";
 
-import { formatCount, plural } from "./format";
-
 const TEXT_BUTTON =
-  "focus-ring pressable relative inline-flex h-7 shrink-0 cursor-pointer touch-manipulation items-center gap-1 rounded-full border-0 bg-transparent px-2 text-[13px] font-semibold text-ink before:absolute before:inset-x-0 before:-inset-y-2 hover:bg-[color-mix(in_oklch,var(--color-ink)_6%,transparent)] [&>svg]:size-3.5 [&>svg]:text-ink-muted";
+  "focus-ring pressable relative inline-flex h-7 shrink-0 cursor-pointer touch-manipulation items-center gap-1 rounded-full border-0 bg-transparent px-2 text-[13px] font-semibold text-ink before:absolute before:inset-x-0 before:-inset-y-2 hover:bg-control-hover [&>svg]:size-3.5 [&>svg]:text-ink-muted";
 
 const PIN_BUTTON =
   "focus-ring pressable relative inline-flex h-7 shrink-0 cursor-pointer touch-manipulation items-center gap-1 rounded-full border-0 bg-transparent px-2 text-[13px] font-semibold text-primary-text transition-[opacity,background-color] duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-2 hover:bg-primary-soft disabled:cursor-default disabled:opacity-50 data-pending:cursor-progress data-pending:opacity-70 [&>svg]:size-3.5";
 
-export const SOFT_BUTTON =
+const SOFT_BUTTON =
   "focus-ring pressable relative inline-flex h-8 shrink-0 cursor-pointer touch-manipulation items-center gap-1.5 rounded-full border-0 bg-sunken px-3 text-[13px] font-semibold text-ink before:absolute before:inset-x-0 before:-inset-y-1.5 hover:bg-[color-mix(in_oklch,var(--color-sunken)_86%,var(--color-ink))] [&>svg]:size-3.5 [&>svg]:shrink-0";
 
 export const KBD =
   "pointer-events-none hidden h-5 min-w-5 shrink-0 items-center justify-center rounded-[6px] bg-[color-mix(in_oklch,var(--color-ink)_7%,transparent)] px-1 font-sans text-[11px] font-semibold text-ink-muted pointer-fine:inline-flex";
 
 const noSubscribe = () => () => {};
-export const useIsMac = () =>
+const useIsMac = () =>
   useSyncExternalStore(
     noSubscribe,
     () => /Mac|iPhone|iPad/.test(navigator.platform),
@@ -64,10 +63,10 @@ export function SearchProgress({ ask, className }: { ask: AskState | null; class
 
 export function RunAgain({ className = "" }: { className?: string }) {
   return (
-    <button type="submit" className={`${SOFT_BUTTON} ${className}`}>
+    <Button type="submit" className={`${SOFT_BUTTON} ${className}`}>
       <CornerDownLeft aria-hidden="true" />
       Run again
-    </button>
+    </Button>
   );
 }
 
@@ -90,14 +89,14 @@ export function FindLine({
   const overlap = topicOverlap(posts, topicsById, shownTopicIds);
   return (
     <div className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1">
-      <button type="button" onClick={onFind} aria-keyshortcuts={mac ? "Meta+Enter" : "Control+Enter"} className={`${SOFT_BUTTON} pr-2`}>
+      <Button onClick={onFind} aria-keyshortcuts={mac ? "Meta+Enter" : "Control+Enter"} className={`${SOFT_BUTTON} pr-2`}>
         <ScanSearch aria-hidden="true" />
         Find topic
         <kbd aria-hidden="true" className={KBD}>
           {mac ? "⌘↵" : "Ctrl ↵"}
         </kbd>
         <span className="sr-only">: {keyword.trim()}</span>
-      </button>
+      </Button>
       {overlap ? (
         <span className="flex min-w-0 flex-wrap items-center gap-x-1 text-[13px] text-ink-muted">
           <span>
@@ -107,9 +106,9 @@ export function FindLine({
             <span aria-hidden="true" className="text-ink-muted max-sm:hidden">
               ·
             </span>
-            <button type="button" onClick={() => onOpenTopic(overlap.topic.id)} className={TEXT_BUTTON}>
+            <Button onClick={() => onOpenTopic(overlap.topic.id)} className={TEXT_BUTTON}>
               Open topic
-            </button>
+            </Button>
           </span>
         </span>
       ) : (
@@ -183,10 +182,10 @@ export function RunLine({
       <span className="flex items-center gap-1">
         {retry ? (
           <>
-            <button type="button" onClick={onRetry} className={TEXT_BUTTON}>
+            <Button onClick={onRetry} className={TEXT_BUTTON}>
               <RotateCw aria-hidden="true" />
               Try again
-            </button>
+            </Button>
             <Dot />
           </>
         ) : null}
@@ -197,24 +196,24 @@ export function RunLine({
           </Button>
         ) : (
           <span className="flex items-center gap-1 lg:hidden">
-            <button type="button" onClick={onShowAnswer} className={TEXT_BUTTON}>
+            <Button onClick={onShowAnswer} className={TEXT_BUTTON}>
               <MessageSquareText aria-hidden="true" />
               Answer
-            </button>
+            </Button>
           </span>
         )}
         {overlap ? (
           <>
             <Dot />
-            <button type="button" onClick={() => onOpenTopic(overlap.topic.id)} className={TEXT_BUTTON}>
+            <Button onClick={() => onOpenTopic(overlap.topic.id)} className={TEXT_BUTTON}>
               Open topic
-            </button>
+            </Button>
           </>
         ) : null}
         {intent === "find" ? <Dot /> : <span className="lg:hidden"><Dot /></span>}
-        <button type="button" onClick={onClear} className={`${TEXT_BUTTON} font-medium text-ink-muted hover:text-ink`}>
+        <Button onClick={onClear} className={`${TEXT_BUTTON} font-medium text-ink-muted hover:text-ink`}>
           Clear
-        </button>
+        </Button>
       </span>
     </div>
   );

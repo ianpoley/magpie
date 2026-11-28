@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { Input } from "@ui-sdk/react/input";
 import { toast } from "@ui-sdk/react/toast";
 import { ArrowUp, Check, Copy, FileText, GitBranch, Package, Play, RotateCw, SlidersHorizontal, Sparkles, SquarePen, type LucideIcon } from "lucide-react";
@@ -7,12 +8,13 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { answerMarkdown, answerPostIds, canFollowUp, MIN_CONFIDENT, type Answer, type ChatState, type Turn } from "@/lib/answer";
 import type { AskState } from "@/lib/ask";
+import { formatCount, formatDay, plural } from "@/lib/format";
 import { resourceName, resourcesFor } from "@/lib/resources";
 import type { Post, Snapshot } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
-import { formatCount, formatDay, plural } from "./format";
 import { Tip } from "./tip";
+import { prefersReducedMotion } from "./reduced-motion";
 
 const TOOLS = 4;
 const KIND_ICONS: Record<string, LucideIcon> = { repo: GitBranch, package: Package, video: Play, page: FileText };
@@ -66,10 +68,10 @@ function NoteLine({ note }: { note: Note }) {
         {note.text}
       </p>
       {note.retry ? (
-        <button type="button" onClick={note.retry} className={SOFT_BUTTON}>
+        <Button onClick={note.retry} className={SOFT_BUTTON}>
           <RotateCw className="size-3.5" aria-hidden="true" />
           Try again
-        </button>
+        </Button>
       ) : null}
     </div>
   );
@@ -110,8 +112,7 @@ function Sources({ ids, card }: { ids: string[]; card: AnswerCardProps }) {
         const day = handles.indexOf(post.authorHandle.toLowerCase()) !== handles.lastIndexOf(post.authorHandle.toLowerCase()) ? formatDay(post.createdAt) : null;
         return (
           <li key={post.id} className="flex">
-            <button
-              type="button"
+            <Button
               onClick={() => card.onCite(post.id)}
               aria-label={`${card.listed.has(post.id) ? "Show" : "Open"} the post by ${post.authorName}${day ? ` from ${day}` : ""}`}
               aria-pressed={marked}
@@ -120,7 +121,7 @@ function Sources({ ids, card }: { ids: string[]; card: AnswerCardProps }) {
               <AuthorAvatar handle={post.authorHandle} name={post.authorName} url={post.authorAvatarUrl} size="xs" ring={false} />
               <span className="truncate">@{post.authorHandle}</span>
               {day ? <span className="shrink-0 font-medium tabular-nums opacity-75">{day}</span> : null}
-            </button>
+            </Button>
           </li>
         );
       })}
@@ -144,9 +145,9 @@ function CopyText({ text, label }: { text: string; label: string }) {
       () => toast.error("The quote could not be copied"),
     );
   return (
-    <button type="button" onClick={copy} aria-label={copied ? "Copied" : label} className={ICON_BUTTON}>
+    <Button onClick={() => void copy()} aria-label={copied ? "Copied" : label} className={ICON_BUTTON}>
       {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
-    </button>
+    </Button>
   );
 }
 
@@ -166,10 +167,10 @@ function CopyAnswer({ question, answer, chat, postsById }: { question: string; a
     );
   };
   return (
-    <button type="button" onClick={copy} className={SOFT_BUTTON}>
+    <Button onClick={copy} className={SOFT_BUTTON}>
       {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
       <span aria-live="polite">{copied ? "Copied" : "Copy as markdown"}</span>
-    </button>
+    </Button>
   );
 }
 
@@ -206,13 +207,12 @@ function Footer({ turn, first, card, chat }: { turn: Turn & { answer: Answer }; 
         {card.onAnswerSettings ? (
           <>
             Written by{" "}
-            <button
-              type="button"
+            <Button
               onClick={card.onAnswerSettings}
-              className="focus-ring-side cursor-pointer rounded-[4px] border-0 bg-transparent p-0 font-[inherit] text-side-ink underline decoration-side-muted underline-offset-2 hover:decoration-side-ink"
+              className="focus-ring-side inline-block h-auto cursor-pointer rounded-[4px] border-0 bg-transparent p-0 whitespace-normal font-[inherit] font-[weight:inherit] text-[length:inherit] text-side-ink underline decoration-side-muted underline-offset-2 select-auto after:content-none hover:decoration-side-ink"
             >
               {answer.model}
-            </button>{" "}
+            </Button>{" "}
             {readFrom(answer, chat)}
           </>
         ) : (
@@ -385,13 +385,12 @@ function FollowUpChips({ items, card }: { items: string[]; card: AnswerCardProps
       <ul className="flex flex-col gap-1.5">
         {items.map((item) => (
           <li key={item} className="flex">
-            <button
-              type="button"
+            <Button
               onClick={() => card.onFollowUp(item)}
-              className="focus-ring-side pressable min-h-8 cursor-pointer rounded-[14px] border-0 bg-side-hover px-3 py-1.5 text-left text-[13px] leading-[1.4] text-pretty text-side-ink transition-colors duration-150 ease-out hover:bg-side-wash"
+              className="focus-ring-side pressable h-auto min-h-8 cursor-pointer rounded-[14px] border-0 bg-side-hover px-3 py-1.5 text-left text-[13px] leading-[1.4] font-[weight:inherit] whitespace-normal text-pretty text-side-ink transition-colors duration-150 ease-out hover:bg-side-wash"
             >
               {item}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
@@ -442,7 +441,7 @@ function Transcript({ card }: { card: AnswerCardProps }) {
     const turn = latest.current;
     if (count < 2 || !box || !turn) return;
     const top = turn.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 8;
-    box.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    box.scrollTo({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, [count]);
 
   return (
@@ -523,14 +522,14 @@ function Composer({ card }: { card: AnswerCardProps }) {
           disabled={!first && !ready && !busy && !judging}
           className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-[16px] text-side-ink shadow-none outline-none placeholder:text-side-muted sm:text-[14px]"
         />
-        <button
+        <Button
           type="submit"
           aria-label={first ? "Ask" : "Ask follow-up"}
           aria-disabled={blocked}
           className="focus-ring-side pressable relative flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-side-ink p-0 text-ink before:absolute before:-inset-1.5 aria-disabled:cursor-default aria-disabled:opacity-45"
         >
           <ArrowUp className="size-4" aria-hidden="true" />
-        </button>
+        </Button>
       </div>
       <p className="px-1 text-[12px] leading-[1.5] text-pretty text-side-muted">{hint}</p>
     </form>
@@ -549,15 +548,15 @@ export function AnswerCard(card: AnswerCardProps) {
         </h2>
         {card.ask !== null ? (
           <Tip label="New chat">
-            <button type="button" aria-label="New chat" onClick={card.onNew} className={ICON_BUTTON}>
+            <Button aria-label="New chat" onClick={card.onNew} className={ICON_BUTTON}>
               <SquarePen className="size-4" aria-hidden="true" />
-            </button>
+            </Button>
           </Tip>
         ) : null}
-        <button type="button" onClick={card.onFilters} className={SOFT_BUTTON}>
+        <Button onClick={card.onFilters} className={SOFT_BUTTON}>
           <SlidersHorizontal className="size-3.5" aria-hidden="true" />
           Filters
-        </button>
+        </Button>
         {card.headerAction}
       </div>
       <Transcript card={card} />

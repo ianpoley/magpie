@@ -9,6 +9,7 @@ import {
   AlertDialogTitle,
   createAlertDialogController,
 } from "@ui-sdk/react/alert-dialog";
+import { Button } from "@ui-sdk/react/button";
 import { createDialogController, Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@ui-sdk/react/dialog";
 import { Input } from "@ui-sdk/react/input";
 import { createMenuController, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@ui-sdk/react/menu";
@@ -16,12 +17,12 @@ import { Ellipsis, Eye, EyeOff, Merge, Pencil, Trash2 } from "lucide-react";
 import { useState, useTransition, type FormEvent, type SyntheticEvent } from "react";
 
 import { deleteArea, deleteTopic, renameArea, renameTopic, setAreaHidden, setTopicHidden } from "@/app/actions";
+import { formatCount, plural } from "@/lib/format";
 import type { Area, Topic } from "@/lib/types";
 
-import { formatCount, plural } from "./format";
 import { MergeDialog } from "./merge-dialog";
 import { runAction } from "./run-action";
-import { alertBackdrop, alertContent, dangerAnswer, dialogContent, menuContent, menuItem, pageColors, primaryAnswer, quietAnswer, textField } from "./styles";
+import { alertBackdrop, alertBody, alertContent, dangerAnswer, dialogContent, menuContent, menuItem, pageColors, primaryAnswer, quietAnswer, textField } from "./styles";
 
 export type CategoryTarget = { kind: "topic" | "area"; id: number };
 
@@ -172,9 +173,9 @@ function RenameForm({ target, name, pinned, onDone }: { target: CategoryTarget; 
         <DialogClose type="button" className={quietAnswer}>
           Cancel
         </DialogClose>
-        <button type="submit" disabled={saving || next === "" || next === name} className={primaryAnswer}>
+        <Button type="submit" disabled={saving || next === "" || next === name} className={primaryAnswer}>
           {saving ? "Saving…" : "Save"}
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -215,7 +216,7 @@ export function CategoryDialogs({ edits, topics, areas, topicsById, areasById }:
                     ? `Delete “${current.name}” and its ${formatCount(inArea)} ${plural(inArea, "topic")}?`
                     : `Delete “${current.name}”?`}
                 </AlertDialogTitle>
-                <AlertDialogDescription className="mt-2 text-[14px] leading-[1.55] text-pretty text-ink-muted">
+                <AlertDialogDescription className={alertBody}>
                   Its <span className="tabular-nums">{formatCount(current.postCount)}</span> {plural(current.postCount, "post")} stay saved
                   {pinned
                     ? ", and the pinned search leaves the sidebar. To bring it back, search the same words, press Find topic and pin it again."

@@ -69,6 +69,12 @@ Installs both services, or updates them: runs the setup checks, builds the web a
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/service/index.ts#L271-L275)
 
+#### 0009.33 `appUrl`
+
+`appUrl` is the one place that builds the address of the web app from the port. `webRunning` is the one test that says if the web service runs. The install log, the status report and the CLI's setup, status and open commands use them. Before, the address was built in three places and the test was written twice in `bin/magpie.mjs`.
+
+The rule for "Magpie is running" stays in `status()` in `bin/magpie.mjs`. It has one home there. It decides the exit code and the last line of `service status`. `doctor` checks the machine first, then runs it, and adds a line of its own when a check of the machine failed.
+
 ### `packages/engine/src/service/launchd.ts`
 
 #### 0009.18 `launchd.start`
@@ -121,6 +127,8 @@ systemd stops a user's units when their last session ends and does not start the
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/service/systemd.ts#L72)
 
+### `packages/engine/src/service/index.ts`
+
 #### 0009.25 `upgradeSafeNodePath`
 
 `process.execPath` resolves Homebrew's symlinks to `Cellar/node/<version>/bin/node`, and `brew upgrade` deletes that directory, so services pinned to it stop. The keg's `opt/<formula>` link names the same binary and follows upgrades. It is used only while it resolves to the very Node running the install, so the version that passed the setup checks is the one the services run.
@@ -143,9 +151,15 @@ The bump reads each commit on `main`, which works because the repository allows 
 
 The running version is the newest release tag that the live build's `magpie-commit` contains (`apps/web/<live build>/magpie-commit`, 0009.30). That file exists only after `service:install`, so `next dev` in a worktree never shows the notice. The latest version is the GitHub API's latest release for `RELEASES.repo`. The call needs no token, so while the repository is private it returns 404 and the app shows nothing. Unauthenticated calls are limited to 60 an hour per IP, so the web app checks at most once every `RELEASES.checkEveryMs`. A build with no release tag counts as older than any release: a clone made before the first release, or never pulled since, has no tags. Any failure, offline included, means no notice.
 
+#### 0009.34 `gitHooksDir`
+
+`gitHooksDir` asks git where the hooks of a checkout live. The update check uses it to learn if a pull applies itself, and the CLI uses it to write and remove the update hooks. In a linked worktree the answer is the hooks directory of the main checkout. The lookup gives up after `RELEASES.timeoutMs`, as each git call of the update check does. The copy that the CLI had waited without a limit.
+
+Two other reads of a checkout stay apart, because they answer other questions. The hook runner in `bin/after-pull.mjs` reads the checkout where the pull happened, from the hook's working directory and with git's own variables removed. The service status compares only the built commit with HEAD, and `service/` is a layer below `release/` (ADR 0019.9). The rule that both records feed, `behindReason`, is already one function.
+
 ### `apps/web/src/lib/update-status.ts`
 
-#### 0009.28 `checkForUpdate`
+#### 0009.28 `readUpdateState`
 
 The notice tells the user to run `git pull && bun run setup` in the clone, not the `curl` installer. That works from a clone in any folder. Setup runs `bun install` and offers to rebuild the services when the build is behind the code. When the clone has the update hooks (0009.31), the notice drops `&& bun run setup`: the pull applies itself. When the pull can run from the app (0009.32), the notice offers "Update now" and shows the command only as what it runs. Every hint in the app and in `service:status` names `bun run setup`, never `bun run service:install`. Setup finds a Node in the supported range itself; `service:install` uses the first `node` on PATH, which under nvm is often too old.
 

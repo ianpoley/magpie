@@ -1,5 +1,6 @@
 import { DISCOVERY } from '../config.ts';
 import type { FocusSetting } from '../focus/setting.ts';
+import { RECORD_TEXT_KEYS } from '../record-text.ts';
 import { transaction } from '../store/db.ts';
 import type { Store } from '../store/db.ts';
 import { askJson } from './cli.ts';
@@ -9,12 +10,12 @@ import { UNTRUSTED_NOTICE, cleanLabel } from './sanitize.ts';
 import { candidateTopicsSchema, categoryListSchema } from './schemas.ts';
 import type { CandidateTopics, CategoryList } from './schemas.ts';
 
-export type DiscoveryResult =
+type DiscoveryResult =
   | { status: 'created'; areas: number; topics: number; posts: number; changeId: number }
   | { status: 'skipped'; reason: 'topics_exist' | 'no_posts' }
   | { status: 'failed'; failure: ClaudeFailure };
 
-export const INITIAL_CHANGE_KIND = 'initial';
+const INITIAL_CHANGE_KIND = 'initial';
 
 type DiscoveryPost = { text: string; quoted?: string; links?: string[] };
 type NewArea = { name: string; hidden: boolean; topics: { name: string; definition: string }[] };
@@ -25,7 +26,7 @@ function quotedText(quotedJson: unknown): string {
   if (typeof quotedJson !== 'string') return '';
   try {
     const quoted = JSON.parse(quotedJson);
-    for (const field of ['full_text', 'text', 'content', 'tweet']) {
+    for (const field of RECORD_TEXT_KEYS) {
       if (typeof quoted?.[field] === 'string' && quoted[field] !== '') return quoted[field];
     }
   } catch {}
@@ -130,7 +131,7 @@ function cleanCategoryList(list: CategoryList, focus: FocusSetting): NewArea[] {
 
 export async function runDiscovery(
   db: Store,
-  deps: { claude: ClaudeAdapter; focus: FocusSetting; runId?: number },
+  deps: { claude: ClaudeAdapter; focus: FocusSetting; runId?: number; now?: () => Date },
 ): Promise<DiscoveryResult> {
   if (db.prepare(`SELECT 1 FROM topics WHERE kind = 'auto' LIMIT 1`).get()) {
     return { status: 'skipped', reason: 'topics_exist' };
@@ -163,7 +164,7 @@ export async function runDiscovery(
   }
 
   return transaction(db, () => {
-    const now = new Date().toISOString();
+    const now = (deps.now?.() ?? new Date()).toISOString();
     const insertArea = db.prepare(
       `INSERT INTO areas (name, kind, hidden, position, created_at) VALUES (?, 'auto', ?, ?, ?)`,
     );

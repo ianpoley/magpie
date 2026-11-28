@@ -14,12 +14,14 @@ import {
   engineFocus,
   engineJev,
   engineResort,
+  engineSecretFormats,
   engineSecrets,
   engineStore,
   engineSyncState,
 } from "@/lib/engine";
 import { errorName } from "@/lib/error-name";
 import { MAX_FOCUS_CHARS, RESORT_FAILED_MESSAGE } from "@/lib/focus";
+import { asRecord } from "@/lib/record";
 import { readSettings } from "@/lib/settings-state";
 import { readSyncFiles, readSyncState } from "@/lib/sync-state";
 import type { ActionErrorCode, ActionResult, FocusMode, FormField, PlayableMedia, ResortChoice, ResortPreview, SettingsState, SyncState } from "@/lib/types";
@@ -63,10 +65,6 @@ function flag(value: unknown): boolean {
   return value;
 }
 
-function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
-}
-
 function pinScores(value: unknown): { postId: string; probability: number }[] {
   if (!Array.isArray(value) || value.length > MAX_PIN_SCORES) throw new InvalidInput("The scores are not a list of the expected size.");
   return value.map((entry: unknown) => {
@@ -75,6 +73,10 @@ function pinScores(value: unknown): { postId: string; probability: number }[] {
     return { postId: postId(score.postId), probability: score.probability };
   });
 }
+
+const refused = (code: ActionErrorCode, message: string, field?: FormField) => ({ ok: false as const, code, message, ...(field ? { field } : {}) });
+
+const invalidInput = (error: InvalidInput) => refused("invalid_input", error.message, error.field);
 
 async function withStore<A, T extends object>(
   options: { write: boolean },
@@ -85,12 +87,12 @@ async function withStore<A, T extends object>(
   try {
     args = prepare();
   } catch (error) {
-    if (error instanceof InvalidInput) return { ok: false, code: "invalid_input", message: error.message };
+    if (error instanceof InvalidInput) return invalidInput(error);
     throw error;
   }
   const [{ openStore }, edits, { paths }] = await Promise.all([engineStore(), engineEdits(), engineConfig()]);
   const { store } = paths();
-  if (!existsSync(store)) return { ok: false, code: "no_store", message: "Nothing has been synced yet." };
+  if (!existsSync(store)) return refused("no_store", "Nothing has been synced yet.");
   let result: T;
   try {
     const db = openStore(store, { readOnly: !options.write });
@@ -100,9 +102,9 @@ async function withStore<A, T extends object>(
       db.close();
     }
   } catch (error) {
-    if (error instanceof edits.EditError) return { ok: false, code: error.code, message: STALE_EDIT[error.code] ?? error.message };
+    if (error instanceof edits.EditError) return refused(error.code, STALE_EDIT[error.code] ?? error.message);
     console.error(error);
-    return { ok: false, code: "failed", message: "The change could not be saved." };
+    return refused("failed", "The change could not be saved.");
   }
   if (options.write) refresh();
   return { ok: true, ...result };
@@ -114,11 +116,8 @@ const STALE_EDIT: Partial<Record<string, string>> = {
   unknown_topic: CATEGORY_CHANGED,
   unknown_area: CATEGORY_CHANGED,
   not_active: CATEGORY_CHANGED,
-  not_pinned: CATEGORY_CHANGED,
   unknown_post: "That post is no longer in Magpie. Reload the page to see what is saved.",
   purged: "That post was emptied from Removed, so it can't be restored.",
-  unknown_change: "That change can no longer be undone.",
-  already_undone: "That change was already undone.",
 };
 
 const WRITE = { write: true };
@@ -208,16 +207,12 @@ export async function pinQuery(query: string, scores: { postId: string; probabil
 }
 
 
-const COOKIE = /^[A-Za-z0-9%._-]{1,512}$/;
-
-function cookie(value: unknown, name: "auth_token" | "ct0"): string {
-  if (typeof value !== "string" || !COOKIE.test(value)) {
+function cookie(value: unknown, name: "auth_token" | "ct0", format: RegExp): string {
+  if (typeof value !== "string" || !format.test(value)) {
     throw new InvalidInput(`${name} must be 1 to 512 letters, digits or the characters % . _ - with no spaces or line breaks.`, name);
   }
   return value;
 }
-
-const refused = (code: ActionErrorCode, message: string, field?: FormField) => ({ ok: false as const, code, message, ...(field ? { field } : {}) });
 
 const LOCKED_MESSAGE = "Can't reach the keychain. Unlock it, then try again.";
 
@@ -228,7 +223,7 @@ async function guarded<T extends object>(what: string, work: () => Promise<Actio
   try {
     return await work();
   } catch (error) {
-    if (error instanceof InvalidInput) return refused("invalid_input", error.message, error.field);
+    if (error instanceof InvalidInput) return invalidInput(error);
     console.error(`${what}:`, errorName(error));
     return refused("failed", "That did not work. Try again.");
   }
@@ -236,7 +231,8 @@ async function guarded<T extends object>(what: string, work: () => Promise<Actio
 
 export async function connectX(authToken: string, ct0: string): Promise<ActionResult<{ handle: string | null; sync: SyncState }>> {
   return guarded("connect X", async () => {
-    const session = { authToken: cookie(authToken, "auth_token"), ct0: cookie(ct0, "ct0") };
+    const { COOKIE_FORMAT } = await engineSecretFormats();
+    const session = { authToken: cookie(authToken, "auth_token", COOKIE_FORMAT), ct0: cookie(ct0, "ct0", COOKIE_FORMAT) };
     const [{ createBirdclaw }, { createSecretStore }, state, { paths }] = await Promise.all([
       engineBirdclaw(),
       engineSecrets(),
@@ -274,11 +270,10 @@ export async function playableMedia(post: string): Promise<ActionResult<{ media:
   });
 }
 
-const API_KEY = /^[\x21\x23-\x26\x28-\x5b\x5d-\x7e]{1,512}$/;
-
 export async function saveJevKey(key: string): Promise<ActionResult<{ sync: SyncState }>> {
   return guarded("save the Jev key", async () => {
-    if (typeof key !== "string" || !API_KEY.test(key)) {
+    const { API_KEY_FORMAT } = await engineSecretFormats();
+    if (typeof key !== "string" || !API_KEY_FORMAT.test(key)) {
       throw new InvalidInput("The key is 1 to 512 characters with no spaces, quotes or backslashes. Copy it again.", "jev");
     }
     const [{ checkJevKey }, { createSecretStore }, state, { paths }] = await Promise.all([engineJev(), engineSecrets(), engineSyncState(), engineConfig()]);

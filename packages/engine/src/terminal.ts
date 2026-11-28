@@ -2,7 +2,7 @@ import { homedir } from 'node:os';
 
 type Stream = { isTTY?: boolean };
 
-export function colorEnabled(stream: Stream, env: NodeJS.ProcessEnv = process.env): boolean {
+function colorEnabled(stream: Stream, env: NodeJS.ProcessEnv = process.env): boolean {
   if (env.NO_COLOR) return false;
   if (env.FORCE_COLOR && env.FORCE_COLOR !== '0') return true;
   return Boolean(stream.isTTY) && env.TERM !== 'dumb';
@@ -17,9 +17,9 @@ const CODES = {
   cyan: [36, 39],
 } as const;
 
-export type Paint = Record<keyof typeof CODES, (text: string) => string>;
+type Paint = Record<keyof typeof CODES, (text: string) => string>;
 
-export function painter(enabled: boolean): Paint {
+function painter(enabled: boolean): Paint {
   const style = ([open, close]: readonly [number, number]) => (text: string) => (enabled ? `\x1b[${open}m${text}\x1b[${close}m` : text);
   return {
     bold: style(CODES.bold),
@@ -34,7 +34,7 @@ export function painter(enabled: boolean): Paint {
 export const out = painter(colorEnabled(process.stdout));
 export const err = painter(colorEnabled(process.stderr));
 
-export type Level = 'ok' | 'warn' | 'fail';
+type Level = 'ok' | 'warn' | 'fail';
 
 export function terminalUi(paint: Paint = out) {
   const mark: Record<Level, string> = { ok: paint.green('✓'), warn: paint.yellow('▲'), fail: paint.red('✗') };

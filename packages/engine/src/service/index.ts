@@ -4,6 +4,7 @@ import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { SCHEDULE, SECRETS, SERVICE, mainCheckout, paths, secretSettings, setting, xTools } from '../config.ts';
+import { inRange } from '../node-range.ts';
 import { SECRET_NAMES, createSecretStore, osBackend, probe } from '../secrets/store.ts';
 import type { BackendName } from '../secrets/store.ts';
 import { readWorkerStatus } from '../sync/state.ts';
@@ -70,42 +71,9 @@ function nodeRange(): string {
   return range;
 }
 
-const versionParts = (text: string) => text.replace(/^v/, '').split('.').map(Number);
-
-export function inRange(version: string, range: string): boolean {
-  const have = versionParts(version);
-  const compare = (want: number[]) => {
-    for (let i = 0; i < 3; i++) {
-      const diff = (have[i] ?? 0) - (want[i] ?? 0);
-      if (diff !== 0) return Math.sign(diff);
-    }
-    return 0;
-  };
-  return range
-    .trim()
-    .split(/\s+/)
-    .every((comparator) => {
-      const match = /^(>=|<=|>|<|=)?(\d+(?:\.\d+){0,2})$/.exec(comparator);
-      if (!match) throw new Error(`The Node range "${range}" uses syntax this check does not read.`);
-      const order = compare(versionParts(match[2]));
-      switch (match[1]) {
-        case '>=':
-          return order >= 0;
-        case '<=':
-          return order <= 0;
-        case '>':
-          return order > 0;
-        case '<':
-          return order < 0;
-        default:
-          return order === 0;
-      }
-    });
-}
-
 export type SetupCheck = { name: string; level: 'ok' | 'warn' | 'fail'; detail: string };
 
-export type SetupOptions = {
+type SetupOptions = {
   env?: Record<string, string | undefined>;
   platform?: NodeJS.Platform;
   nodeVersion?: string;
@@ -189,7 +157,7 @@ export type ServiceOptions = {
   codeRoot?: string;
 };
 
-export function installBlocker(options: Pick<ServiceOptions, 'codeRoot'> = {}): string | null {
+function installBlocker(options: Pick<ServiceOptions, 'codeRoot'> = {}): string | null {
   const codeRoot = options.codeRoot ?? CODE_ROOT;
   const main = mainCheckout(codeRoot);
   if (main !== codeRoot) {
@@ -227,6 +195,11 @@ export function webPort(env: Record<string, string | undefined> = process.env): 
   if (!/^\d+$/.test(text) || port < 1 || port > 65535) throw new Error(`MAGPIE_PORT must be a port number from 1 to 65535, not "${text}".`);
   return port;
 }
+
+export const appUrl = (env: Record<string, string | undefined> = process.env): string => `http://127.0.0.1:${webPort(env)}`;
+
+export const webRunning = (status: { units: { name: string; running: boolean }[] }): boolean =>
+  status.units.some((unit) => unit.name.endsWith('-web') && unit.running);
 
 export async function installService(options: ServiceOptions = {}): Promise<void> {
   const ctx = context(options);
@@ -267,7 +240,7 @@ export async function installService(options: ServiceOptions = {}): Promise<void
     log(`wrote ${tildePaths(path)}`);
   }
   await manager.start(SERVICE_NAMES);
-  log(`both services are running; the web app is at http://127.0.0.1:${port}`);
+  log(`both services are running; the web app is at ${appUrl(env)}`);
   const bootHint = await manager.bootHint?.();
   if (bootHint) log(bootHint);
 }
@@ -298,7 +271,7 @@ export async function uninstallService(options: ServiceOptions & { purgeSecrets?
   log('the X cookies and the Jev key are deleted, and X is disconnected');
 }
 
-export type ServiceStatus = {
+type ServiceStatus = {
   units: { name: ServiceName; file: string; installed: boolean; loaded: boolean; running: boolean }[];
   worker: (Pick<WorkerStatus, 'heartbeatAt' | 'state' | 'schedule' | 'nextRunAt' | 'lastAttempt'> & { heartbeatAgeMs: number; fresh: boolean }) | null;
   secretBackend: BackendName | null;
@@ -365,7 +338,7 @@ export async function serviceStatus(options: ServiceOptions = {}): Promise<Servi
     },
     dataRoot,
     here: files.repoRoot,
-    appUrl: `http://127.0.0.1:${webPort(env)}`,
+    appUrl: appUrl(env),
     buildBehindCode: installed !== undefined && (await buildBehindCode(run, mainCheckout(options.codeRoot ?? CODE_ROOT))),
     bootHint: installed === undefined ? null : ((await manager.bootHint?.()) ?? null),
   };

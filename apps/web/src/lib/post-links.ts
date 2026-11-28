@@ -63,9 +63,7 @@ export function withoutTrailingUrl(text: string, url: string | null): string {
   return trimmed.endsWith(url) ? trimmed.slice(0, -url.length).trimEnd() : text;
 }
 
-const TRACKING = /^(utm_\w+|fbclid|gclid|mc_cid|mc_eid|ref_src|ref_url)$/i;
-
-export function withoutTracking(url: string): string {
+export function withoutTracking(url: string, tracking: RegExp): string {
   let parsed: URL;
   try {
     parsed = new URL(url);
@@ -73,7 +71,7 @@ export function withoutTracking(url: string): string {
     return url;
   }
   const keys = [...parsed.searchParams.keys()];
-  if (!keys.some((key) => TRACKING.test(key))) return url;
-  for (const key of keys) if (TRACKING.test(key)) parsed.searchParams.delete(key);
+  if (!keys.some((key) => tracking.test(key))) return url;
+  for (const key of keys) if (tracking.test(key)) parsed.searchParams.delete(key);
   return parsed.toString().replace(/\?$/, "");
 }

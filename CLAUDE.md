@@ -16,7 +16,15 @@ How to measure:
 
 ## No code comments
 
-Code carries no comments. `bun run lint:comments` (part of `bun run lint`) fails on any new one, and `eslint-suppressions.json` lists the few still waiting to be moved. Name things so the code says what it does. Put a decision the code cannot state in `docs/adr/`, in the file for its subsystem. Tool directives (`eslint-disable`, `@ts-expect-error`, `turbopackIgnore`) are allowed. To clear what is left, run `/delete-comment`.
+Code carries no comments, and `bun run lint:repo` (part of `bun run lint`) fails on one. No file is exempt. Name things so the code says what it does. Put a decision the code cannot state in `docs/adr/`, in the file for its subsystem. Tool directives (`eslint-disable`, `@ts-expect-error`, `turbopackIgnore`) are allowed. When the lint fails on a comment, `/delete-comment` says how to sort it and where it goes.
+
+## Module boundaries
+
+Read [docs/architecture/README.md](docs/architecture/README.md) before you change the structure of the code. It maps the workspaces, the layers inside the engine and the web app, and where each piece of state lives.
+
+`eslint-rules/boundaries.mjs` is the one file that says what each part of the repo may import, and `bun run lint:repo` fails on an import that breaks it. A new top-level file or directory under `packages/engine/src` or `apps/web/src` must take a place in a layer there. [ADR 0019](docs/adr/0019-architecture.md) gives the reason for each rule. To add a boundary, add it to that file and add an ADR entry in the same commit. Do not work round a rule with an indirect import.
+
+`bun run lint:docs` fails when a doc names a path under `apps`, `packages`, `docs`, `eslint-rules`, `.claude` or `.github` that does not exist, when an ADR entry names code that is no longer in its file, and when an entry number is reused. When you move or rename code, move its ADR entry in the same commit.
 
 ## Pull requests: rebase onto main, never merge it in
 

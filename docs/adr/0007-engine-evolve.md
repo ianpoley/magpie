@@ -73,11 +73,19 @@ No post loses its place: a post no subtopic claims stays on the subtopic it scor
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/evolve/apply.ts#L198-L207)
 
+#### 0007.24 `logChange`
+
+Writes the change log: one row in `changes` for each applied change, with a snapshot of what the change made, and the topics it touched in `change_topics`. Nothing reads the log now.
+
+The code that undid a logged change was deleted on 2026-11-28 by the owner's decision: `listUndo`, `undoChange` and the rest of `evolve/undo.ts`, and `unpin` in `store/edits.ts`. No screen or command had called it since commit `9f92da6` removed the What changed panel. The change log tables and the code that writes them stay, so the data is kept. Git history has the code.
+
+`CHANGE_KIND` in `evolve/apply.ts` now has the same two values as `ATTEMPT_KIND` in `evolve/triggers.ts`. They stay two maps: one names the kind of a row in the change log, and the other the kind of a row in the attempts table.
+
 ### `packages/engine/src/evolve/evolve.ts`
 
 #### 0007.9 `evolve`
 
-Grows the category list where the corpus demands it. While enough Unfiled posts wait, Claude proposes a topic for them and it is created when Jev's scores support it; then each topic that has grown too broad is offered a split. Every change is logged and can be undone. Locked topics, pinned searches and anything the user removed are left alone.
+Grows the category list where the corpus demands it. While enough Unfiled posts wait, Claude proposes a topic for them and it is created when Jev's scores support it; then each topic that has grown too broad is offered a split. Every change is logged. Locked topics, pinned searches and anything the user removed are left alone.
 
 New-topic rounds run first: a new topic makes the posts not yet scored against it pending, and pending posts are not evolution input.
 
@@ -103,7 +111,9 @@ A proposal as it would be stored: every label cleaned and capped. Any label may 
 
 #### 0007.12 `tombstones module`
 
-What must not come back: topics and areas the user deleted, and automatic changes the user undid. Each keeps the posts it last matched confidently, so a later proposal is recognised by its name or by the posts it would claim.
+What must not come back: topics and areas the user deleted, and automatic changes the user undid while undo existed. Each keeps the posts it last matched confidently, so a later proposal is recognised by its name or by the posts it would claim.
+
+An undone change is a row in `suppressed_proposals`. Nothing adds a row since the undo code was deleted (0007.24). The rows already in a store are still read, so what the user undid stays out.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/evolve/tombstones.ts#L4-L8)
 
@@ -134,45 +144,3 @@ It takes 25 eligible Unfiled posts. When the last round created a topic, or none
 Automatic, unlocked topics with more confident posts than the size limit. A topic whose last split attempt changed nothing is left out until it has grown by a quarter since then.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/evolve/triggers.ts#L53-L57)
-
-### `packages/engine/src/evolve/undo.ts`
-
-#### 0007.17 `LoggedChange.restores`
-
-Names of topics the user merged into a topic this change created; undoing it brings them back.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/evolve/undo.ts#L16)
-
-#### 0007.18 `mergedInto`
-
-Topics merged into `topicId`, which stop counting for anything once it goes out of use: the user's `own`, and those `created` made. What was merged into one of the latter is found too, since that topic goes out of use as well.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/evolve/undo.ts#L40-L44)
-
-#### 0007.19 `undoChain`
-
-Every change that undoing `changeId` reverses, newest first: the change itself, then each later automatic change still in effect that touched a topic one of them touched. Empty when the change does not exist.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/evolve/undo.ts#L71-L75)
-
-#### 0007.20 `removeCreatedTopics`
-
-Takes topics an automatic change created out of use and keeps them from being proposed again. A topic the user merged into one of them is the user's own, so it comes back as it was rather than going out of use too, unless a change being undone (`created`) made that topic as well.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/evolve/undo.ts#L110-L115)
-
-#### 0007.21 `removeCreatedTopics (ownMatches)`
-
-The posts the proposal itself matched: what was merged in is not part of it.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/evolve/undo.ts#L127)
-
-#### 0007.23 `removeCreatedTopics (copyFixes)`
-
-A merge records on each per-post fix it moves the topic the fix first came from (`overrides.merged_from`). A later merge keeps the first value, so a fix still names its own topic after a chain of merges. A restored topic takes back the fixes that came from it or from a topic that is still merged into it. Other restored topics' fixes, and those of created topics going out of use, stay out. A fix with no recorded source goes to every restored topic, as before: it was made on the created topic itself, or merged before sources were recorded, and there is no telling whose it is. A fix kept in one place too many can be taken off; a lost one cannot be found again.
-
-#### 0007.22 `reverseChanges`
-
-Reverses `chain` in the order given and logs the undo. Posts return to where the membership view puts them once the topics change state; nothing is scored here. The caller runs this inside one transaction. Returns the id of the log entry for the undo.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/evolve/undo.ts#L193-L198)

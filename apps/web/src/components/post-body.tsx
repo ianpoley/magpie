@@ -1,9 +1,10 @@
+import { Button } from "@ui-sdk/react/button";
 import { ExternalLink, Globe, Play } from "lucide-react";
 
 import { authorHue } from "@/lib/author-hues";
 import { mediaKind } from "@/lib/media";
 import { displayUrl, trimUrl, URL_PATTERN } from "@/lib/post-links";
-import { highlightRanges } from "@/lib/search";
+import { aroundHit, descriptionTerms, highlightRanges } from "@/lib/search";
 import type { LinkedPage, Media, QuotedPost } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
@@ -24,7 +25,7 @@ export function Marked({ text, keyword, phrase = false }: { text: string; keywor
   return parts;
 }
 
-export type Mentions = { known: (handle: string) => boolean; select: (handle: string) => void };
+type Mentions = { known: (handle: string) => boolean; select: (handle: string) => void };
 
 const MENTION = /(?<![\w@])@(\w{1,15})\b/g;
 
@@ -37,15 +38,14 @@ function Words({ text, keyword, mentions }: { text: string; keyword: string; men
     if (!mentions.known(handle)) continue;
     if (match.index > at) parts.push(<Marked key={`t${at}`} text={text.slice(at, match.index)} keyword={keyword} />);
     parts.push(
-      <button
+      <Button
         key={`m${match.index}`}
-        type="button"
         title={`Show posts by @${handle}`}
         onClick={() => mentions.select(handle)}
-        className="focus-ring cursor-pointer rounded-[4px] border-0 bg-transparent p-0 font-medium text-primary-text decoration-current/40 underline-offset-2 hover:underline"
+        className="focus-ring inline-block h-auto cursor-pointer rounded-[4px] border-0 bg-transparent p-0 text-[length:inherit] font-medium text-primary-text decoration-current/40 underline-offset-2 select-auto after:content-none hover:underline"
       >
         <Marked text={match[0]} keyword={keyword} />
-      </button>,
+      </Button>,
     );
     at = match.index + match[0].length;
   }
@@ -110,6 +110,11 @@ export function LinkedPages({ pages, keyword }: { pages: LinkedPage[]; keyword: 
               <span className="block truncate text-[13px] leading-snug font-semibold text-ink">
                 <Marked text={page.title} keyword={keyword} />
               </span>
+              {page.description && descriptionTerms(page, keyword) ? (
+                <span className="line-clamp-2 text-[12px] leading-snug text-ink-muted">
+                  <Marked text={aroundHit(page.description.replace(/\s+/g, " "), descriptionTerms(page, keyword), 80)} keyword={keyword} />
+                </span>
+              ) : null}
               {page.host ? (
                 <span className="block truncate text-[12px] leading-snug text-ink-muted">
                   <Marked text={page.host} keyword={keyword} />
@@ -159,7 +164,7 @@ export function MediaGrid({ media, postId }: { media: Media[]; postId: string })
 
 const THUMB_HOST = "pbs.twimg.com";
 
-export function thumbSrc(url: string): string {
+function thumbSrc(url: string): string {
   try {
     const parsed = new URL(url);
     if (parsed.hostname !== THUMB_HOST || parsed.searchParams.has("name")) return url;
@@ -176,7 +181,7 @@ export function Thumb({ item, className, small = false, play = "size-7" }: { ite
       <FadeImg src={thumbSrc(item.url)} className="img-outline size-full rounded-[inherit] object-cover" />
       {mediaKind(item) === "photo" ? null : (
         <span className="absolute inset-0 flex items-center justify-center">
-          <span className={`flex items-center justify-center rounded-full bg-[color-mix(in_oklch,var(--color-ink)_62%,transparent)] text-surface ${small ? "size-4" : play}`}>
+          <span className={`flex items-center justify-center rounded-full bg-scrim text-surface ${small ? "size-4" : play}`}>
             <Play className={`translate-x-px fill-current ${small ? "size-2" : "size-3.5"}`} aria-hidden="true" />
           </span>
         </span>
@@ -205,15 +210,14 @@ export function Quoted({
       <div className="flex items-center gap-2 text-[13px]">
         <AuthorAvatar handle={handle || name} name={name} url={quoted.authorAvatarUrl} size="sm" ring={false} />
         {handle && mentions?.known(handle) ? (
-          <button
-            type="button"
+          <Button
             title={`Show posts by ${name}`}
             onClick={() => mentions.select(handle)}
-            className="focus-ring relative min-w-0 cursor-pointer rounded-[4px] border-0 bg-transparent p-0 text-left font-semibold decoration-current/40 underline-offset-2 after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] hover:underline"
+            className="focus-ring relative h-auto min-w-0 cursor-pointer rounded-[4px] border-0 bg-transparent p-0 text-left text-[length:inherit] font-semibold decoration-current/40 underline-offset-2 select-auto after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] hover:underline"
             style={{ color: authorHue(handle).fg }}
           >
             <span className="block truncate">{name}</span>
-          </button>
+          </Button>
         ) : (
           <span className="truncate font-semibold text-ink">{name}</span>
         )}

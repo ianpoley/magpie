@@ -37,12 +37,6 @@ None of the X connection and Sync now actions needs the store. Cookie values are
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/app/actions.ts#L188-L189)
 
-#### 0013.5 `COOKIE`
-
-What X sets as cookie values, and all the secret store accepts.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/app/actions.ts#L191)
-
 #### 0013.6 `connectX`
 
 Checks the pasted cookies with X and stores them only if X accepts them. A stored pair starts a new connection, which also clears a pause after X refused the old one, and asks for a sync.
@@ -54,12 +48,6 @@ Checks the pasted cookies with X and stores them only if X accepts them. A store
 The first sync waits for the Jev key too: setup asks for it next.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/app/actions.ts#L244)
-
-#### 0013.8 `API_KEY`
-
-What the secret store accepts as an API key.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/app/actions.ts#L251)
 
 #### 0013.9 `saveJevKey`
 
@@ -209,9 +197,13 @@ A still from a YouTube video, from the address the engine files it under; null f
 
 #### 0013.25 `matchesKeyword`
 
-Whether every word of the query, and every phrase in quotes, occurs somewhere in the post: its text, its quoted post's text, the author's name or handle, or the title of a page it links to. Separate words need not be next to each other or in the same place. Addresses on X itself are left out, so words like "status" match what a post says, not its links to other posts. A blank query matches every post.
+Whether every word of the query, and every phrase in quotes, occurs somewhere in the post: its text, its quoted post's text, the author's name or handle, or the title or description of a page it links to. Separate words need not be next to each other or in the same place. Addresses on X itself are left out, so words like "status" match what a post says, not its links to other posts. A blank query matches every post.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/lib/search.ts#L36-L43)
+
+#### 0013.60 `pageForKeyword`
+
+A post that a search finds only through a linked page's description must show why. So while a keyword is set, a card and a list row show the linked page that holds it, by title or description, and not always the first. When a word of the query is in the description and not in the title, the card shows a short part of the description with the words marked, in place of the host, and the post window shows that part under the page's title. The text of the card still drops a trailing link by the first page, as the row and the post window do. Without a keyword, all three show the first page, as before.
 
 ### `apps/web/src/lib/similar.ts`
 
@@ -256,6 +248,16 @@ Whether a Jev key is stored, for the page's setup check only: unlike everything 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/lib/sync-state.ts#L90-L95)
 
 ### `apps/web/src/lib/types.ts`
+
+#### 0013.59 `engine vocabulary`
+
+A name the engine owns is imported from the engine as a type and never written out again here. That covers the bands (`keyof typeof BANDS`), the stage names and outcomes of a run, the edit error codes inside `ActionErrorCode`, the focus setting, the re-sort preview, the skill link state, the secret backend names and playable media. `lib/answer.ts` keys its timeout table by the engine's `AnswerEffort`. A type-only import is erased before the build, so the rule in 0019.5 allows it.
+
+The tables that label a stage (`STAGE_NAMES` and `DOING_AFTER` in `lib/sync-panel.ts`, `NOW_DOING` in `lib/sync-progress.ts`) are keyed by `StageName`, so a stage that the engine adds or renames fails `bun run typecheck` until the web app labels it. The order of the stages is one list, `STAGES` in `lib/sync-progress.ts`, which the debug flags also use. `nextStage` looks a `StageName` up in that list, so a stage that the list lacks fails typecheck too. Before 2026-11-27 the eleven stage names were written out in full five times, in three files, with no link to the engine.
+
+The snapshot reader casts the text it reads from the store to these types (`lib/read-snapshot.ts`). A store row written by older code can hold a name that is no longer in the type, so the lookups keep their fall-back text: the raw name for a failed stage, and "Syncing" for the stage in progress.
+
+Types with no engine twin stay here: the snapshot shapes (`Post`, `Topic`, `Area`, `Run`), the filter state, and `AreaKind`, `TopicKind` and `RunStatus`, which the engine has only as SQL text. `AnswerModelOption` and `AnswerModelState` also stay, on purpose looser than the engine's: they carry what the settings form holds, which is plain text until the engine checks it.
 
 #### 0013.32 `Post.addedAtMs`
 
@@ -358,6 +360,8 @@ Under a topic or area selection, the index of the first post that is only an uns
 A half-open range of string indexes: [start, end).
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/lib/types.ts#L223)
+
+### `apps/web/src/proxy.ts`
 
 #### 0013.51 `proxy`
 

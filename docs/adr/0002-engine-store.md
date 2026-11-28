@@ -59,13 +59,13 @@ Folds `fromId` into `intoId`. The merged-away topic's definition keeps being sco
 
 #### 0002.6 `deleteTopic`
 
-Deletes a topic. Its posts fall back to their other topics or to Unfiled, and it is remembered so it is not proposed again. A pinned search is simply unpinned.
+Deletes a topic. Its posts fall back to their other topics or to Unfiled, and it is remembered so it is not proposed again. A pinned search is removed outright, with its scores. Nothing remembers it, so it can be pinned again.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/store/edits.ts#L133-L137)
 
 #### 0002.7 `deleteArea`
 
-A topic that was split keeps the matches it had then, so undoing the split cannot bring it back here.
+A topic of the area that was split is marked deleted too, and keeps the matches it had when it was split. This was written so that undoing the split could not bring the topic back into a deleted area. Nothing undoes a split now (0007.24). The topic still counts as deleted, so its name and its matches are not proposed again.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/store/edits.ts#L157)
 
@@ -92,24 +92,6 @@ Takes a post out of the local corpus: no view, count, resource or search shows i
 Keeps a free-text search as a topic. `scores` are the relevance scores the search just produced; posts that arrive later are scored against the query by the next tagging pass. The query is stored as the topic's name and as the definition posts are judged against.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/store/edits.ts#L235-L240)
-
-#### 0002.12 `unpin`
-
-Removes a pinned search and its scores. Nothing remembers it, so it can be pinned again.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/store/edits.ts#L280)
-
-#### 0002.13 `listUndo`
-
-Every change that undoing `changeId` would reverse, newest first, for the confirmation shown before the undo. It lists more than one when later automatic changes built on the same topics.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/store/edits.ts#L300-L304)
-
-#### 0002.14 `undoChange`
-
-Undoes an automatic change and the later ones that built on it. A topic it created goes out of use and is not proposed again; a topic it split comes back with its posts, locked.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/store/edits.ts#L309-L313)
 
 ### `packages/engine/src/store/membership.ts`
 
@@ -208,7 +190,9 @@ A stage can record a typed reason next to its message, so readers branch on it i
 
 #### 0002.24 `overrides.merged_from`
 
-The topic a per-post fix first came from when a merge moved it. NULL for a fix made on the topic that holds it, and for every fix merged before the column existed. Undo reads it to give each restored topic back only its own fixes (see 0007.23).
+The topic a per-post fix first came from when a merge moved it. NULL for a fix made on the topic that holds it, and for every fix merged before the column existed. A later merge keeps the first value, so a fix still names its own topic after a chain of merges.
+
+`mergeTopics` still writes the column, so the record is kept. Nothing reads it now: the undo code read it to give each restored topic back only its own fixes, and that code was deleted (0007.24).
 
 #### 0002.18 `BASELINE` and `MIGRATIONS`
 

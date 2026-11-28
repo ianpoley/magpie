@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@ui-sdk/react/dialog";
 import { Input } from "@ui-sdk/react/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ui-sdk/react/select";
@@ -94,9 +95,9 @@ function FlagRow({ flag }: { flag: DebugFlagDefinition }) {
       </div>
       <div className="flex shrink-0 items-center gap-1">
         <FlagControl flag={flag} raw={raw} present={present} onSet={(value) => setFlag(flag.key, value)} />
-        <button type="button" disabled={!present} onClick={copy} aria-label={`Copy a link to ${flag.label}`} className={`${iconButton} disabled:cursor-default disabled:opacity-40`}>
+        <Button disabled={!present} onClick={() => void copy()} aria-label={`Copy a link to ${flag.label}`} className={`${iconButton} disabled:cursor-default disabled:opacity-40`}>
           {copied ? <Check aria-hidden="true" /> : <Link aria-hidden="true" />}
-        </button>
+        </Button>
       </div>
     </li>
   );

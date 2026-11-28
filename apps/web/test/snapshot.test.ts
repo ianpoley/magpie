@@ -14,6 +14,10 @@ import {
 } from "../../../packages/engine/test/fixtures/corpus.ts";
 import { DEFAULT_FILTER, applyFilter } from "../src/lib/filter.ts";
 import { readSnapshot } from "../src/lib/read-snapshot.ts";
+import { TRACKING_PARAM } from "../../../packages/engine/src/links/tracking.ts";
+import { RECORD_TEXT_KEYS } from "../../../packages/engine/src/record-text.ts";
+
+const RULES = { tracking: TRACKING_PARAM, textKeys: RECORD_TEXT_KEYS };
 
 const AT = "2026-01-01T00:00:00.000Z";
 const shown = (snap: ReturnType<typeof readSnapshot>, overrides = {}) =>
@@ -23,7 +27,7 @@ const shown = (snap: ReturnType<typeof readSnapshot>, overrides = {}) =>
 
 test("an empty store gives an empty snapshot", (t) => {
   const { db } = tempStore(t);
-  assert.deepEqual(readSnapshot(db), {
+  assert.deepEqual(readSnapshot(db, RULES), {
     storeExists: true,
     posts: [],
     removed: [],
@@ -40,14 +44,14 @@ test("the snapshot reads through a read-only handle", (t) => {
   seedPost(db, "1");
   const readOnly = openStore(path, { readOnly: true });
   t.after(() => readOnly.close());
-  assert.equal(readSnapshot(readOnly).posts.length, 1);
+  assert.equal(readSnapshot(readOnly, RULES).posts.length, 1);
 });
 
 test("posts without categories are all visible and uncategorized", (t) => {
   const { db } = tempStore(t);
   seedPost(db, "1");
   seedPost(db, "2", { bookmarked: false, liked: true });
-  const snap = readSnapshot(db);
+  const snap = readSnapshot(db, RULES);
   assert.deepEqual(snap.topics, []);
   assert.deepEqual(
     snap.posts.map((p) => [p.id, p.hidden, p.unfiled, p.memberships, p.bookmarked, p.liked]),
@@ -63,7 +67,7 @@ test("a post in neither collection is left out", (t) => {
   const { db } = tempStore(t);
   seedPost(db, "gone", { bookmarked: false, liked: false });
   seedPost(db, "kept");
-  assert.deepEqual(readSnapshot(db).posts.map((p) => p.id), ["kept"]);
+  assert.deepEqual(readSnapshot(db, RULES).posts.map((p) => p.id), ["kept"]);
 });
 
 test("memberships carry the band, confident first, and topics carry counts", (t) => {
@@ -79,7 +83,7 @@ test("memberships carry the band, confident first, and topics carry counts", (t)
   seedScore(db, "2", evals, 0.8);
   seedScore(db, "2", agents, 0.1);
 
-  const snap = readSnapshot(db);
+  const snap = readSnapshot(db, RULES);
   const byId = new Map(snap.posts.map((p) => [p.id, p]));
   assert.deepEqual(byId.get("1")?.memberships, [
     { topicId: agents, band: "confident" },
@@ -111,7 +115,7 @@ test("a hidden area hides its posts unless a visible topic also claims them", (t
   seedScore(db, "both", evals, 0.9);
   seedScore(db, "evals-only", evals, 0.9);
 
-  const snap = readSnapshot(db);
+  const snap = readSnapshot(db, RULES);
   assert.deepEqual(snap.posts.filter((p) => p.hidden).map((p) => p.id), ["politics-only"]);
   assert.equal(snap.topics.find((topic) => topic.id === elections)?.hidden, true);
   assert.equal(snap.topics.find((topic) => topic.id === elections)?.hiddenSelf, false);
@@ -126,7 +130,7 @@ test("a post still waiting on a score is pending", (t) => {
   seedPost(db, "scored");
   seedPost(db, "waiting");
   seedScore(db, "scored", evals, 0.9);
-  assert.deepEqual(readSnapshot(db).posts.map((p) => [p.id, p.pending]), [
+  assert.deepEqual(readSnapshot(db, RULES).posts.map((p) => [p.id, p.pending]), [
     ["scored", false],
     ["waiting", true],
   ]);
@@ -144,14 +148,14 @@ test("posts linking to one resource share it, and link titles are searchable", (
   );
   for (const id of ["1", "2", "3", "4"]) {
     seedPost(db, id);
-    seedLink(db, id, `https://t.co/${id}`, { status: "resolved", title: `Motion page ${id}`, host: "motion.example" });
+    seedLink(db, id, `https://t.co/${id}`, { status: "resolved", title: `Motion page ${id}`, host: "motion.example", description: `Covers easing ${id}` });
   }
   seedPost(db, "unsaved", { bookmarked: false });
   seedLink(db, "unsaved", "https://t.co/u", { status: "resolved", title: "Motion" });
   seedPost(db, "plain");
   db.prepare(`UPDATE links SET resource_id = ?`).run(resourceId);
 
-  const snap = readSnapshot(db);
+  const snap = readSnapshot(db, RULES);
   assert.deepEqual(snap.resources, [
     {
       id: resourceId,
@@ -163,8 +167,26 @@ test("posts linking to one resource share it, and link titles are searchable", (
       postIds: ["1", "2", "3", "4"],
     },
   ]);
-  assert.deepEqual(snap.posts.find((p) => p.id === "3")?.linkedPages, [{ title: "Motion page 3", url: null, host: "motion.example" }]);
+  assert.deepEqual(snap.posts.find((p) => p.id === "3")?.linkedPages, [{ title: "Motion page 3", url: null, host: "motion.example", description: "Covers easing 3" }]);
   assert.deepEqual(shown(snap, { keyword: "motion page 3" }), ["3"]);
+  assert.deepEqual(shown(snap, { keyword: "easing 3" }), ["3"]);
+});
+
+test("a quoted post's text comes from the first of full_text, text, content and tweet that holds text", (t) => {
+  const { db } = tempStore(t);
+  const records: [string, Record<string, unknown>, string][] = [
+    ["full", { full_text: "from full_text", text: "from text" }, "from full_text"],
+    ["empty-first", { full_text: "", text: "from text" }, "from text"],
+    ["content", { content: "from content", tweet: "from tweet" }, "from content"],
+    ["tweet", { text: 7, tweet: "from tweet" }, "from tweet"],
+    ["none", { id: "q" }, ""],
+  ];
+  for (const [id, quoted] of records) seedPost(db, id, { quoted });
+  const snap = readSnapshot(db, RULES);
+  assert.deepEqual(
+    records.map(([id]) => snap.posts.find((post) => post.id === id)?.quoted?.text),
+    records.map(([, , expected]) => expected),
+  );
 });
 
 test("quoted post and media are projected to the fields the screen shows", (t) => {
@@ -183,7 +205,7 @@ test("quoted post and media are projected to the fields the screen shows", (t) =
     JSON.stringify([{ url: "https://example.com/own.png", type: "image" }, { nope: true }]),
     "2026-02-03T04:05:06.000Z",
   );
-  const [post] = readSnapshot(db).posts;
+  const [post] = readSnapshot(db, RULES).posts;
   assert.deepEqual(post.quoted, {
     id: "q1",
     text: "quoted words",
@@ -212,7 +234,7 @@ test("the last run carries its stages, and the last complete run is remembered",
   stage.run(lastId, "ingest", "ok", '{"posts":3,"note":"x"}', null);
   stage.run(lastId, "links", "failed", "{}", "network down");
 
-  const snap = readSnapshot(db);
+  const snap = readSnapshot(db, RULES);
   assert.equal(snap.lastCompleteRunAt, "2026-01-01T00:05:00.000Z");
   assert.deepEqual(snap.lastRun, {
     id: lastId,
@@ -268,7 +290,7 @@ test("a post is hidden only when its strongest unpinned claim is in a hidden top
   }
 
   const flagged = (view: string) => db.prepare(`SELECT post_id FROM ${view} ORDER BY post_id`).all().map((row) => String(row.post_id));
-  const snap = readSnapshot(db);
+  const snap = readSnapshot(db, RULES);
   const derived = (flag: "hidden" | "unfiled") => snap.posts.filter((p) => p[flag]).map((p) => p.id).sort();
   const hidden = ["added-hidden", "carried", "hidden-sure", "hidden-sure-visible-unsure", "hidden-topic-sure", "hidden-unsure-wins", "merged-in", "pin-and-hidden-unsure"];
   const unfiled = ["carried", "hidden-unsure-wins", "low", "none", "removed-hidden", "unsure-tie", "visible-unsure-wins"];
@@ -303,7 +325,7 @@ test("a removed post is listed apart and counts toward no post list, topic, area
   db.prepare(`UPDATE posts SET removed_at = ? WHERE id = 'gone-earlier'`).run("2026-02-01T00:00:00.000Z");
   db.prepare(`UPDATE posts SET removed_at = ?, bookmarked = 0 WHERE id = 'gone-unsaved'`).run("2026-02-03T00:00:00.000Z");
 
-  const snap = readSnapshot(db);
+  const snap = readSnapshot(db, RULES);
 
   assert.deepEqual(snap.posts.map((p) => p.id), ["kept"]);
   assert.deepEqual(shown(snap), ["kept"]);
@@ -338,7 +360,7 @@ test("post text reads with resolved links expanded, and search finds the destina
   seedLink(db, "9", "https://t.co/pic", { status: "not_resource" });
   db.prepare(`UPDATE links SET final_url = ? WHERE url = ?`).run("https://github.com/acme/widget", "https://t.co/abc");
   db.prepare(`UPDATE links SET final_url = ? WHERE url = ?`).run("https://x.com/someone/status/9/photo/1", "https://t.co/pic");
-  const snap = readSnapshot(db);
+  const snap = readSnapshot(db, RULES);
   assert.equal(snap.posts[0].text, "Try this https://github.com/acme/widget");
   assert.deepEqual(shown(snap, { keyword: "acme widget" }), ["9"]);
 });
@@ -356,7 +378,7 @@ test("a quote reads with resolved links expanded, or as the saved post when it i
   resolve.run("https://own.example/page", "https://t.co/own");
   resolve.run("https://github.com/acme/widget", "https://t.co/abc");
   resolve.run("https://x.com/qq/status/71/photo/1", "https://t.co/pic");
-  const byId = new Map(readSnapshot(db).posts.map((post) => [post.id, post]));
+  const byId = new Map(readSnapshot(db, RULES).posts.map((post) => [post.id, post]));
   assert.equal(byId.get("1")?.quoted?.text, "See https://github.com/acme/widget");
   assert.equal(byId.get("2")?.quoted?.text, "Look https://own.example/page");
 });
@@ -368,7 +390,7 @@ test("emptying Removed takes its posts off the list for good, and a post removed
   purgeRemoved(db);
   db.prepare(`UPDATE posts SET removed_at = '9999-01-01T00:00:00.000Z' WHERE id = 'new'`).run();
 
-  const snap = readSnapshot(db);
+  const snap = readSnapshot(db, RULES);
 
   assert.deepEqual(snap.removed.map((p) => p.id), ["new"]);
   assert.deepEqual(snap.posts.map((p) => p.id), ["kept"]);

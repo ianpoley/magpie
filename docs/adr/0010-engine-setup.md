@@ -17,9 +17,23 @@ When the code changes, update or remove the entry here in the same commit.
 
 The first command after cloning. Bun runs this file, because Bun is the one tool a fresh machine is sure to have and a fresh clone has no node_modules yet. It installs the dependencies, finds a Node in the supported range (nvm and other version managers often put an older one first on PATH), then runs the setup walkthrough under that Node, so the services record it.
 
-No dependencies and no TypeScript: it has to run before both are in place.
+No dependencies: it has to run before `bun install`. Bun reads the TypeScript that it imports from `src`, and each of those modules imports nothing from `node_modules`.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/bin/setup.mjs#L5-L11)
+
+#### 0010.21 `inRange`
+
+One module, `packages/engine/src/node-range.ts`, checks a Node version against the `engines.node` range. Setup uses it to choose a Node, and the service installer uses it to refuse one. Before, each had its own copy, and the two read a range in different ways.
+
+Bun runs this file, and Bun reads TypeScript, so the import at the top is safe before a Node is chosen. `node-range.ts` imports nothing, so it is also safe before `bun install`.
+
+For a range that the check cannot read, such as `^26`, the installer stops with an error. Setup catches that one error and says that no version is in range, as its own copy did for `^26`. The old copy in setup was looser than the installer's. It gave an answer for many shapes that the installer refused: an empty range, a `v` before the number, a fourth part, a number such as `1e1`, and text after the part that decides, as in `>=25.x`. Setup now treats each of these as unreadable. The range comes from `package.json` in this repo, and it has none of these shapes.
+
+### `packages/engine/package.json`
+
+#### 0010.22 `categorize` and `sync` scripts of the engine package
+
+`bun run sync` and `bun run categorize` typed inside `packages/engine` run the same entry points as the root scripts, under the Node that `with-node.mjs` chooses. The scripts stay because without them Bun falls through to a program of the same name on `PATH`, and `/bin/sync` is one. Until 2026-11-28 they ran `node` from `PATH`, which nvm and other version managers often set to an old Node. The owner chose the Node chooser.
 
 ### `packages/engine/src/service/index.ts`
 

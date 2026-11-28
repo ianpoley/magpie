@@ -1,14 +1,15 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@ui-sdk/react/dialog";
 import { Eye, EyeOff, LoaderCircle, type LucideIcon } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 
 import { applyFocusChange, previewFocusChange } from "@/app/actions";
 import { RESORT_FAILED_MESSAGE } from "@/lib/focus";
+import { formatCount, plural } from "@/lib/format";
 import type { ResortArea, ResortPreview } from "@/lib/types";
 
-import { formatCount, plural } from "./format";
 import { alertBackdrop, dialogContent, primaryAnswer, quietAnswer } from "./styles";
 
 export type ResortOutcome = { changed: number; skipped: number };
@@ -133,9 +134,9 @@ function ResortBody({ onApplied }: { onApplied: (outcome: ResortOutcome) => void
         <DialogClose disabled={applying} className={quietAnswer}>
           Skip
         </DialogClose>
-        <button type="button" disabled={applying} onClick={() => apply(ready)} className={primaryAnswer}>
+        <Button disabled={applying} onClick={() => apply(ready)} className={`${primaryAnswer} whitespace-normal`}>
           {applying ? "Applying…" : `Apply to ${formatCount(total)} ${plural(total, "category", "categories")}`}
-        </button>
+        </Button>
       </footer>
     </>
   );

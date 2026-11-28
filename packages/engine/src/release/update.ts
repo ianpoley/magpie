@@ -1,17 +1,16 @@
 import { execFile } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 
 import { RELEASES, mainCheckout, paths } from '../config.ts';
 import { readBuiltCommit } from '../service/web-build.ts';
-import { UPDATE_HOOKS, hasUpdateHook } from '../setup/git-hooks.ts';
+import { updateHooksInstalled } from '../setup/git-hooks.ts';
 import { applyFiles, localUpdate, type LocalUpdate } from './apply.ts';
 import { formatVersion, isNewer, parseVersion, type Version } from './version.ts';
 
 export type Release = { version: Version; url: string };
-export type UpdateStatus = { installed: string | null; latest: string; url: string; autoApplies: boolean };
+type UpdateStatus = { installed: string | null; latest: string; url: string; autoApplies: boolean };
 
-export type PullResult = { ok: true } | { ok: false; reason: string };
+type PullResult = { ok: true } | { ok: false; reason: string };
 
 type Git = (args: string[]) => Promise<string | null>;
 
@@ -24,7 +23,7 @@ const gitIn =
       execFile('git', ['-C', dir, ...args], { timeout: RELEASES.timeoutMs, encoding: 'utf8' }, (error, stdout) => resolve(error ? null : stdout.trim()));
     });
 
-export async function latestRelease(fetcher: typeof fetch = fetch): Promise<Release | null> {
+async function latestRelease(fetcher: typeof fetch = fetch): Promise<Release | null> {
   try {
     const response = await fetcher(`https://api.github.com/repos/${RELEASES.repo}/releases/latest`, {
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'magpie' },
@@ -62,18 +61,14 @@ export async function updateStatus(
   };
 }
 
-async function autoApplies(codeRoot: string, git: Git): Promise<boolean> {
+export async function gitHooksDir(codeRoot: string, git: Git = gitIn(codeRoot)): Promise<string | null> {
   const hooks = await git(['rev-parse', '--git-path', 'hooks']);
-  if (hooks === null) return false;
-  return UPDATE_HOOKS.every((hook) => hasUpdateHook(readHook(join(resolve(codeRoot, hooks), hook))));
+  return hooks === null ? null : resolve(codeRoot, hooks);
 }
 
-function readHook(path: string): string | null {
-  try {
-    return readFileSync(path, 'utf8');
-  } catch {
-    return null;
-  }
+async function autoApplies(codeRoot: string, git: Git): Promise<boolean> {
+  const hooksDir = await gitHooksDir(codeRoot, git);
+  return hooksDir !== null && updateHooksInstalled(hooksDir);
 }
 
 export async function localUpdateStatus(codeRoot: string, deps: { git?: Git } = {}): Promise<LocalUpdate | null> {
@@ -92,7 +87,7 @@ export async function pullBlocker(codeRoot: string, deps: { git?: Git } = {}): P
   return null;
 }
 
-export function pullInvocation(codeRoot: string, env: NodeJS.ProcessEnv = process.env): [string, string[]] {
+function pullInvocation(codeRoot: string, env: NodeJS.ProcessEnv = process.env): [string, string[]] {
   const pull = ['-C', codeRoot, 'pull', '--ff-only', '--no-edit', '--quiet'];
   return env.INVOCATION_ID ? ['systemd-run', ['--user', '--scope', '--quiet', '--collect', 'git', ...pull]] : ['git', pull];
 }

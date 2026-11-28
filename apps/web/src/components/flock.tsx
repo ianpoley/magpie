@@ -2,11 +2,12 @@
 
 import { type RefObject, useEffect, useRef, useSyncExternalStore } from "react";
 
-import { useMagpieEvents } from "@/lib/magpie-events";
 import { createMurmuration, MAX_BIRDS, type Murmuration } from "@/lib/murmuration";
 
+import { useMagpieEvents } from "./magpie-events";
 import { FLY_DOWN, FLY_GOLD, FLY_INK, FLY_UP } from "./magpie";
 import { SEARCH_INPUT_ID } from "./page-header";
+import { prefersReducedMotion, REDUCED_MOTION } from "./reduced-motion";
 
 const P = 2;
 const GAP = 6;
@@ -183,13 +184,11 @@ function createSky(canvas: HTMLCanvasElement, column: RefObject<HTMLElement | nu
   };
 }
 
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 const subscribeReducedMotion = (onChange: () => void) => {
   const query = window.matchMedia(REDUCED_MOTION);
   query.addEventListener("change", onChange);
   return () => query.removeEventListener("change", onChange);
 };
-const prefersReducedMotion = () => window.matchMedia(REDUCED_MOTION).matches;
 
 function birdsFor(count: number, collection: number) {
   if (count <= ONE_BIRD_EACH || collection <= MAX_BIRDS) return count;

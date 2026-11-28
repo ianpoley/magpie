@@ -2,12 +2,12 @@ import { spawn } from 'node:child_process';
 import { chmodSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-import { parseSecrets } from '../secrets.ts';
+import { parseEnvFile } from '../env-file.ts';
 
 export type SecretFailure = { ok: false; reason: 'locked' | 'unavailable' | 'invalid'; message: string };
 
-export type BackendRead = { ok: true; value: string | null } | SecretFailure;
-export type BackendWrite = { ok: true } | SecretFailure;
+type BackendRead = { ok: true; value: string | null } | SecretFailure;
+type BackendWrite = { ok: true } | SecretFailure;
 
 export interface SecretBackend {
   get(account: string): Promise<BackendRead>;
@@ -169,7 +169,7 @@ export function fileBackend(options: { path: string }): SecretBackend {
     }
     if (checkMode && (mode & 0o077) !== 0) return insecure(mode);
     try {
-      return { ok: true, secrets: parseSecrets(readFileSync(path, 'utf8')) };
+      return { ok: true, secrets: parseEnvFile(readFileSync(path, 'utf8')) };
     } catch (error) {
       return failed('read', error);
     }

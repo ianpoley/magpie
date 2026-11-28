@@ -3,16 +3,17 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { postChips } from "@/lib/filter";
+import { formatCount } from "@/lib/format";
 import { type Entrance, type Ghost, listChanges, withGhosts } from "@/lib/list-motion";
 import { monthRuns } from "@/lib/month-runs";
 import type { FilterState, Post, Topic } from "@/lib/types";
 
-import { formatCount } from "./format";
 import { createTopStore, type TopStore, useListScroll } from "./list-scroll";
 import { PostCard, type PostCardProps, type PostDialogController, postCardOpen, useRevealedPostCards } from "./post-card";
 import type { PostLayout } from "./post-layout";
 import { PostListRow } from "./post-list-row";
 import type { PostTopicsController } from "./post-topics-editor";
+import { prefersReducedMotion } from "./reduced-motion";
 
 const PAGE = 60;
 const WINDOW = 6 * PAGE;
@@ -25,11 +26,11 @@ function around(index: number, total: number) {
 function Divider({ count, total }: { count: number; total: number }) {
   return (
     <li role="separator" aria-label="Possible matches" className="flex items-center gap-3 py-3">
-      <span className="h-px flex-1 bg-[color-mix(in_oklch,var(--color-ink)_16%,transparent)]" />
+      <span className="h-px flex-1 bg-rule" />
       <span className="text-eyebrow text-ink-muted">
         {count === total ? "Only possible matches" : "Possible matches"} · <span className="tabular-nums">{formatCount(count)}</span>
       </span>
-      <span className="h-px flex-1 bg-[color-mix(in_oklch,var(--color-ink)_16%,transparent)]" />
+      <span className="h-px flex-1 bg-rule" />
     </li>
   );
 }
@@ -249,7 +250,7 @@ export function PostList({
   useEffect(() => {
     const batch = motion.batch;
     if (!batch) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = prefersReducedMotion();
     window.setTimeout(() => {
       setMotion((current) => ({
         ...current,

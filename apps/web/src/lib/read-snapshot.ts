@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 
 import { expandLinks, postAddress, usableTarget, withoutTracking } from "./post-links.ts";
-import type { Area, AreaKind, Band, Media, Post, QuotedPost, RemovedPost, Resource, ResourceKind, Run, RunStage, RunStatus, Snapshot, Topic, TopicKind, UpstreamSync } from "./types.ts";
+import type { Area, AreaKind, Band, Media, Post, QuotedPost, RemovedPost, Resource, ResourceKind, Run, RunStage, RunStatus, Snapshot, StageName, StageOutcome, Topic, TopicKind, UpstreamSync } from "./types.ts";
 
 export function emptySnapshot(storeExists: boolean): Snapshot {
   return {
@@ -39,12 +39,12 @@ function media(value: unknown): Media[] {
   });
 }
 
-function quoted(value: unknown): QuotedPost | null {
+function quoted(value: unknown, textKeys: readonly string[]): QuotedPost | null {
   if (!isObject(value)) return null;
   const author = isObject(value.author) ? value.author : {};
   return {
     id: text(value.id),
-    text: text(value.text) ?? "",
+    text: textKeys.map((key) => text(value[key])).find((found) => found !== null) ?? "",
     createdAt: text(value.createdAt),
     authorHandle: text(author.handle),
     authorName: text(author.displayName),
@@ -66,7 +66,7 @@ function counts(json: unknown): Record<string, number> {
   return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, number] => finite(entry[1]) !== null));
 }
 
-function linkTargets(db: DatabaseSync): Map<string, Map<string, string>> {
+function linkTargets(db: DatabaseSync, tracking: RegExp): Map<string, Map<string, string>> {
   const byPost = new Map<string, Map<string, string>>();
   const rows = db
     .prepare(`SELECT pl.post_id, l.url, l.final_url FROM post_links pl JOIN links l ON l.url = pl.link_url WHERE l.final_url IS NOT NULL`)
@@ -77,18 +77,18 @@ function linkTargets(db: DatabaseSync): Map<string, Map<string, string>> {
     const postId = String(row.post_id);
     let targets = byPost.get(postId);
     if (!targets) byPost.set(postId, (targets = new Map()));
-    targets.set(String(row.url), withoutTracking(target));
+    targets.set(String(row.url), withoutTracking(target, tracking));
   }
   return byPost;
 }
 
 const NO_TARGETS: ReadonlyMap<string, string> = new Map();
 
-function resolvedLinks(db: DatabaseSync): Map<string, string> {
+function resolvedLinks(db: DatabaseSync, tracking: RegExp): Map<string, string> {
   const resolved = new Map<string, string>();
   for (const row of db.prepare(`SELECT url, final_url FROM links WHERE final_url IS NOT NULL`).all()) {
     const target = text(row.final_url);
-    if (usableTarget(target)) resolved.set(String(row.url), withoutTracking(target));
+    if (usableTarget(target)) resolved.set(String(row.url), withoutTracking(target, tracking));
   }
   return resolved;
 }
@@ -101,8 +101,8 @@ export function readRuns(db: DatabaseSync): { lastRun: Run | null; lastCompleteR
       .prepare(`SELECT stage, outcome, message, reason, counts_json FROM run_stages WHERE run_id = ? ORDER BY id`)
       .all(Number(runRow.id))
       .map((row) => ({
-        stage: String(row.stage),
-        outcome: String(row.outcome),
+        stage: String(row.stage) as StageName,
+        outcome: String(row.outcome) as StageOutcome,
         message: text(row.message),
         reason: row.reason === "secret_store_unreadable" ? row.reason : null,
         counts: counts(row.counts_json),
@@ -123,9 +123,9 @@ export function readRuns(db: DatabaseSync): { lastRun: Run | null; lastCompleteR
   return { lastRun, lastCompleteRunAt: complete ? text(complete.finished_at) : null };
 }
 
-function read(db: DatabaseSync): Snapshot {
-  const targets = linkTargets(db);
-  const resolved = resolvedLinks(db);
+function read(db: DatabaseSync, { tracking, textKeys }: SnapshotRules): Snapshot {
+  const targets = linkTargets(db, tracking);
+  const resolved = resolvedLinks(db, tracking);
   const readable = (postId: string, value: unknown, quotedId: string | null = null): string =>
     expandLinks(String(value), postId, targets.get(postId) ?? NO_TARGETS, quotedId);
   const posts: Post[] = [];
@@ -142,7 +142,7 @@ function read(db: DatabaseSync): Snapshot {
     .all();
   for (const row of postRows) {
     const createdAt = text(row.created_at);
-    const quotedPost = quoted(parse(row.quoted_json));
+    const quotedPost = quoted(parse(row.quoted_json), textKeys);
     if (quotedPost) quotedPost.text = expandLinks(quotedPost.text, quotedPost.id ?? "", resolved);
     const post: Post = {
       id: String(row.id),
@@ -271,7 +271,7 @@ function read(db: DatabaseSync): Snapshot {
   const resourcePosts = new Map<number, string[]>();
   const linkRows = db
     .prepare(
-      `SELECT pl.post_id, l.title, l.final_url, l.host, l.resource_id
+      `SELECT pl.post_id, l.title, l.description, l.final_url, l.host, l.resource_id
        FROM post_links pl JOIN links l ON l.url = pl.link_url
        WHERE l.status = 'resolved' AND (l.title IS NOT NULL OR l.resource_id IS NOT NULL)
        ORDER BY pl.post_id, pl.position`,
@@ -283,7 +283,7 @@ function read(db: DatabaseSync): Snapshot {
     const title = text(row.title);
     if (title !== null && !post.linkedPages.some((page) => page.title === title)) {
       const url = text(row.final_url);
-      post.linkedPages.push({ title, url: usableTarget(url) ? withoutTracking(url) : null, host: text(row.host) });
+      post.linkedPages.push({ title, url: usableTarget(url) ? withoutTracking(url, tracking) : null, host: text(row.host), description: text(row.description) });
     }
     if (row.resource_id !== null) {
       const resourceId = Number(row.resource_id);
@@ -315,11 +315,13 @@ function read(db: DatabaseSync): Snapshot {
   };
 }
 
-export function readSnapshot(db: DatabaseSync): Snapshot {
-  if (db.isTransaction) return read(db);
+export type SnapshotRules = { tracking: RegExp; textKeys: readonly string[] };
+
+export function readSnapshot(db: DatabaseSync, rules: SnapshotRules): Snapshot {
+  if (db.isTransaction) return read(db, rules);
   db.exec("BEGIN");
   try {
-    return read(db);
+    return read(db, rules);
   } finally {
     db.exec("COMMIT");
   }

@@ -7,11 +7,11 @@ import { ChevronDown, ChevronUp, ExternalLink, Link2, Tags, Trash2, X } from "lu
 import { useRef, useState, useTransition } from "react";
 
 import { authorHue } from "@/lib/author-hues";
+import { formatDate, formatLikes } from "@/lib/format";
 import { withoutTrailingUrl } from "@/lib/post-links";
 import type { Area, Chip, Post, Topic } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
-import { formatDate, formatLikes } from "./format";
 import { focusRequestedMedia } from "./media-focus";
 import { LinkedPages, MediaGrid, PostText, Quoted } from "./post-body";
 import { CollectionMarks, postCardOpen, type PostDialogController, revealPostCard } from "./post-card";
@@ -47,8 +47,7 @@ function Steps({ previous, next, controller, className }: { previous: string | n
   const step = "disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent";
   return (
     <span className={`flex items-center ${className}`}>
-      <button
-        type="button"
+      <Button
         aria-label="Previous post"
         aria-keyshortcuts="k"
         title="Previous post (k)"
@@ -57,9 +56,8 @@ function Steps({ previous, next, controller, className }: { previous: string | n
         className={`${iconButton} ${step}`}
       >
         <ChevronUp aria-hidden="true" />
-      </button>
-      <button
-        type="button"
+      </Button>
+      <Button
         aria-label="Next post"
         aria-keyshortcuts="j"
         title="Next post (j)"
@@ -68,7 +66,7 @@ function Steps({ previous, next, controller, className }: { previous: string | n
         className={`${iconButton} ${step}`}
       >
         <ChevronDown aria-hidden="true" />
-      </button>
+      </Button>
     </span>
   );
 }
@@ -212,17 +210,16 @@ function PostLayer({
                   <AuthorAvatar handle={post.authorHandle} name={post.authorName} url={post.authorAvatarUrl} size="lg" />
                   <div className="min-w-0 flex-1">
                     <DialogTitle className="flex text-[17px] leading-tight font-bold" style={{ color: hue.fg }}>
-                      <button
-                        type="button"
+                      <Button
                         title={`Show posts by ${post.authorName}`}
                         onClick={() => {
                           onSelectAuthor(post.authorHandle);
                           root.close();
                         }}
-                        className="focus-ring pointer-events-auto relative max-w-full min-w-0 cursor-pointer rounded-[4px] border-0 bg-transparent p-0 text-left decoration-current/40 underline-offset-2 after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:underline"
+                        className="focus-ring pointer-events-auto relative h-auto max-w-full min-w-0 cursor-pointer rounded-[4px] border-0 bg-transparent p-0 text-left text-[length:inherit] font-[weight:inherit] text-inherit decoration-current/40 underline-offset-2 select-auto after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:underline"
                       >
                         <span className="block truncate">{post.authorName}</span>
-                      </button>
+                      </Button>
                     </DialogTitle>
                     <DialogDescription className="mt-0.5 flex min-w-0 gap-1 text-[13px] leading-tight whitespace-nowrap text-ink-muted">
                       <span className="min-w-0 truncate max-sm:hidden">@{post.authorHandle}</span>

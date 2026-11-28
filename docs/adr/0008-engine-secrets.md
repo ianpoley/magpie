@@ -51,13 +51,31 @@ MAGPIE_SECRET_BACKEND=file, for tests only: the OS secret store is never touched
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/config.ts#L311)
 
-### `packages/engine/src/secrets.ts`
+### `packages/engine/src/env-file.ts`
 
-#### 0008.8 `parseSecrets`
+#### 0008.8 `parseEnvFile`
 
-Reads `KEY=value` lines, with an optional `export` and optional quotes. Nothing is expanded or executed; lines in any other shape are ignored.
+Reads `KEY=value` lines, with an optional `export` and optional quotes. The parser expands and executes nothing, and it ignores a line in any other shape.
+
+The module is the one parser of env-style files. The file backend reads `secrets.env` through it, and the worker reads the owner's `settings.env`. It was named `secrets.ts` and sat beside the `secrets/` directory, though half of its use is settings.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/secrets.ts#L7-L10)
+
+### `packages/engine/src/secrets/formats.ts`
+
+#### 0008.22 `COOKIE_FORMAT`
+
+Cookie values are URL-safe tokens. Anything else, in particular a quote, backslash, space or newline, could break out of the `security -i` line.
+
+[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/secrets/store.ts#L42-L43)
+
+#### 0008.23 `API_KEY_FORMAT`
+
+Printable ASCII without quotes or backslashes, for the same reason.
+
+[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/secrets/store.ts#L46)
+
+The two formats live in this file alone. The secret store checks a value against them before it stores it. The web app's Connect X and Jev key actions check against the same two, through the `engineSecretFormats` loader, so that a bad value gets a message beside its field. Before, `apps/web/src/app/actions.ts` had its own copy of each pattern, and ADR 0013 had an entry for each copy. The file is new and not an addition to `secrets/store.ts`, because a web server that stays up across a pull already holds the old `store.ts` (ADR 0019.11).
 
 ### `packages/engine/src/secrets/backends.ts`
 
@@ -146,18 +164,6 @@ The X cookie pair, kept as one item so a reader never sees half of a reconnect.
 Defaults to Apple's `/usr/bin/security`, the binary the keychain items trust.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/secrets/store.ts#L36)
-
-#### 0008.22 `COOKIE`
-
-Cookie values are URL-safe tokens. Anything else, in particular a quote, backslash, space or newline, could break out of the `security -i` line.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/secrets/store.ts#L42-L43)
-
-#### 0008.23 `API_KEY`
-
-Printable ASCII without quotes or backslashes, for the same reason.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/secrets/store.ts#L46)
 
 #### 0008.24 `createSecretStore`
 

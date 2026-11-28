@@ -1,18 +1,19 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { DialogTrigger, type createDialogController } from "@ui-sdk/react/dialog";
 import { PopoverTrigger } from "@ui-sdk/react/popover";
 import { Bookmark, ExternalLink, Globe, Heart, Link2, Quote, Tags, Trash2 } from "lucide-react";
 import { useEffect, useRef, useTransition } from "react";
 
 import { authorHue } from "@/lib/author-hues";
+import { formatLikes, formatPostDate } from "@/lib/format";
 import { leadMedia, mediaKind, mediaNoun } from "@/lib/media";
 import { withoutTrailingUrl } from "@/lib/post-links";
-import { aroundHit, highlightRanges } from "@/lib/search";
+import { aroundHit, descriptionTerms, highlightRanges, pageForKeyword } from "@/lib/search";
 import type { Chip, Collection, Media, Post, Topic } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
-import { formatLikes, formatPostDate } from "./format";
 import { requestMediaFocus } from "./media-focus";
 import { MediaPreview } from "./media-preview";
 import { Marked, PostText, Thumb } from "./post-body";
@@ -112,9 +113,9 @@ export function PostActions({
         </PopoverTrigger>
       </Tip>
       <Tip label="Copy link">
-        <button type="button" aria-label="Copy link" onClick={() => onCopyLink(post)} className={`${iconButton} ${ACTION_HIT}`}>
+        <Button aria-label="Copy link" onClick={() => onCopyLink(post)} className={`${iconButton} ${ACTION_HIT}`}>
           <Link2 aria-hidden="true" />
-        </button>
+        </Button>
       </Tip>
       <Tip label="Open on X">
         <a href={post.url} target="_blank" rel="noreferrer" aria-label="Open on X" className={`${iconButton} ${ACTION_HIT}`}>
@@ -122,9 +123,9 @@ export function PostActions({
         </a>
       </Tip>
       <Tip label="Remove post">
-        <button type="button" aria-label="Remove post" disabled={removing} onClick={() => startRemoving(() => onRemove(post))} className={`${dangerIconButton} ${ACTION_HIT} ml-1.5`}>
+        <Button aria-label="Remove post" disabled={removing} onClick={() => startRemoving(() => onRemove(post))} className={`${dangerIconButton} ${ACTION_HIT} ml-1.5`}>
           <Trash2 aria-hidden="true" />
-        </button>
+        </Button>
       </Tip>
     </>
   );
@@ -193,15 +194,14 @@ export function TopicChips({
 
 export function AuthorButton({ post, keyword, onSelectAuthor, className = "" }: { post: Post; keyword: string; onSelectAuthor: (handle: string) => void; className?: string }) {
   return (
-    <button
-      type="button"
+    <Button
       aria-label={`Show posts by ${post.authorName}`}
       onClick={() => onSelectAuthor(post.authorHandle)}
-      className={`focus-ring pointer-events-auto relative min-w-0 cursor-pointer truncate rounded-[4px] border-0 bg-transparent p-0 text-left font-bold decoration-current/40 underline-offset-2 after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:underline ${className}`}
+      className={`focus-ring pointer-events-auto relative inline-block h-auto min-w-0 cursor-pointer truncate rounded-[4px] border-0 bg-transparent p-0 text-left font-bold decoration-current/40 underline-offset-2 select-auto after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:underline ${className}`}
       style={{ color: authorHue(post.authorHandle).fg }}
     >
       <Marked text={post.authorName} keyword={keyword} />
-    </button>
+    </Button>
   );
 }
 
@@ -228,8 +228,8 @@ export function MediaTrigger({ post, dialog, item, index, className, children }:
 export function PostCard(props: PostCardProps) {
   const { post, keyword, dialog } = props;
   const date = formatPostDate(post.createdAt, props.bandYear);
-  const page = post.linkedPages[0] ?? null;
-  const text = withoutTrailingUrl(post.text, page?.url ?? null).replace(/\n\s*\n+/g, "\n");
+  const page = pageForKeyword(post.linkedPages, keyword);
+  const text = withoutTrailingUrl(post.text, post.linkedPages[0]?.url ?? null).replace(/\n\s*\n+/g, "\n");
   const textId = `post-text-${post.id}`;
   const lead = leadMedia(post);
   const minis = lead ? lead.media.slice(1, 4) : [];
@@ -256,7 +256,7 @@ export function PostCard(props: PostCardProps) {
             <AuthorAvatar handle={post.authorHandle} name={post.authorName} url={post.authorAvatarUrl} size="list" />
             <div className="min-w-0 flex-1">
               <p className="flex text-[15px] leading-tight">
-                <AuthorButton post={post} keyword={keyword} onSelectAuthor={props.onSelectAuthor} className="max-w-full" />
+                <AuthorButton post={post} keyword={keyword} onSelectAuthor={props.onSelectAuthor} className="max-w-full text-[length:inherit]" />
               </p>
               <p className="mt-0.5 flex min-w-0 gap-x-1 text-[13px] leading-tight whitespace-nowrap text-ink-muted max-sm:flex-col">
                 <span className={`min-w-0 truncate ${highlightRanges(post.authorHandle, keyword).length > 0 ? "" : "max-sm:hidden"}`}>
@@ -302,7 +302,13 @@ export function PostCard(props: PostCardProps) {
                   <span className="min-w-0 truncate font-semibold text-ink">
                     <Marked text={page.title} keyword={keyword} />
                   </span>
-                  {page.host ? <span className="shrink-0 text-ink-muted">{page.host}</span> : null}
+                  {page.description && descriptionTerms(page, keyword) ? (
+                    <span className="min-w-0 truncate text-ink-muted">
+                      <Marked text={aroundHit(page.description.replace(/\s+/g, " "), descriptionTerms(page, keyword), 12, 12)} keyword={keyword} />
+                    </span>
+                  ) : page.host ? (
+                    <span className="shrink-0 text-ink-muted">{page.host}</span>
+                  ) : null}
                   {post.linkedPages.length > 1 ? <span className="shrink-0 text-[12px] text-ink-muted tabular-nums">+{post.linkedPages.length - 1}</span> : null}
                 </p>
               ) : null}

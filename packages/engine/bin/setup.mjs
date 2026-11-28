@@ -7,30 +7,19 @@ import { basename, delimiter, dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
+import { UnreadableRange, compareVersions, inRange as readableInRange } from '../src/node-range.ts';
+
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 const SETUP_WAIT_MS = 20 * 60_000;
 const SETUP_POLL_MS = 2_000;
 
-const parts = (version) => version.replace(/^v/, '').split('.').map(Number);
-
-function compare(a, b) {
-  for (let i = 0; i < 3; i++) {
-    const diff = (a[i] ?? 0) - (b[i] ?? 0);
-    if (diff !== 0) return diff;
-  }
-  return 0;
-}
-
 export function inRange(version, range) {
-  const have = parts(version);
-  return range
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((comparator) => {
-      const [, op, want] = /^(>=|<=|>|<|=)?(.+)$/.exec(comparator);
-      const diff = compare(have, parts(want));
-      return { '>=': diff >= 0, '<=': diff <= 0, '>': diff > 0, '<': diff < 0, '=': diff === 0, undefined: diff === 0 }[op];
-    });
+  try {
+    return readableInRange(version, range);
+  } catch (error) {
+    if (error instanceof UnreadableRange) return false;
+    throw error;
+  }
 }
 
 const versionDirs = (dir, suffix) => {
@@ -61,7 +50,7 @@ export function pickNode(candidates, versionOf, range) {
   const found = candidates.map((path) => ({ path, version: versionOf(path) })).filter((node) => node.version !== null);
   const first = found[0] ?? null;
   if (first && inRange(first.version, range)) return { chosen: first, first };
-  const rest = found.filter((node) => inRange(node.version, range)).sort((a, b) => compare(parts(b.version), parts(a.version)));
+  const rest = found.filter((node) => inRange(node.version, range)).sort((a, b) => compareVersions(b.version, a.version));
   return { chosen: rest[0] ?? null, first };
 }
 

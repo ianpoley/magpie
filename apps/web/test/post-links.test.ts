@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { TRACKING_PARAM } from "../../../packages/engine/src/links/tracking.ts";
 import { displayUrl, expandLinks, postAddress, shortenUrls, trimUrl, usableTarget, withoutTracking } from "../src/lib/post-links.ts";
 
 const targets = new Map([
@@ -57,10 +58,22 @@ test("a link to the post it quotes is dropped, like X does, but a link to anothe
 });
 
 test("tracking parameters are taken off an address, and nothing else is", () => {
-  assert.equal(withoutTracking("https://blog.example.com/post/?utm_source=twitter&utm_medium=social"), "https://blog.example.com/post/");
-  assert.equal(withoutTracking("https://example.com/a?id=4&utm_campaign=x"), "https://example.com/a?id=4");
-  assert.equal(withoutTracking("https://example.com/a?id=4"), "https://example.com/a?id=4");
-  assert.equal(withoutTracking("not a url"), "not a url");
+  assert.equal(withoutTracking("https://blog.example.com/post/?utm_source=twitter&utm_medium=social", TRACKING_PARAM), "https://blog.example.com/post/");
+  assert.equal(withoutTracking("https://example.com/a?id=4&utm_campaign=x", TRACKING_PARAM), "https://example.com/a?id=4");
+  assert.equal(withoutTracking("https://example.com/a?id=4", TRACKING_PARAM), "https://example.com/a?id=4");
+  assert.equal(withoutTracking("https://example.com/watch?v=7&si=abc&ref=home", TRACKING_PARAM), "https://example.com/watch?v=7");
+  assert.equal(withoutTracking("not a url", TRACKING_PARAM), "not a url");
+  const page = (name: string) => `https://example.com/page?${name}=1&keep=2`;
+  const stripped = ["utm_source", "utm_a-b", "UTM_Source", "fbclid", "gclid", "gclsrc", "dclid", "msclkid", "mc_cid", "mc_eid", "igshid", "si", "ref", "ref_src", "ref_url"];
+  const kept = ["utm_", "refs", "sid", "keep", "id"];
+  assert.deepEqual(
+    stripped.filter((name) => withoutTracking(page(name), TRACKING_PARAM) !== "https://example.com/page?keep=2"),
+    [],
+  );
+  assert.deepEqual(
+    kept.filter((name) => withoutTracking(page(name), TRACKING_PARAM) !== page(name)),
+    [],
+  );
 });
 
 test("a closing bracket that belongs to the address is kept, and one that closes the sentence is dropped", () => {

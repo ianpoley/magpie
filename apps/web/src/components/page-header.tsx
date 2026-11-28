@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { Input, InputClear, InputGroup } from "@ui-sdk/react/input";
 import { Menu, MenuContent, MenuItemIndicator, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "@ui-sdk/react/menu";
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
@@ -9,9 +10,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { MAX_QUERY_CHARS, type AskState } from "@/lib/ask";
 import { DEFAULT_FILTER } from "@/lib/filter";
+import type { LinkedView } from "@/lib/filter-url";
+import { formatCount, plural } from "@/lib/format";
 import type { Area, FilterState, Post, Sort, TimeRange, Topic } from "@/lib/types";
 
-import { formatCount, plural } from "./format";
 import { BAND_H } from "./list-scroll";
 import type { PostLayout } from "./post-layout";
 import { Announce, FindLine, KBD, RunAgain, RunLine, SearchProgress } from "./search-status";
@@ -19,7 +21,6 @@ import { menuContent, menuItem } from "./styles";
 import { Tip } from "./tip";
 
 export type SearchMode = "search" | "find" | "ask";
-export type View = "posts" | "resources";
 
 export const SEARCH_INPUT_ID = "post-search";
 
@@ -38,15 +39,15 @@ const SORTS: { value: Sort; label: string }[] = [
 ];
 
 const TOOL =
-  "focus-ring pressable relative inline-flex h-9 shrink-0 cursor-pointer touch-manipulation items-center gap-1.5 rounded-full border-0 bg-transparent px-2.5 text-[13px] font-medium text-ink before:absolute before:inset-x-0 before:-inset-y-1 hover:bg-[color-mix(in_oklch,var(--color-ink)_6%,transparent)] " +
+  "focus-ring pressable relative inline-flex h-9 shrink-0 cursor-pointer touch-manipulation items-center gap-1.5 rounded-full border-0 bg-transparent px-2.5 text-[13px] font-medium text-ink before:absolute before:inset-x-0 before:-inset-y-1 hover:bg-control-hover " +
   "[&>svg]:size-3.5 [&>svg]:text-ink-muted data-changed:bg-primary-soft data-changed:text-primary-text data-changed:[&>svg]:text-primary-text " +
   "data-pressed:bg-primary-soft data-pressed:text-primary-text data-pressed:[&>svg]:text-primary-text";
 
 const CHIP =
-  "group focus-ring pressable relative inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-[color-mix(in_oklch,var(--color-ink)_16%,transparent)] bg-transparent pr-1.5 pl-2.5 text-[13px] font-semibold text-ink before:absolute before:inset-x-0 before:-inset-y-2 hover:bg-[color-mix(in_oklch,var(--color-ink)_6%,transparent)]";
+  "group focus-ring pressable relative inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-rule bg-transparent pr-1.5 pl-2.5 text-[13px] font-semibold text-ink before:absolute before:inset-x-0 before:-inset-y-2 hover:bg-control-hover";
 
 const FIELD =
-  "group flex h-10 w-full min-w-0 items-center gap-2 rounded-full border border-[color-mix(in_oklch,var(--color-ink)_14%,transparent)] bg-[color-mix(in_oklab,var(--color-surface)_72%,transparent)] pr-1 pl-3.5 pointer-coarse:h-11 " +
+  "group flex h-10 w-full min-w-0 items-center gap-2 rounded-full border border-rule-soft bg-[color-mix(in_oklab,var(--color-surface)_72%,transparent)] pr-1 pl-3.5 pointer-coarse:h-11 " +
   "transition-[border-color,box-shadow] duration-150 ease-out has-[input:focus-visible]:border-primary has-[input:focus-visible]:shadow-[0_0_0_1px_var(--color-primary)]";
 
 const CLEAR =
@@ -82,8 +83,8 @@ export type PageHeaderProps = {
   onMediaOnly: (mediaOnly: boolean) => void;
   layout: PostLayout;
   onLayout: (layout: PostLayout) => void;
-  view: View;
-  onView: (view: View) => void;
+  view: LinkedView;
+  onView: (view: LinkedView) => void;
   posts: Post[];
   bookmarked: number;
   liked: number;
@@ -183,7 +184,7 @@ function announcement(h: PageHeaderProps): string {
 function Switches({ h }: { h: PageHeaderProps }) {
   return (
     <div className="ml-auto flex shrink-0 items-center gap-3">
-      <SegmentedControl aria-label="View" value={h.view} onValueChange={(next) => next && h.onView(next as View)} className="shrink-0 gap-2 border-0 bg-transparent p-0">
+      <SegmentedControl aria-label="View" value={h.view} onValueChange={(next) => next && h.onView(next as LinkedView)} className="shrink-0 gap-2 border-0 bg-transparent p-0">
         <SegmentedControlIndicator className="rounded-none bg-transparent bg-none shadow-[inset_0_-2px_0_var(--color-ink)]" />
         <SegmentedControlItem value="posts" className={TAB}>
           Posts
@@ -194,7 +195,7 @@ function Switches({ h }: { h: PageHeaderProps }) {
       </SegmentedControl>
       {h.view === "posts" ? (
         <>
-          <span aria-hidden="true" className="h-4 w-px bg-[color-mix(in_oklch,var(--color-ink)_14%,transparent)]" />
+          <span aria-hidden="true" className="h-4 w-px bg-rule-soft" />
           <SegmentedControl aria-label="Layout" value={h.layout} onValueChange={(next) => next && h.onLayout(next as PostLayout)} className="shrink-0 border-0 bg-transparent p-0">
             <SegmentedControlIndicator className="bg-[color-mix(in_oklch,var(--color-ink)_8%,transparent)] bg-none shadow-none" />
             <Tip label="Cards">
@@ -407,9 +408,9 @@ export function PageHeader(h: PageHeaderProps) {
               Media
             </Toggle>
             <Tip label="Surprise me">
-              <button type="button" onClick={h.onSurprise} disabled={!h.canSurprise} aria-label="Surprise me: open a random post" className={`${TOOL} w-9 justify-center px-0 pointer-coarse:w-11 disabled:cursor-default disabled:opacity-50 [&>svg]:size-4 [&>svg]:text-ink`}>
+              <Button onClick={h.onSurprise} disabled={!h.canSurprise} aria-label="Surprise me: open a random post" className={`${TOOL} w-9 justify-center px-0 pointer-coarse:w-11 disabled:cursor-default disabled:opacity-50 [&>svg]:size-4 [&>svg]:text-ink`}>
                 <Shuffle aria-hidden="true" />
-              </button>
+              </Button>
             </Tip>
           </div>
         </div>
@@ -441,19 +442,19 @@ export function PageHeader(h: PageHeaderProps) {
                   <ul aria-label="Active filters" className="flex min-w-0 flex-wrap items-center gap-1.5">
                     {filterPills.map(({ key, icon: Icon, kind, label, onRemove }) => (
                       <li key={key} className="flex min-w-0">
-                        <button type="button" onClick={onRemove} aria-label={`Remove ${kind} ${label}`} className={CHIP}>
+                        <Button onClick={onRemove} aria-label={`Remove ${kind} ${label}`} className={CHIP}>
                           <Icon className="size-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
                           <span className="truncate">{label}</span>
                           <X className="size-3.5 shrink-0 opacity-60 group-hover:opacity-100" aria-hidden="true" />
-                        </button>
+                        </Button>
                       </li>
                     ))}
                   </ul>
                 ) : null}
                 {filterPills.length > 1 ? (
-                  <button type="button" onClick={h.onClearPills} className="focus-ring pressable relative h-7 shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-2 text-[13px] font-semibold text-ink-muted before:absolute before:inset-x-0 before:-inset-y-2 hover:text-ink">
+                  <Button onClick={h.onClearPills} className="focus-ring pressable relative h-7 shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-2 text-[13px] font-semibold text-ink-muted before:absolute before:inset-x-0 before:-inset-y-2 hover:text-ink">
                     Clear all
-                  </button>
+                  </Button>
                 ) : null}
               </div>
             ) : null}

@@ -4,13 +4,13 @@ import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTri
 import { DialogTrigger } from "@ui-sdk/react/dialog";
 import { ChevronDown, ExternalLink, FileText, GitBranch, Package, Play, type LucideIcon } from "lucide-react";
 
+import { formatCount, formatDate, plural } from "@/lib/format";
 import { shortenUrls } from "@/lib/post-links";
 import { resourceName, videoStill } from "@/lib/resources";
 import type { Post, ResourceGroup } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
 import { FadeImg } from "./fade-img";
-import { formatCount, formatDate, plural } from "./format";
 import type { PostDialogController } from "./post-card";
 import { iconButton } from "./styles";
 import { Tip } from "./tip";
@@ -61,7 +61,7 @@ export function ResourcesView({ groups, dialog }: { groups: ResourceGroup[]; dia
                   {still ? (
                     <span className="relative block h-9 w-16 shrink-0 overflow-hidden rounded-[8px] bg-sunken">
                       <FadeImg src={still} className="img-outline size-full rounded-[inherit] object-cover" />
-                      <span className="absolute right-1 bottom-1 flex size-4 items-center justify-center rounded-full bg-[color-mix(in_oklch,var(--color-ink)_62%,transparent)] text-surface">
+                      <span className="absolute right-1 bottom-1 flex size-4 items-center justify-center rounded-full bg-scrim text-surface">
                         <Play className="size-2 translate-x-px fill-current" aria-hidden="true" />
                       </span>
                     </span>

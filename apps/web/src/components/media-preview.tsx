@@ -7,6 +7,8 @@ import { playableMedia } from "@/app/actions";
 import { mediaKind } from "@/lib/media";
 import type { Media, PlayableMedia, Post } from "@/lib/types";
 
+import { prefersReducedMotion } from "./reduced-motion";
+
 const HOVER_DELAY = 350;
 const EXIT = 140;
 const MAX_WIDTH = 640;
@@ -128,7 +130,7 @@ export function MediaPreview({ post, item, children }: { post: Post; item: Media
       if (!node) return;
       const img = node.querySelector("img");
       const ratio = img?.naturalWidth ? img.naturalWidth / img.naturalHeight : 1;
-      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const still = prefersReducedMotion();
       setShown({ thumb: node.getBoundingClientRect(), ratio, video: null, still });
       requestAnimationFrame(() => requestAnimationFrame(() => setOpen(true)));
       void video?.then((found) => found && setShown((current) => current && { ...current, video: found }));

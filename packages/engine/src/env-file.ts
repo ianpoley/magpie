@@ -1,19 +1,17 @@
 import { readFileSync } from 'node:fs';
 
-import { paths } from './config.ts';
-
 const LINE = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(?:"([^"]*)"|'([^']*)'|([^\s#]*))\s*(?:#.*)?$/;
 
-export function parseSecrets(text: string): Record<string, string> {
-  const secrets: Record<string, string> = {};
+export function parseEnvFile(text: string): Record<string, string> {
+  const values: Record<string, string> = {};
   for (const line of text.split(/\r?\n/)) {
     const match = LINE.exec(line);
-    if (match) secrets[match[1]] = match[2] ?? match[3] ?? match[4];
+    if (match) values[match[1]] = match[2] ?? match[3] ?? match[4];
   }
-  return secrets;
+  return values;
 }
 
-export function readSecrets(path: string = paths().secrets): Record<string, string> {
+export function readEnvFile(path: string): Record<string, string> {
   let text: string;
   try {
     text = readFileSync(path, 'utf8');
@@ -21,5 +19,5 @@ export function readSecrets(path: string = paths().secrets): Record<string, stri
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {};
     throw error;
   }
-  return parseSecrets(text);
+  return parseEnvFile(text);
 }

@@ -3,7 +3,7 @@ import type { Store } from '../store/db.ts';
 
 export const ATTEMPT_KIND = { newTopic: 'new_topic', split: 'split' } as const;
 
-export type NewTopicTrigger = {
+type NewTopicTrigger = {
   fire: boolean;
   eligible: string[];
   shown: string[];

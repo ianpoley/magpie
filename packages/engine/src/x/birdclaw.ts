@@ -7,7 +7,7 @@ import { dirname } from 'node:path';
 import { X_SYNC, paths, xTools } from '../config.ts';
 import type { XTool } from '../config.ts';
 import type { XSession } from '../secrets/store.ts';
-import { MESSAGE_MAX_CHARS, errorText } from '../util.ts';
+import { MESSAGE_MAX_CHARS, errorText, isRecord } from '../util.ts';
 
 export type Collection = 'bookmarks' | 'likes';
 export type SyncMode = 'backfill' | 'incremental';
@@ -17,9 +17,9 @@ export type WhoamiResult =
   | { ok: true; handle: string | null }
   | { ok: false; reason: 'missing_cookies' | 'rejected' | 'transient'; message: string };
 
-export type RunFailure = { ok: false; reason: 'missing_cookies' | 'timeout' | 'exit' | 'output'; message: string };
-export type SyncResult = { ok: true } | RunFailure;
-export type ExportResult = { ok: true; kept: number; dropped: number } | RunFailure;
+type RunFailure = { ok: false; reason: 'missing_cookies' | 'timeout' | 'exit' | 'output'; message: string };
+type SyncResult = { ok: true } | RunFailure;
+type ExportResult = { ok: true; kept: number; dropped: number } | RunFailure;
 
 export interface XAdapter {
   whoami(session: Cookies): Promise<WhoamiResult>;
@@ -53,14 +53,12 @@ function clean(text: string, pair: XSession): string {
 const missingCookies = { ok: false, reason: 'missing_cookies', message: 'Both X cookies (auth_token and ct0) are needed.' } as const;
 
 export type PlayableMedia = { thumbUrl: string; videoUrl: string; kind: 'video' | 'gif'; durationMs: number | null };
-export type PlayableResult = { ok: true; media: PlayableMedia[] } | RunFailure;
+type PlayableResult = { ok: true; media: PlayableMedia[] } | RunFailure;
 
 export type Birdclaw = XAdapter & {
   killActive(): void;
   playableMedia(session: Cookies, tweetId: string): Promise<PlayableResult>;
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
 function videoHostUrl(value: unknown): string | null {
   if (typeof value !== 'string') return null;

@@ -1,7 +1,7 @@
-import type { Run, SyncState } from "../lib/types.ts";
 import { relativeTime, timeUntil } from "./format.ts";
+import type { Run, StageName, SyncState } from "./types.ts";
 
-const STAGE_NAMES: Record<string, string> = {
+const STAGE_NAMES: Record<StageName, string> = {
   x_auth: "X sign-in check",
   x_bookmarks: "Bookmarks from X",
   x_likes: "Likes from X",
@@ -15,7 +15,7 @@ const STAGE_NAMES: Record<string, string> = {
   retag: "Re-tagging",
 };
 
-const DOING_AFTER: Record<string, string> = {
+const DOING_AFTER: Record<StageName, string> = {
   x_auth: "Syncing bookmarks from X",
   x_bookmarks: "Syncing likes from X",
   x_likes: "Exporting from Birdclaw",

@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { ClaudeAdapter } from '../src/claude/cli.ts';
-import { runDiscovery } from '../src/claude/discovery.ts';
 import { tagPosts } from '../src/jev/tagger.ts';
 import type { Store } from '../src/store/db.ts';
 import {
@@ -10,7 +8,6 @@ import {
   addPostTopic,
   deleteArea,
   deleteTopic,
-  listUndo,
   mergeTopics,
   pinQuery,
   purgeRemoved,
@@ -21,8 +18,6 @@ import {
   restorePost,
   setAreaHidden,
   setTopicHidden,
-  undoChange,
-  unpin,
 } from '../src/store/edits.ts';
 import { fakeJev, seedArea, seedOverride, seedPost, seedScore, seedTopic, tempStore } from './fixtures/corpus.ts';
 
@@ -73,8 +68,6 @@ test('invalid edits throw a typed error and change nothing', (t) => {
   throwsCode(() => mergeTopics(db, topic, gone), 'not_active');
   throwsCode(() => addPostTopic(db, 'missing', topic), 'unknown_post');
   throwsCode(() => addPostTopic(db, 'p1', gone), 'not_active');
-  throwsCode(() => unpin(db, topic), 'not_pinned');
-  throwsCode(() => listUndo(db, 999), 'unknown_change');
 
   assert.equal(topicRow(db, topic)?.name, 'Evals');
   assert.equal(topicRow(db, topic)?.locked, 0);
@@ -259,25 +252,16 @@ test('pinning rejects an empty query, an unknown post, or a probability outside 
   assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM areas`).get()?.n, 0);
 });
 
-test('unpinning removes the pinned topic and its scores and leaves no tombstone', (t) => {
+test('deleting a pinned topic removes it and its scores and leaves no tombstone', (t) => {
   const { db } = tempStore(t);
   seedPost(db, 'p1');
   const { topicId } = pinQuery(db, { query: 'local-first sync', scores: [{ postId: 'p1', probability: 0.9 }] });
 
-  unpin(db, topicId);
+  deleteTopic(db, topicId);
 
   assert.equal(topicRow(db, topicId), undefined);
   assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM scores`).get()?.n, 0);
   assert.deepEqual(unfiled(db), ['p1']);
-});
-
-test('deleting a pinned topic unpins it', (t) => {
-  const { db } = tempStore(t);
-  const { topicId } = pinQuery(db, { query: 'local-first sync', scores: [] });
-
-  deleteTopic(db, topicId);
-
-  assert.equal(topicRow(db, topicId), undefined);
 });
 
 test('the Pinned area cannot be renamed, hidden, or deleted', (t) => {
@@ -287,28 +271,6 @@ test('the Pinned area cannot be renamed, hidden, or deleted', (t) => {
   throwsCode(() => renameArea(db, areaId, 'Mine'), 'system_area');
   throwsCode(() => setAreaHidden(db, areaId, true), 'system_area');
   throwsCode(() => deleteArea(db, areaId), 'system_area');
-});
-
-test('the first discovery pass writes one log entry that offers no undo', async (t) => {
-  const { db } = tempStore(t);
-  seedPost(db, 'p1');
-  const replies = [
-    { topics: [{ name: 'Evals', area: 'AI', definition: 'Posts about evals.' }] },
-    { areas: [{ name: 'AI', topics: [{ name: 'Evals', definition: 'Posts about evals.' }] }] },
-  ];
-  const claude: ClaudeAdapter = {
-    send: async () => ({ ok: true, value: replies.shift(), session: null }),
-  };
-
-  const result = await runDiscovery(db, { focus: { mode: 'all', focus: '' }, claude });
-  assert.equal(result.status, 'created');
-
-  const changes = db.prepare(`SELECT id FROM changes`).all();
-  assert.equal(changes.length, 1);
-  const changeId = Number(changes[0].id);
-  throwsCode(() => listUndo(db, changeId), 'not_undoable');
-  throwsCode(() => undoChange(db, changeId), 'not_undoable');
-  assert.equal(db.prepare(`SELECT COUNT(*) AS n FROM topics WHERE state = 'active'`).get()?.n, 1);
 });
 
 test('removing a post takes it out of every topic and restoring it returns it with its topics and fixes, with no model call', (t) => {

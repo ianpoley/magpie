@@ -7,13 +7,13 @@ import type { JevClient } from './client.ts';
 import { hasSomethingToJudge, readPostContent, taggingRequest, topicQuestionId } from './questions.ts';
 import type { TopicDefinition } from './questions.ts';
 
-export type TagDeps = {
+type TagDeps = {
   jev: JevClient;
   now?: () => Date;
   concurrency?: number;
 };
 
-export type ScorePair = { postId: string; topicId: number };
+type ScorePair = { postId: string; topicId: number };
 
 export type TagResult = {
   posts: number;

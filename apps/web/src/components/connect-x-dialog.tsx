@@ -9,16 +9,18 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@ui-sdk/react/alert-dialog";
+import { Button } from "@ui-sdk/react/button";
 import { createDialogController, Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@ui-sdk/react/dialog";
 import { CircleCheck } from "lucide-react";
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { connectX, disconnectX } from "@/app/actions";
 import type { ActionErrorCode, FormField } from "@/lib/types";
 
 import { SecretField } from "./secret-field";
 import type { SyncController } from "./sync-status";
-import { alertBackdrop, alertContent, dangerAnswer, dialogContent, primaryAnswer, quietAnswer } from "./styles";
+import { alertBackdrop, alertBody, alertContent, dangerAnswer, dialogContent, inlineError, primaryAnswer, quietAnswer } from "./styles";
+import { useActionForm } from "./use-action-form";
 
 export const createConnectXController = () => createDialogController();
 export type ConnectXController = ReturnType<typeof createConnectXController>;
@@ -47,9 +49,8 @@ const fieldOf = (failure: Failure | null): "auth_token" | "ct0" | null =>
 function ConnectForm({ sync, onDone }: { sync: SyncController; onDone: () => void }) {
   const [authToken, setAuthToken] = useState("");
   const [ct0, setCt0] = useState("");
-  const [failure, setFailure] = useState<Failure | null>(null);
+  const { failure, pending: checking, run } = useActionForm<Failure>(({ code, message, field }) => ({ code, message, field }), { code: "failed", message: "" });
   const [connectedAs, setConnectedAs] = useState<string | null>(null);
-  const [checking, startChecking] = useTransition();
   const { connection, handle, secretBackend } = sync.state;
   const replacing = connection !== "not_connected";
   const success = useRef<HTMLDivElement>(null);
@@ -63,20 +64,13 @@ function ConnectForm({ sync, onDone }: { sync: SyncController; onDone: () => voi
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setFailure(null);
-    startChecking(async () => {
-      try {
-        const result = await connectX(authToken, ct0);
-        if (!result.ok) {
-          setFailure({ code: result.code, message: result.message, field: result.field });
-          return;
-        }
+    run(
+      () => connectX(authToken, ct0),
+      (result) => {
         sync.update(result.sync);
         setConnectedAs(result.handle ? `Connected as @${result.handle}` : "Connected");
-      } catch {
-        setFailure({ code: "failed", message: "" });
-      }
-    });
+      },
+    );
   };
 
   if (connectedAs !== null) {
@@ -108,7 +102,7 @@ function ConnectForm({ sync, onDone }: { sync: SyncController; onDone: () => voi
         <SecretField name="ct0" value={ct0} onChange={setCt0} error={field === "ct0" ? failure?.message ?? null : null} />
       </fieldset>
       {formError ? (
-        <p role="alert" className="text-[13px] leading-snug text-like-text">
+        <p role="alert" className={inlineError}>
           {formError}
         </p>
       ) : null}
@@ -117,9 +111,9 @@ function ConnectForm({ sync, onDone }: { sync: SyncController; onDone: () => voi
         <DialogClose type="button" className={`${quietAnswer} ml-auto`}>
           Cancel
         </DialogClose>
-        <button type="submit" disabled={checking || authToken === "" || ct0 === ""} className={primaryAnswer}>
+        <Button type="submit" disabled={checking || authToken === "" || ct0 === ""} className={`${primaryAnswer} whitespace-normal`}>
           {checking ? "Checking with X…" : replacing ? "Replace" : "Connect"}
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -132,7 +126,7 @@ function DisconnectButton({ sync, onDone }: { sync: SyncController; onDone: () =
       <AlertDialogBackdrop className={alertBackdrop} />
       <AlertDialogContent className={alertContent}>
         <AlertDialogTitle className="text-display text-[20px]">Disconnect X?</AlertDialogTitle>
-        <AlertDialogDescription className="mt-2 text-[14px] leading-[1.55] text-pretty text-ink-muted">
+        <AlertDialogDescription className={alertBody}>
           The saved cookies are deleted from this machine and syncing stops. Magpie goes back to its setup screen. Posts already synced stay on this machine and show again once X is connected.
         </AlertDialogDescription>
         <p className="mt-2 text-[13px] leading-[1.55] text-pretty text-ink-muted">
@@ -149,12 +143,13 @@ function DisconnectButton({ sync, onDone }: { sync: SyncController; onDone: () =
           render={(props, state) => (
             <div className="mt-5 flex flex-col gap-3">
               {state.error instanceof Error ? (
-                <p role="alert" className="text-[13px] leading-snug text-like-text">
+                <p role="alert" className={inlineError}>
                   {state.error.message}
                 </p>
               ) : null}
               <div className="flex justify-end gap-2">
                 <AlertDialogClose className={quietAnswer}>Cancel</AlertDialogClose>
+                {/* eslint-disable-next-line no-restricted-syntax */}
                 <button {...props} className={dangerAnswer}>
                   {state.pending ? "Disconnecting…" : "Disconnect"}
                 </button>

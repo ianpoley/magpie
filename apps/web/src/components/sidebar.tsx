@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { DialogTrigger } from "@ui-sdk/react/dialog";
 import { Input, InputClear, InputGroup } from "@ui-sdk/react/input";
 import { ScrollArea, ScrollAreaContent, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport } from "@ui-sdk/react/scroll-area";
@@ -8,18 +9,19 @@ import { Toggle, ToggleIcon } from "@ui-sdk/react/toggle";
 import { Bookmark, Eye, Heart, Layers, Search, Settings, Tags, Trash2, X, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import { formatCount } from "@/lib/format";
 import type { AuthorCount, Collection, FilterState, Post, Snapshot } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
 import type { CategoryEdits } from "./category-menu";
 import { CategoryTree } from "./category-tree";
-import { formatCount } from "./format";
 import { MagpieMark } from "./magpie";
 import { SidebarSection } from "./sidebar-section";
 import type { RemovedPostsController } from "./removed-posts";
 import type { ConnectXController } from "./connect-x-dialog";
 import type { SettingsController } from "./settings-dialog";
-import { SIDE_FOOTER_ROW, SyncStatus, type SyncController } from "./sync-status";
+import { sideFooterRow } from "./styles";
+import { SyncStatus, type SyncController } from "./sync-status";
 import { UpdateNotice } from "./update-notice";
 
 const COLLECTIONS: { value: Collection; label: string; icon: LucideIcon }[] = [
@@ -208,16 +210,15 @@ export function Sidebar({
                     const active = filter.author?.toLowerCase() === author.handle.toLowerCase();
                     return (
                       <li key={author.handle}>
-                        <button
-                          type="button"
+                        <Button
                           aria-pressed={active}
                           onClick={() => onToggleAuthor(author.handle)}
                           className={`${SIDE_ROW} ${active ? "bg-side-wash font-semibold" : "bg-transparent font-medium hover:bg-side-hover"}`}
                         >
                           <AuthorAvatar handle={author.handle} name={author.name} url={author.avatarUrl} size="sm" ring={false} />
-                          <span className="min-w-0 truncate">{author.name}</span>
+                          <span className="min-w-0 truncate after:content-none">{author.name}</span>
                           <span className={`ml-auto shrink-0 text-[12px] font-medium tabular-nums ${active ? "text-side-ink" : "text-side-muted"}`}>{formatCount(author.count)}</span>
-                        </button>
+                        </Button>
                       </li>
                     );
                   })}
@@ -234,7 +235,7 @@ export function Sidebar({
       <div className="flex flex-col gap-0.5 border-t border-[color-mix(in_oklch,var(--color-side-ink)_12%,transparent)] px-3 pt-2 pb-3">
         <UpdateNotice />
         <SyncStatus sync={sync} connectX={connectX} />
-        <DialogTrigger controller={settings} aria-keyshortcuts="Meta+, Control+," className={SIDE_FOOTER_ROW}>
+        <DialogTrigger controller={settings} aria-keyshortcuts="Meta+, Control+," className={sideFooterRow}>
           <Settings className="size-4 shrink-0 text-side-muted" aria-hidden="true" />
           Settings
           {settingsAttention ? (

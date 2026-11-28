@@ -1,6 +1,4 @@
-import { confidentPostIds } from '../evolve/tombstones.ts';
-import { reverseChanges, undoChain } from '../evolve/undo.ts';
-import type { LoggedChange } from '../evolve/undo.ts';
+import { confidentPostIds } from './confident-posts.ts';
 import { transaction } from './db.ts';
 import type { Store } from './db.ts';
 
@@ -8,16 +6,12 @@ export type EditErrorCode =
   | 'unknown_topic'
   | 'unknown_area'
   | 'unknown_post'
-  | 'unknown_change'
   | 'not_active'
   | 'invalid_name'
   | 'invalid_score'
   | 'merge_into_self'
   | 'pinned_target'
-  | 'not_pinned'
   | 'system_area'
-  | 'not_undoable'
-  | 'already_undone'
   | 'purged';
 
 export class EditError extends Error {
@@ -30,10 +24,9 @@ export class EditError extends Error {
   }
 }
 
-export const PINNED_AREA_NAME = 'Pinned';
+const PINNED_AREA_NAME = 'Pinned';
 
-export type PinScore = { postId: string; probability: number };
-export type UndoResult = { changeId: number; undone: LoggedChange[] };
+type PinScore = { postId: string; probability: number };
 
 const timestamp = (): string => new Date().toISOString();
 
@@ -193,7 +186,7 @@ export function removePost(db: Store, postId: string): { postId: string } {
   });
 }
 
-export const REMOVED_PURGED_THROUGH = 'removed_purged_through';
+const REMOVED_PURGED_THROUGH = 'removed_purged_through';
 
 export function restorePost(db: Store, postId: string): { postId: string } {
   return transaction(db, () => {
@@ -259,35 +252,5 @@ export function pinQuery(
     );
     for (const { postId, probability } of pin.scores) write.run(postId, topicId, probability, now);
     return { topicId, areaId };
-  });
-}
-
-export function unpin(db: Store, topicId: number): { topicId: number } {
-  return transaction(db, () => {
-    const topic = activeTopic(db, topicId);
-    if (topic.kind !== 'pinned') throw new EditError('not_pinned', `Topic ${topicId} is not a pinned search.`);
-    removePinned(db, topicId);
-    return { topicId };
-  });
-}
-
-function undoableChain(db: Store, changeId: number): LoggedChange[] {
-  const change = db.prepare(`SELECT source, undoable, undone_at FROM changes WHERE id = ?`).get(changeId);
-  if (!change) throw new EditError('unknown_change', `Change ${changeId} does not exist.`);
-  if (change.undone_at !== null) throw new EditError('already_undone', `Change ${changeId} was already undone.`);
-  if (change.source !== 'auto' || change.undoable !== 1) {
-    throw new EditError('not_undoable', `Change ${changeId} cannot be undone.`);
-  }
-  return undoChain(db, changeId);
-}
-
-export function listUndo(db: Store, changeId: number): LoggedChange[] {
-  return undoableChain(db, changeId);
-}
-
-export function undoChange(db: Store, changeId: number): UndoResult {
-  return transaction(db, () => {
-    const undone = undoableChain(db, changeId);
-    return { changeId: reverseChanges(db, undone, timestamp()), undone };
   });
 }

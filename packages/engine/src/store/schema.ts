@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 
 import { MEMBERSHIP_VIEWS } from './membership.ts';
 
-export const BASELINE_VERSION = 8;
+const BASELINE_VERSION = 8;
 
 const LAST_FULL_CHAIN_COMMIT = '899224e';
 
@@ -248,7 +248,7 @@ const MIGRATIONS: string[] = [];
 
 export const SCHEMA_VERSION = BASELINE_VERSION + MIGRATIONS.length;
 
-export function readSchemaVersion(db: DatabaseSync): number {
+function readSchemaVersion(db: DatabaseSync): number {
   const hasMeta = db.prepare(`SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'meta'`).get();
   if (!hasMeta) return 0;
   const row = db.prepare(`SELECT value FROM meta WHERE key = 'schema_version'`).get();

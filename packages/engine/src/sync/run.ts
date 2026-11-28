@@ -1,16 +1,16 @@
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { Paths } from '../config.ts';
 import { acquireLock } from '../lock.ts';
-import { runPipeline, startRun } from '../pipeline.ts';
+import { runPipeline, skipped, startRun } from '../pipeline.ts';
 import type { OpenRun, PipelineDeps, PipelineOptions, PipelineResult, StageBody, StageName, StageReport, Upstream } from '../pipeline.ts';
 import type { SecretStore, XSession } from '../secrets/store.ts';
 import { openStore } from '../store/db.ts';
 import type { Store } from '../store/db.ts';
-import { MESSAGE_MAX_CHARS, errorText, isRecord } from '../util.ts';
+import { MESSAGE_MAX_CHARS, errorText } from '../util.ts';
 import type { Collection, XAdapter } from '../x/birdclaw.ts';
 import { backfillMode, recordBackfill } from './backfill.ts';
 
@@ -25,32 +25,31 @@ export type SyncFiles = Pick<
   | 'markdownDir'
   | 'bookmarksExport'
   | 'likesExport'
-  | 'syncStatus'
   | 'schedulerState'
   | 'categoryFocus'
 >;
 
-export type Clock = { now?: () => Date };
+type Clock = { now?: () => Date };
 
 export type SyncDeps = PipelineDeps & Clock & {
   x: XAdapter;
   secrets: Pick<SecretStore, 'get'>;
 };
 
-export type XAuthStatus = 'ok' | 'rejected' | 'transient' | 'not_connected';
+type XAuthStatus = 'ok' | 'rejected' | 'transient' | 'not_connected';
 export type XAuth = { status: XAuthStatus; handle: string | null; message: string | null };
 
-export type Locked = { status: 'locked'; pid: number };
+type Locked = { status: 'locked'; pid: number };
 
 export type SyncRunResult = Locked | (PipelineResult & { status: 'complete'; xOk: boolean; auth: XAuth });
-export type CategorizeResult = Locked | (PipelineResult & { status: 'complete' });
+type CategorizeResult = Locked | (PipelineResult & { status: 'complete' });
 
 const COLLECTIONS = [
   { collection: 'bookmarks', stage: 'x_bookmarks', label: 'bookmark' },
   { collection: 'likes', stage: 'x_likes', label: 'like' },
 ] as const;
 
-export const X_COLLECTION_STAGES: readonly StageName[] = COLLECTIONS.map((collection) => collection.stage);
+const X_COLLECTION_STAGES: readonly StageName[] = COLLECTIONS.map((collection) => collection.stage);
 const X_STAGES: readonly StageName[] = ['x_auth', ...X_COLLECTION_STAGES];
 
 export const xFailureDetail = (stages: StageReport[]): string | null =>
@@ -59,8 +58,6 @@ export const xFailureDetail = (stages: StageReport[]): string | null =>
     .map((report) => `${report.stage}: ${report.message}`)
     .join('; ')
     .slice(0, MESSAGE_MAX_CHARS) || null;
-
-const skipped = (message: string): StageBody => ({ outcome: 'skipped', counts: {}, message });
 
 async function underLock<T>(files: SyncFiles, clock: Clock, work: (run: OpenRun) => Promise<T>): Promise<Locked | T> {
   const lock = acquireLock(files.lock);
@@ -90,7 +87,7 @@ export function runCategorize(
 ): Promise<CategorizeResult> {
   return underLock(files, deps, async (run) => ({
     status: 'complete',
-    ...(await runPipeline(run, readSyncStatus(files.syncStatus) ?? previousUpstream(run), files, deps, options)),
+    ...(await runPipeline(run, previousUpstream(run), files, deps, options)),
   }));
 }
 
@@ -167,22 +164,29 @@ async function xStages(run: OpenRun, files: SyncFiles, deps: SyncDeps): Promise<
   return { auth, upstream };
 }
 
-const exportFile = (files: SyncFiles, collection: Collection): string =>
+type MarkdownFiles = Pick<Paths, 'dataDir' | 'markdownDir' | 'bookmarksExport' | 'likesExport'>;
+
+const exportFile = (files: MarkdownFiles, collection: Collection): string =>
   collection === 'bookmarks' ? files.bookmarksExport : files.likesExport;
+
+export async function buildMarkdownFiles(files: MarkdownFiles): Promise<{ built: string[]; errors: string[] }> {
+  const built: string[] = [];
+  const errors: string[] = [];
+  for (const { collection, label } of COLLECTIONS) {
+    const json = exportFile(files, collection);
+    if (!existsSync(json)) continue;
+    const out = join(files.markdownDir, collection);
+    const jsonl = join(files.dataDir, `${collection}.normalized.jsonl`);
+    const error = await buildMarkdown([json, out, label, jsonl]);
+    if (error === null) built.push(collection);
+    else errors.push(`${collection}: ${error}`);
+  }
+  return { built, errors };
+}
 
 function markdownStage(run: OpenRun, files: SyncFiles): Promise<void> {
   return run.stage('markdown', async () => {
-    const built: string[] = [];
-    const errors: string[] = [];
-    for (const { collection, label } of COLLECTIONS) {
-      const json = exportFile(files, collection);
-      if (!existsSync(json)) continue;
-      const out = join(files.markdownDir, collection);
-      const jsonl = join(files.dataDir, `${collection}.normalized.jsonl`);
-      const error = await buildMarkdown([json, out, label, jsonl]);
-      if (error === null) built.push(collection);
-      else errors.push(`${collection}: ${error}`);
-    }
+    const { built, errors } = await buildMarkdownFiles(files);
     if (built.length + errors.length === 0) return skipped('There is no export to build from.');
     const outcome = errors.length === 0 ? 'ok' : built.length === 0 ? 'failed' : 'warning';
     return { outcome, counts: { built: built.join(', ') }, message: errors.join('; ') };
@@ -208,25 +212,3 @@ function previousUpstream(run: OpenRun): Upstream {
   return row ? { result: row.upstream_sync, detail: row.upstream_sync_detail } : { result: 'unknown', detail: null };
 }
 
-function readSyncStatus(path: string): Upstream | null {
-  let text: string;
-  try {
-    text = readFileSync(path, 'utf8');
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
-    return { result: 'unknown', detail: errorText(error).slice(0, MESSAGE_MAX_CHARS) };
-  }
-  let status: unknown;
-  try {
-    status = JSON.parse(text);
-  } catch {
-    return { result: 'unknown', detail: 'The sync status file is not JSON.' };
-  }
-  const exits = ['bookmarks', 'likes'].map((collection) => {
-    const entry = isRecord(status) ? status[collection] : undefined;
-    return isRecord(entry) && typeof entry.exit === 'number' ? entry.exit : null;
-  });
-  const detail = JSON.stringify(status).slice(0, MESSAGE_MAX_CHARS);
-  if (exits.some((exit) => exit !== null && exit !== 0)) return { result: 'failed', detail };
-  return { result: exits.every((exit) => exit === 0) ? 'ok' : 'unknown', detail };
-}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { useEffect, useRef, useState, type AnimationEvent, type ReactNode } from "react";
 
 export type DeckFront = "filters" | "answer";
@@ -62,7 +63,7 @@ export function SidebarDeck({ deck, filters, answer, onSwap }: { deck: DeckState
           {cards[card]}
         </div>
       ))}
-      <button type="button" className="deck-peek" aria-label={`Bring ${LABELS[back].toLowerCase()} forward`} onClick={() => onSwap(back)} />
+      <Button className="deck-peek h-auto" aria-label={`Bring ${LABELS[back].toLowerCase()} forward`} onClick={() => onSwap(back)} />
     </div>
   );
 }

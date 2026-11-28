@@ -1,24 +1,25 @@
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 
 import { SECRETS, paths, secretSettings } from '../config.ts';
-import { readSecrets } from '../secrets.ts';
+import { readJsonObject, writeJson } from '../json-file.ts';
+import { readEnvFile } from '../env-file.ts';
 import { fileBackend, secretToolBackend, securityBackend } from './backends.ts';
 import type { SecretBackend, SecretFailure } from './backends.ts';
+import { API_KEY_FORMAT, COOKIE_FORMAT } from './formats.ts';
 
 export type { SecretFailure } from './backends.ts';
 
 export type XSession = { authToken: string; ct0: string };
 
-export type Secrets = { 'x-session': XSession; 'typesafe-api-key': string };
-export type SecretName = keyof Secrets;
+type Secrets = { 'x-session': XSession; 'typesafe-api-key': string };
+type SecretName = keyof Secrets;
 export const SECRET_NAMES = ['x-session', 'typesafe-api-key'] as const satisfies readonly SecretName[];
 
 export type BackendName = 'keychain' | 'file';
 
-export type SecretRead<T> = { ok: true; value: T | null } | SecretFailure;
-export type SecretWrite = { ok: true; backend: BackendName } | SecretFailure;
-export type SecretDelete = { ok: true } | SecretFailure;
+type SecretRead<T> = { ok: true; value: T | null } | SecretFailure;
+type SecretWrite = { ok: true; backend: BackendName } | SecretFailure;
+type SecretDelete = { ok: true } | SecretFailure;
 
 export interface SecretStore {
   backend(): BackendName | null;
@@ -27,7 +28,7 @@ export interface SecretStore {
   delete(name: SecretName): Promise<SecretDelete>;
 }
 
-export type SecretStoreOptions = {
+type SecretStoreOptions = {
   env?: Record<string, string | undefined>;
   platform?: NodeJS.Platform;
   securityPath?: string;
@@ -35,9 +36,7 @@ export type SecretStoreOptions = {
   timeoutMs?: number;
 };
 
-const COOKIE = /^[A-Za-z0-9%._-]{1,512}$/;
 const SERVICE_NAME = /^[A-Za-z0-9._-]{1,128}$/;
-const API_KEY = /^[\x21\x23-\x26\x28-\x5b\x5d-\x7e]{1,512}$/;
 
 const invalid = (message: string): SecretFailure => ({ ok: false, reason: 'invalid', message });
 
@@ -46,8 +45,8 @@ const isSession = (value: unknown): value is XSession =>
   value !== null &&
   typeof (value as XSession).authToken === 'string' &&
   typeof (value as XSession).ct0 === 'string' &&
-  COOKIE.test((value as XSession).authToken) &&
-  COOKIE.test((value as XSession).ct0);
+  COOKIE_FORMAT.test((value as XSession).authToken) &&
+  COOKIE_FORMAT.test((value as XSession).ct0);
 
 function encode(name: SecretName, value: unknown): { ok: true; text: string } | SecretFailure {
   if (name === 'x-session') {
@@ -56,7 +55,7 @@ function encode(name: SecretName, value: unknown): { ok: true; text: string } | 
     }
     return { ok: true, text: JSON.stringify({ authToken: value.authToken, ct0: value.ct0 }) };
   }
-  if (typeof value !== 'string' || !API_KEY.test(value)) {
+  if (typeof value !== 'string' || !API_KEY_FORMAT.test(value)) {
     return invalid('The API key must be 1 to 512 printable characters with no spaces, quotes or backslashes.');
   }
   return { ok: true, text: value };
@@ -77,19 +76,13 @@ function decode<N extends SecretName>(name: N, text: string): SecretRead<Secrets
 }
 
 function readRecord(path: string): BackendName | null {
-  try {
-    const backend = (JSON.parse(readFileSync(path, 'utf8')) as { backend?: unknown }).backend;
-    return backend === 'keychain' || backend === 'file' ? backend : null;
-  } catch {
-    return null;
-  }
+  const backend = readJsonObject(path).backend;
+  return backend === 'keychain' || backend === 'file' ? backend : null;
 }
 
-function writeRecord(dir: string, path: string, backend: BackendName): { ok: true } | SecretFailure {
+function writeRecord(path: string, backend: BackendName): { ok: true } | SecretFailure {
   try {
-    mkdirSync(dir, { recursive: true, mode: 0o700 });
-    writeFileSync(`${path}.tmp`, `${JSON.stringify({ backend, chosenAt: new Date().toISOString() })}\n`);
-    renameSync(`${path}.tmp`, path);
+    writeJson(path, { backend, chosenAt: new Date().toISOString() }, { ownerOnlyDir: true });
     return { ok: true };
   } catch (error) {
     return {
@@ -128,7 +121,7 @@ export function createSecretStore(options: SecretStoreOptions = {}): SecretStore
   const env = options.env ?? process.env;
   const platform = options.platform ?? process.platform;
   const timeoutMs = options.timeoutMs ?? SECRETS.timeoutMs;
-  const { configDir, secrets, secretBackend } = paths(env);
+  const { secrets, secretBackend } = paths(env);
   const { keychainService, forceFileBackend } = secretSettings(env);
   const file = fileBackend({ path: secrets });
 
@@ -153,7 +146,7 @@ export function createSecretStore(options: SecretStoreOptions = {}): SecretStore
   const legacyRead = <N extends SecretName>(name: N): SecretRead<Secrets[N]> => {
     if (name !== 'typesafe-api-key') return { ok: true, value: null };
     try {
-      const key = env.TYPESAFE_API_KEY || readSecrets(secrets).TYPESAFE_API_KEY || null;
+      const key = env.TYPESAFE_API_KEY || readEnvFile(secrets).TYPESAFE_API_KEY || null;
       return { ok: true, value: key as Secrets[N] | null };
     } catch (error) {
       return {
@@ -188,7 +181,7 @@ export function createSecretStore(options: SecretStoreOptions = {}): SecretStore
           if (os !== null && 'ok' in os) return os;
         }
         backend = os !== null && (await probe(os)).ok ? 'keychain' : 'file';
-        const saved = writeRecord(configDir, secretBackend, backend);
+        const saved = writeRecord(secretBackend, backend);
         if (!saved.ok) return saved;
       }
       const target = active(backend);

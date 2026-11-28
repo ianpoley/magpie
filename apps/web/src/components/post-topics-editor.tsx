@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { createPopoverController, Popover, PopoverContent, PopoverDescription, PopoverTitle } from "@ui-sdk/react/popover";
 import { Check, Sparkles, X } from "lucide-react";
 import { useEffect, useTransition } from "react";
@@ -61,11 +62,10 @@ function Editor({
             if (!topic) return null;
             return (
               <li key={topicId} className="flex h-9 shrink-0 items-center gap-1 rounded-[9px] pr-0.5 hover:bg-sunken">
-                <button
-                  type="button"
+                <Button
                   aria-label={band === "unsure" ? `Filter to ${topic.name}, suggested by AI` : `Filter to ${topic.name}`}
                   onClick={() => onSelectTopic(topicId)}
-                  className="focus-ring flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[9px] border-0 bg-transparent pl-2 text-left"
+                  className="focus-ring flex h-full min-w-0 flex-1 cursor-pointer items-center justify-start gap-2 rounded-[9px] border-0 bg-transparent pr-0 pl-2 text-left font-normal after:content-none"
                 >
                   {band === "unsure" ? (
                     <span className="flex shrink-0 text-chip-possible-text">
@@ -73,39 +73,37 @@ function Editor({
                     </span>
                   ) : null}
                   <span className="min-w-0 truncate text-[13px] font-semibold text-ink">{topic.name}</span>
-                </button>
+                </Button>
                 {band === "unsure" ? (
                   <Tip label="Add to this post">
-                    <button
-                      type="button"
+                    <Button
                       disabled={saving}
                       aria-label={`Add ${topic.name}`}
                       onClick={() => save(() => runAction(addPostTopic(post.id, topicId)))}
-                      className="focus-ring pressable flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-ink-muted hover:bg-primary-soft hover:text-primary-text disabled:cursor-progress disabled:opacity-50"
+                      className="focus-ring pressable flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent after:content-none text-ink-muted hover:bg-primary-soft hover:text-primary-text disabled:cursor-progress disabled:opacity-50"
                     >
                       <Check className="size-4" aria-hidden="true" />
-                    </button>
+                    </Button>
                   </Tip>
                 ) : null}
-                <button
-                  type="button"
+                <Button
                   disabled={saving}
                   aria-label={`Remove ${topic.name}`}
                   onClick={() => save(() => runAction(removePostTopic(post.id, topicId)))}
-                  className="focus-ring pressable flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-muted hover:bg-like-soft hover:text-like-text disabled:cursor-progress disabled:opacity-50"
+                  className="focus-ring pressable flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent after:content-none text-ink-muted hover:bg-like-soft hover:text-like-text disabled:cursor-progress disabled:opacity-50"
                 >
                   <X className="size-4" aria-hidden="true" />
-                </button>
+                </Button>
               </li>
             );
           })}
         </ul>
       )}
       {suggested.length > 1 ? (
-        <button type="button" disabled={saving} onClick={addAllSuggested} className={`${softButton} self-start`}>
+        <Button disabled={saving} onClick={addAllSuggested} className={`${softButton} self-start border-0`}>
           <Sparkles className="size-3.5 text-chip-possible-text" aria-hidden="true" />
           Add all {suggested.length} suggested
-        </button>
+        </Button>
       ) : null}
       <TopicCombobox
         label="Add a topic"

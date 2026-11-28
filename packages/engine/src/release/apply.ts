@@ -1,7 +1,7 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
 import { RELEASES } from '../config.ts';
+import { readJsonObject, writeJson } from '../json-file.ts';
 import { lockHolder } from '../lock.ts';
 
 export type ApplyRecord = {
@@ -40,21 +40,12 @@ export function hookSkipReason(hook: string, args: string[], checkout: Checkout)
   return behindReason(checkout);
 }
 
-export function readApplyRecord(path: string): ApplyRecord | null {
-  try {
-    const record = JSON.parse(readFileSync(path, 'utf8')) as ApplyRecord;
-    return typeof record.state === 'string' && typeof record.target === 'string' ? record : null;
-  } catch {
-    return null;
-  }
+function readApplyRecord(path: string): ApplyRecord | null {
+  const record = readJsonObject(path);
+  return typeof record.state === 'string' && typeof record.target === 'string' ? (record as ApplyRecord) : null;
 }
 
-export function writeApplyRecord(path: string, record: ApplyRecord): void {
-  mkdirSync(dirname(path), { recursive: true });
-  const draft = `${path}.${process.pid}.tmp`;
-  writeFileSync(draft, `${JSON.stringify(record)}\n`);
-  renameSync(draft, path);
-}
+export const writeApplyRecord = (path: string, record: ApplyRecord): void => writeJson(path, record);
 
 export function localUpdate(
   checkout: Checkout,

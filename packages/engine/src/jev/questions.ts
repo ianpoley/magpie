@@ -1,4 +1,5 @@
 import { ASK } from '../config.ts';
+import { RECORD_TEXT_KEYS } from '../record-text.ts';
 import type { Store } from '../store/db.ts';
 import type { JevQuestion, JevRequest } from './client.ts';
 
@@ -10,7 +11,7 @@ export type PostContent = {
   linked_pages?: LinkedPage[];
 };
 
-export type PostSource = {
+type PostSource = {
   text: string;
   quotedText?: string | null;
   links?: { host: string | null; title: string | null; description: string | null }[];
@@ -50,13 +51,11 @@ export function hasSomethingToJudge(content: PostContent): boolean {
   );
 }
 
-const QUOTED_TEXT_KEYS = ['full_text', 'text', 'content'];
-
 function quotedText(quotedJson: string | null): string | null {
   if (!quotedJson) return null;
   try {
     const quoted = JSON.parse(quotedJson) as Record<string, unknown>;
-    for (const key of QUOTED_TEXT_KEYS) {
+    for (const key of RECORD_TEXT_KEYS) {
       if (typeof quoted[key] === 'string' && quoted[key]) return quoted[key];
     }
   } catch {
@@ -97,7 +96,7 @@ const ABOUT_TOPIC = {
 
 export const topicQuestionId = (topicId: number): string => `topic_${topicId}`;
 
-export function topicQuestion(topic: Pick<TopicDefinition, 'name' | 'definition'>): JevQuestion {
+function topicQuestion(topic: Pick<TopicDefinition, 'name' | 'definition'>): JevQuestion {
   return {
     instructions: {
       topic: { name: topic.name, definition: topic.definition },

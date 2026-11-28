@@ -14,7 +14,7 @@ import type { Store } from './store/db.ts';
 import { syncBands } from './store/membership.ts';
 import { MESSAGE_MAX_CHARS, errorText } from './util.ts';
 
-export type ExportFiles = {
+type ExportFiles = {
   bookmarksExport: string;
   likesExport: string;
 };
@@ -68,6 +68,8 @@ export type Upstream = { result: UpstreamSync; detail: string | null };
 export type PipelineResult = { runId: number; upstreamSync: UpstreamSync; stages: StageReport[] };
 
 export type StageBody = Omit<StageReport, 'stage' | 'message'> & { message?: string | null };
+
+export const skipped = (message: string): StageBody => ({ outcome: 'skipped', counts: {}, message });
 
 export type OpenRun = {
   db: Store;
@@ -125,11 +127,9 @@ export async function runPipeline(
     upstream.detail,
     runId,
   );
-  const skipped = (message: string): StageBody => ({ outcome: 'skipped', counts: {}, message });
-
   await stage('ingest', () => ({
     outcome: 'ok',
-    counts: ingest(db, { bookmarksPath: files.bookmarksExport, likesPath: files.likesExport }),
+    counts: ingest(db, { bookmarksPath: files.bookmarksExport, likesPath: files.likesExport }, now),
   }));
 
   await stage('links', async () => {
@@ -186,7 +186,7 @@ export async function runPipeline(
       await stage('evolve', () => skipped(WAITING_FOR_FOCUS));
     } else {
       await stage('discovery', async () => {
-        const result = await runDiscovery(db, { claude: deps.claude, focus, runId });
+        const result = await runDiscovery(db, { claude: deps.claude, focus, runId, now });
         if (result.status === 'created') {
           topicsCreated = true;
           return { outcome: 'ok', counts: { areas: result.areas, topics: result.topics, posts: result.posts } };

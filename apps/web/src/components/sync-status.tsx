@@ -7,11 +7,13 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { requestSync } from "@/app/actions";
+import { appFetch } from "@/lib/request-guard";
+import { describeSync, type PanelIcon } from "@/lib/sync-panel";
+import { syncProgress } from "@/lib/sync-progress";
 import type { SyncState } from "@/lib/types";
 
 import type { ConnectXController } from "./connect-x-dialog";
-import { describeSync, type PanelIcon } from "./sync-panel";
-import { syncProgress } from "./sync-progress";
+import { sideFooterRow } from "./styles";
 import { SidebarSyncSteps } from "./sync-steps";
 import { Tip } from "./tip";
 
@@ -25,7 +27,7 @@ export type SyncController = { state: SyncState; update: (next: SyncState) => vo
 
 async function fetchSyncState(): Promise<SyncState | null> {
   try {
-    const response = await fetch("/api/sync-status", { headers: { "Content-Type": "application/json" }, cache: "no-store" });
+    const response = await appFetch("/api/sync-status", { cache: "no-store" });
     return response.ok ? ((await response.json()) as SyncState) : null;
   } catch {
     return null;
@@ -83,9 +85,6 @@ export function useSyncStatus(initial: SyncState): SyncController {
 
 const SIDE_TEXT_BUTTON =
   "focus-ring-side pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border-0 px-3 text-[12px] font-semibold text-side-ink";
-
-export const SIDE_FOOTER_ROW =
-  "focus-ring-side pressable flex h-8 w-full cursor-pointer items-center justify-start gap-2.5 rounded-[10px] border-0 bg-transparent px-2.5 text-left text-[13px] font-medium text-side-ink hover:bg-side-hover pointer-coarse:h-10";
 
 export function useMinuteClock(): number | null {
   const [now, setNow] = useState<number | null>(null);
@@ -202,7 +201,7 @@ export function SyncStatus({ sync, connectX }: { sync: SyncController; connectX:
       ) : null}
 
       {panel.connection ? (
-        <DialogTrigger controller={connectX} aria-label={`${panel.connection}. Manage the X connection`} className={SIDE_FOOTER_ROW}>
+        <DialogTrigger controller={connectX} aria-label={`${panel.connection}. Manage the X connection`} className={sideFooterRow}>
           <AtSign className="size-4 shrink-0 text-side-muted" aria-hidden="true" />
           <span className="min-w-0 truncate text-side-muted">{panel.connection}</span>
         </DialogTrigger>

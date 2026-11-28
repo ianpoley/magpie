@@ -1,24 +1,27 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { ArrowLeft, Check, CircleCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type RefObject } from "react";
 
 import { connectX, saveFocus, saveJevKey } from "@/app/actions";
+import { CHROME_MAC, devToolsFor, type DevTools } from "@/lib/dev-tools";
 import type { ActionErrorCode, FocusMode, FormField, SyncState } from "@/lib/types";
 
 import { KEPT } from "./connect-x-dialog";
-import { CHROME_MAC, devToolsFor, type DevTools } from "./dev-tools";
 import { FocusChoice, focusIncomplete } from "./focus-choice";
 import { FormAlert } from "./form-alert";
 import { MagpieMark } from "./magpie";
 import { SecretField } from "./secret-field";
-import { primaryAnswer, quietAnswer } from "./styles";
+import { primaryAnswer, quietAnswer, textLink } from "./styles";
+import { useActionForm, type Refusal } from "./use-action-form";
 
 type Step = "x" | "jev" | "focus";
 type Failure = { code: ActionErrorCode | "failed"; message: string; field?: FormField };
 
 const FAILED: Failure = { code: "failed", message: "That did not work. Try again." };
+const asRefused = (refusal: Refusal): Failure => refusal;
 const STEP_IN = "animate-[post-rise-in_200ms_cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none";
 const isTouch = () => "ontouchstart" in window;
 
@@ -188,8 +191,7 @@ function XStep({
 }) {
   const [authToken, setAuthToken] = useState("");
   const [ct0, setCt0] = useState("");
-  const [failure, setFailure] = useState<Failure | null>(null);
-  const [checking, startChecking] = useTransition();
+  const { failure, pending: checking, run } = useActionForm(asRefused, FAILED);
   const tools = useDevTools();
 
   if (connected) {
@@ -201,29 +203,23 @@ function XStep({
         <div className="flex items-center gap-3 rounded-inner bg-success-soft px-3 py-2.5">
           <CircleCheck className="size-4 shrink-0 text-success" aria-hidden="true" />
           <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">{handle ? `Connected as @${handle}` : "Connected"}</p>
-          <button type="button" onClick={onChange} className="focus-ring pressable h-8 shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-3 text-[13px] font-semibold text-primary-text hover:bg-surface">
+          <Button onClick={onChange} className="focus-ring pressable h-8 shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-3 text-[13px] font-semibold text-primary-text hover:bg-surface">
             Use other cookies
-          </button>
+          </Button>
         </div>
-        <button type="button" onClick={onContinue} className={`${primaryAnswer} h-10 self-end px-5`}>
+        <Button onClick={onContinue} className={`${primaryAnswer} h-10 self-end px-5`}>
           Continue
-        </button>
+        </Button>
       </>
     );
   }
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setFailure(null);
-    startChecking(async () => {
-      try {
-        const result = await connectX(authToken, ct0);
-        if (!result.ok) return setFailure(result);
-        onConnected(result.handle, result.sync);
-      } catch {
-        setFailure(FAILED);
-      }
-    });
+    run(
+      () => connectX(authToken, ct0),
+      (result) => onConnected(result.handle, result.sync),
+    );
   };
 
   const busy = checking || opening;
@@ -234,7 +230,7 @@ function XStep({
       </StepTitle>
       <p className="-mt-2 text-[14px] leading-[1.55] text-pretty text-ink-muted">
         Magpie reads your bookmarks and likes through your X session. Open{" "}
-        <a href="https://x.com" target="_blank" rel="noreferrer" className="focus-ring rounded-sm font-medium text-primary-text underline underline-offset-2">
+        <a href="https://x.com" target="_blank" rel="noreferrer" className={textLink}>
           x.com
         </a>{" "}
         signed in, press <Keys>{tools.keys}</Keys>, then go to {tools.panel} › Cookies › https://x.com and copy these two values.
@@ -247,9 +243,9 @@ function XStep({
       <p className="text-[12px] leading-snug text-pretty text-ink-muted">
         They&rsquo;re checked with X, then kept {kept}. X&rsquo;s terms don&rsquo;t allow this, and X could limit your account.
       </p>
-      <button type="submit" disabled={busy || authToken === "" || ct0 === ""} className={`${primaryAnswer} h-10 self-end px-5`}>
+      <Button type="submit" disabled={busy || authToken === "" || ct0 === ""} className={`${primaryAnswer} h-10 self-end px-5`}>
         {checking ? "Checking with X…" : opening ? "Opening Magpie…" : "Connect X"}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -268,21 +264,11 @@ function JevStep({
   opening: boolean;
 }) {
   const [key, setKey] = useState("");
-  const [failure, setFailure] = useState<Failure | null>(null);
-  const [checking, startChecking] = useTransition();
+  const { failure, pending: checking, run } = useActionForm(asRefused, FAILED);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setFailure(null);
-    startChecking(async () => {
-      try {
-        const result = await saveJevKey(key);
-        if (!result.ok) return setFailure(result);
-        onSaved();
-      } catch {
-        setFailure(FAILED);
-      }
-    });
+    run(() => saveJevKey(key), onSaved);
   };
 
   const busy = checking || opening;
@@ -293,7 +279,7 @@ function JevStep({
       </StepTitle>
       <p className="-mt-2 text-[14px] leading-[1.55] text-pretty text-ink-muted">
         Jev sorts each post into topics and checks your saved posts against each Ask question. Paste your{" "}
-        <a href="https://docs.typesafe.ai" target="_blank" rel="noreferrer" className="focus-ring rounded-sm font-medium text-primary-text underline underline-offset-2">
+        <a href="https://docs.typesafe.ai" target="_blank" rel="noreferrer" className={textLink}>
           TypeSafe
         </a>{" "}
         API key.
@@ -311,13 +297,13 @@ function JevStep({
       <FormError failure={failure} />
       <p className="text-[12px] leading-snug text-ink-muted">Magpie checks it with Jev, then keeps it {kept}.</p>
       <div className="flex items-center gap-2">
-        <button type="button" onClick={onBack} disabled={busy} className={`${quietAnswer} inline-flex items-center gap-1.5`}>
+        <Button onClick={onBack} disabled={busy} className={`${quietAnswer} inline-flex items-center gap-1.5 disabled:opacity-100`}>
           <ArrowLeft className="size-3.5" aria-hidden="true" />
           Back
-        </button>
-        <button type="submit" disabled={busy || key === ""} className={`${primaryAnswer} ml-auto h-10 px-5`}>
+        </Button>
+        <Button type="submit" disabled={busy || key === ""} className={`${primaryAnswer} ml-auto h-10 px-5 whitespace-normal`}>
           {checking ? "Checking with Jev…" : opening ? "Opening Magpie…" : "Save and start syncing"}
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -326,21 +312,11 @@ function JevStep({
 function FocusStep({ heading, onSaved, opening }: { heading: RefObject<HTMLHeadingElement | null>; onSaved: () => void; opening: boolean }) {
   const [mode, setMode] = useState<FocusMode>("all");
   const [focus, setFocus] = useState("");
-  const [failure, setFailure] = useState<Failure | null>(null);
-  const [saving, startSaving] = useTransition();
+  const { failure, pending: saving, run } = useActionForm(asRefused, FAILED);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setFailure(null);
-    startSaving(async () => {
-      try {
-        const result = await saveFocus(mode, focus);
-        if (!result.ok) return setFailure(result);
-        onSaved();
-      } catch {
-        setFailure(FAILED);
-      }
-    });
+    run(() => saveFocus(mode, focus), onSaved);
   };
 
   const busy = saving || opening;
@@ -354,9 +330,9 @@ function FocusStep({ heading, onSaved, opening }: { heading: RefObject<HTMLHeadi
       </p>
       <FocusChoice mode={mode} focus={focus} onModeChange={setMode} onFocusChange={setFocus} disabled={busy} />
       {failure ? <FormAlert message={failure.message} /> : null}
-      <button type="submit" disabled={busy || focusIncomplete(mode, focus)} className={`${primaryAnswer} h-10 self-end px-5`}>
+      <Button type="submit" disabled={busy || focusIncomplete(mode, focus)} className={`${primaryAnswer} h-10 self-end px-5`}>
         {saving ? "Saving…" : opening ? "Opening Magpie…" : "Open Magpie"}
-      </button>
+      </Button>
     </form>
   );
 }

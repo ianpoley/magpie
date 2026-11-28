@@ -11,6 +11,12 @@ When the code changes, update or remove the entry here in the same commit.
 
 ## Decisions
 
+### `packages/engine/bin/markdown.mjs`, `packages/engine/src/sync/run.ts`
+
+#### 0003.58 `buildMarkdownFiles`
+
+`buildMarkdownFiles` builds the markdown and the jsonl of each export that exists, from the paths in `paths()`. The markdown stage of a sync and `bun run build:markdown` both call it, through `bin/markdown.mjs`. Until 2026-11-28 the package script named `../../data` itself, so it ignored `MAGPIE_ROOT`, and in a linked worktree it read the worktree's own empty data directory. The owner chose to fix that. The script runs under the Node that `with-node.mjs` chooses, like the root scripts. It skips an export that is missing, as the stage does. It exits 1 when one export fails or when it built nothing. It names the collections it built, and no longer the number of files in each, because the stage does not read the output of `build-markdown.mjs`.
+
 ### `packages/engine/bin/build-markdown.mjs`
 
 #### 0003.1 `exportedPost`
@@ -197,24 +203,9 @@ Returns `locked`, having touched nothing, while another live run holds the lock.
 
 #### 0003.26 `runCategorize`
 
-The categorize stages alone, under the same run lock. The upstream X sync is read from the sync status file the legacy sync script writes.
+The categorize stages alone, under the same run lock. The upstream X sync is the result of the run before it (0003.56).
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/sync/run.ts#L98-L101)
-
-#### 0003.27 `readSyncStatus`
-
-```text
-How the X sync that ran before this went, as the legacy sync script records
-it: one entry per collection with the exit status of its `birdclaw sync`
-and when it ran:
-
-  { "bookmarks": { "exit": 0, "at": "<ISO time>" }, "likes": { "exit": 0, "at": "<ISO time>" } }
-
-Any nonzero exit means failed. It is ok only when both collections report
-zero. A missing or unreadable file, or a missing collection, means unknown.
-```
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/sync/run.ts#L220-L229)
 
 ### `packages/engine/src/sync/scheduler.ts`
 
@@ -236,19 +227,27 @@ An unreadable time parses to NaN and is never fresh.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/sync/scheduler.ts#L57)
 
-### `packages/engine/src/sync/state.ts`
+### `packages/engine/src/json-file.ts`
 
 #### 0003.31 `readJsonObject/writeJson (module)`
 
 The small JSON files the worker, the web app and the CLI share. None holds a secret. Every write goes to a `.tmp` file that is then renamed into place, so a reader never sees half a file. A missing or unreadable file reads as empty, never as an error.
 
+Since 2026-11-27 this module is the one writer for every such file: the sync state files, the X connection, the category focus, the answer model, the secret backend record (0008.6) and the update record. Until then the helpers lived in `sync/state.ts`, so the focus and answer-model modules imported the sync module to write a setting, and the update record and the backend record each had a copy of the write. `ownerOnlyDir` creates the directory with mode 0700, for the files in the per-user config directory.
+
+The draft is named `<file>.<pid>.tmp`, and every file is written with two-space indentation. Before this module the update record and the backend record were written on one line, and the backend record's draft had no pid in its name. Every reader parses the files as JSON, so neither change is seen.
+
+Three writers stay apart on purpose: the secrets file, which needs mode 0600 on the file itself (0008.17); the Birdclaw export, which the child process streams into its draft file (0003.47); and the run lock, which links its draft into place so that only one process can take it (0003.15).
+
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/sync/state.ts#L7-L12)
 
 #### 0003.32 `updateJson`
 
-Reads the object at `path` now, applies `change` and writes the result, so keys others wrote are kept.
+Reads the object at `path` now, applies `change` and writes the result, so keys others wrote are kept. A caller that replaces the whole file uses `writeJson`.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/sync/state.ts#L30)
+
+### `packages/engine/src/sync/state.ts`
 
 #### 0003.33 `XConnection`
 
@@ -413,6 +412,10 @@ Videos and GIFs are fetched when someone presses play in the post window, not at
 
 The browser streams the MP4 straight from X; nothing is downloaded or proxied. X's CDN refuses requests that carry a `Referer` (403) and serves the same request without one, and `<video>` has no per-element referrer setting, so the web app sends `no-referrer` for the whole document (`layout.tsx`).
 
+### `packages/engine/src/sync/run.ts`
+
 #### 0003.56 `previousUpstream`
 
-Nothing writes `data/sync-status.json` any more; only the retired nightly job did. Without it, a categorize-only run takes the X sync result of the run before it, so an X failure stays on the sync panel until a sync clears it instead of being hidden by a later `bun run categorize`.
+A categorize-only run takes the X sync result of the run before it, so an X failure stays on the sync panel until a sync clears it instead of being hidden by a later `bun run categorize`.
+
+Until 2026-11-28 a categorize run first read `data/sync-status.json`, which only the retired nightly job wrote. The owner chose to delete that reader, with its path in `paths()` and its test. An install that still had an old file from the nightly job now takes the result of the run before.

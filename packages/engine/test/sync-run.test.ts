@@ -392,32 +392,20 @@ test('a secret store that cannot be read counts as a transient failure, not a di
   );
 });
 
-test('the categorize command records the upstream sync from the sync status file', async (t) => {
+test('bin/markdown.mjs builds each export under the data root that MAGPIE_ROOT names', (t) => {
   const { dir, files } = setup(t);
-  writeExports(files.dataDir, { bookmarks: [], likes: [] });
-  const at = '2026-11-19T09:00:00.000Z';
-  writeFileSync(files.syncStatus, JSON.stringify({ bookmarks: { exit: 0, at }, likes: { exit: 1, at } }));
+  writeExports(files.dataDir, { bookmarks: [exportPost('1')], likes: [exportPost('2')] });
 
-  const cli = runCli(dir, 'categorize.mjs', '--skip-links', '--skip-evolve');
+  const cli = runCli(dir, 'markdown.mjs');
 
   assert.equal(cli.status, 0, cli.stderr);
-  writeFileSync(files.syncStatus, JSON.stringify({ bookmarks: { exit: 0, at }, likes: { exit: 0, at } }));
-  const second = runCli(dir, 'categorize.mjs', '--skip-links', '--skip-evolve');
-
-  assert.equal(second.status, 0, second.stderr);
-  read(files, (db) => {
-    const rows = db.prepare(`SELECT status, upstream_sync FROM runs ORDER BY id`).all();
-    assert.deepEqual(
-      rows.map((row) => [row.status, row.upstream_sync]),
-      [
-        ['complete', 'failed'],
-        ['complete', 'ok'],
-      ],
-    );
-  });
+  assert.match(cli.stdout, /built bookmarks and likes/);
+  assert.ok(existsSync(join(files.markdownDir, 'bookmarks', 'index.md')));
+  assert.ok(existsSync(join(files.markdownDir, 'likes', 'index.md')));
+  assert.ok(existsSync(join(files.dataDir, 'likes.normalized.jsonl')));
 });
 
-test('the categorize command records an unknown upstream sync when there is no status file', async (t) => {
+test('the categorize command records an unknown upstream sync when no run came before it', async (t) => {
   const { dir, files } = setup(t);
   writeExports(files.dataDir, { bookmarks: [], likes: [] });
 
@@ -427,7 +415,7 @@ test('the categorize command records an unknown upstream sync when there is no s
   read(files, (db) => assert.equal(db.prepare(`SELECT upstream_sync FROM runs`).get()?.upstream_sync, 'unknown'));
 });
 
-test('without a status file the categorize command keeps the X sync result of the run before it', async (t) => {
+test('the categorize command keeps the X sync result of the run before it', async (t) => {
   const { dir, files } = setup(t);
   writeExports(files.dataDir, { bookmarks: [], likes: [] });
   const store = openStore(files.store);

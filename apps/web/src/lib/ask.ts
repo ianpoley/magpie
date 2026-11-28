@@ -4,6 +4,8 @@ import type { JevClient, JevRequest } from "@magpie/engine/src/jev/client.ts";
 import type { PostContent } from "@magpie/engine/src/jev/questions.ts";
 
 import { applyFilter } from "./filter.ts";
+import { readNdjson } from "./ndjson.ts";
+import { asRecord } from "./record.ts";
 import type { FilterResult, FilterState, Snapshot } from "./types.ts";
 
 export const MAX_QUERY_CHARS = 500;
@@ -22,26 +24,6 @@ export function cleanQuery(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const cleaned = value.replace(/\s+/g, " ").trim();
   return cleaned === "" || cleaned.length > MAX_QUERY_CHARS ? null : cleaned;
-}
-
-const LOOPBACK_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
-
-export function isLoopbackHost(host: string | null): boolean {
-  return host !== null && LOOPBACK_HOST.test(host);
-}
-
-export function isSameOriginJson(headers: Headers): boolean {
-  if (!headers.get("content-type")?.trim().toLowerCase().startsWith("application/json")) return false;
-  if (!isLoopbackHost(headers.get("host"))) return false;
-  const fetchSite = headers.get("sec-fetch-site");
-  if (fetchSite !== null && fetchSite !== "same-origin" && fetchSite !== "none") return false;
-  const origin = headers.get("origin");
-  if (origin === null) return true;
-  try {
-    return new URL(origin).host === headers.get("host");
-  } catch {
-    return false;
-  }
 }
 
 export type AskPost = { id: string; content: PostContent };
@@ -73,7 +55,7 @@ export type AskDeps = {
 const CHARS_PER_TOKEN = 3.2;
 const QUESTION_OVERHEAD_TOKENS = 60;
 
-export const estimatedTokens = (content: PostContent): number => JSON.stringify(content).length / CHARS_PER_TOKEN + QUESTION_OVERHEAD_TOKENS;
+const estimatedTokens = (content: PostContent): number => JSON.stringify(content).length / CHARS_PER_TOKEN + QUESTION_OVERHEAD_TOKENS;
 
 function packByTokens(posts: AskPost[], budget: number, tokensOf: (content: PostContent) => number): AskPost[][] {
   const chunks: AskPost[][] = [];
@@ -157,25 +139,6 @@ export function rankAsk(snapshot: Snapshot, filter: FilterState, scores: AskScor
   return { ...result, posts: [...confident, ...unsure], unsureStart: confident.length };
 }
 
-async function* readAskStream(body: ReadableStream<Uint8Array>): AsyncGenerator<AskRecord> {
-  const reader = body.getReader();
-  const decoder = new TextDecoder();
-  let buffered = "";
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      buffered += done ? decoder.decode() : decoder.decode(value, { stream: true });
-      const lines = buffered.split("\n");
-      buffered = lines.pop() ?? "";
-      for (const line of lines) if (line.trim() !== "") yield JSON.parse(line) as AskRecord;
-      if (done) break;
-    }
-    if (buffered.trim() !== "") yield JSON.parse(buffered) as AskRecord;
-  } finally {
-    reader.cancel().catch(() => {});
-  }
-}
-
 export type AskState = {
   query: string;
   status: "running" | "done" | "failed";
@@ -197,7 +160,7 @@ export type AskRunner = {
 async function refusalMessage(response: Response): Promise<string | null> {
   try {
     const body: unknown = await response.json();
-    const message = typeof body === "object" && body !== null ? (body as Record<string, unknown>).message : null;
+    const message = asRecord(body).message;
     return typeof message === "string" && message.trim() !== "" ? message : null;
   } catch {
     return null;
@@ -226,7 +189,7 @@ export function createAskRunner(send: (query: string, signal: AbortSignal) => Pr
         if (current() && state) set({ ...state, refusal });
         throw new Error("refused");
       }
-      for await (const record of readAskStream(response.body)) {
+      for await (const record of readNdjson<AskRecord>(response.body)) {
         if (!current() || !state) return;
         if (record.type === "start") set({ ...state, total: record.total, bands: record.bands });
         else if (record.type === "error") set({ ...state, failed: state.failed + record.posts });

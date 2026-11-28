@@ -7,11 +7,11 @@ import { cleanupScratch, connectionPath, freshInstall, holdRunLock, stateDir, re
 import { createSecretStore } from "../../../packages/engine/src/secrets/store.ts";
 import { openStore } from "../../../packages/engine/src/store/db.ts";
 import { writeConnection, writeSyncRequest } from "../../../packages/engine/src/sync/state.ts";
-import type { Run, RunStatus, SyncState } from "../src/lib/types.ts";
+import type { Run, RunStatus, StageName, StageOutcome, SyncState } from "../src/lib/types.ts";
 
 after(cleanupScratch);
 resolveLikeNext();
-const { describeSync } = await import("../src/components/sync-panel.ts");
+const { describeSync } = await import("../src/lib/sync-panel.ts");
 const { GET } = await import("../src/app/api/sync-status/route.ts");
 const { loadSnapshot } = await import("../src/lib/snapshot.ts");
 
@@ -20,7 +20,7 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const at = (offsetMs: number) => new Date(NOW + offsetMs).toISOString();
 
-function run(status: RunStatus, stages: [stage: string, outcome: string, message?: string][] = []): Run {
+function run(status: RunStatus, stages: [stage: StageName, outcome: StageOutcome, message?: string][] = []): Run {
   return {
     id: 7,
     startedAt: at(-10 * MINUTE),

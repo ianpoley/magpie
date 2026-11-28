@@ -1,18 +1,18 @@
 import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const UPDATE_HOOKS = ['post-merge', 'post-rewrite'] as const;
+const UPDATE_HOOKS = ['post-merge', 'post-rewrite'] as const;
 const MARKER = 'MAGPIE_UPDATE_HOOK=1';
 
 export type UpdateHooksState = 'current' | 'outdated' | 'missing' | 'foreign';
 
-export const hasUpdateHook = (text: string | null) => text !== null && text.includes(MARKER);
+const hasUpdateHook = (text: string | null) => text !== null && text.includes(MARKER);
 
 const quote = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
 
 export const hookCommand = (hook: string, bun: string, runner: string) => `${quote(bun)} ${quote(runner)} ${hook} "$@" </dev/null || true`;
 
-export function hookScript(hook: string, bun: string, runner: string): string {
+function hookScript(hook: string, bun: string, runner: string): string {
   return ['#!/bin/sh', MARKER, `[ -x ${quote(bun)} ] && [ -f ${quote(runner)} ] || exit 0`, hookCommand(hook, bun, runner), 'exit 0', ''].join('\n');
 }
 
@@ -36,6 +36,8 @@ export function updateHooksState(hooksDir: string, bun: string, runner: string):
   if (states.every((state) => state === 'current')) return 'current';
   return states.includes('missing') ? 'missing' : 'outdated';
 }
+
+export const updateHooksInstalled = (hooksDir: string): boolean => UPDATE_HOOKS.every((hook) => hasUpdateHook(readHook(join(hooksDir, hook))));
 
 export function foreignHooks(hooksDir: string): string[] {
   return UPDATE_HOOKS.filter((hook) => {

@@ -16,6 +16,7 @@ Build UI elements with UI SDK (`@ui-sdk/react` + `@ui-sdk/core`, gallery: https:
 - Import each component from its own entry (`import { Dialog, DialogTrigger } from "@ui-sdk/react/dialog"`); there is no root import.
 - Components are unstyled; default styles come from `@ui-sdk/core/web.css`, imported in `src/app/globals.css` in `layer(components)` under `@layer ui-sdk`. Style with Tailwind classes.
 - ui-sdk modules already ship `"use client"`; your own wrappers that hold state/callbacks need `"use client"` (see `docs/server-rendering.md`).
+- A button is a UI SDK `Button` (`import { Button } from "@ui-sdk/react/button"`) or another UI SDK part that renders one, such as a trigger or a close, and never a raw `<button>`. The web app's lint (`bun run lint`) fails on a raw `<button>`. A `Button` defaults to `type="button"`, so a submit button needs `type="submit"`, and it stays pending while a Promise from `onClick` runs, so call a handler that must not hold it as `() => void handler()`. The one exception is the element that an `AlertDialogClose` render function spreads its props on (`src/components/connect-x-dialog.tsx`), which is already a UI SDK part (ADR 0016.24).
 
 ## Design system: Murmur
 

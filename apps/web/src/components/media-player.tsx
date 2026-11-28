@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { ExternalLink, LoaderCircle, Play } from "lucide-react";
 import { useState } from "react";
 
@@ -8,6 +9,7 @@ import { mediaKind } from "@/lib/media";
 import type { Media, PlayableMedia } from "@/lib/types";
 
 import { runAction } from "./run-action";
+import { prefersReducedMotion } from "./reduced-motion";
 
 type Playback = { status: "idle" | "loading" | "failed" } | { status: "ready"; media: PlayableMedia; still: boolean };
 
@@ -29,7 +31,7 @@ export function MediaPlayer({ item, postId }: { item: Media; postId: string }) {
       setPlayback({ status: "failed" });
       return;
     }
-    setPlayback({ status: "ready", media, still: window.matchMedia("(prefers-reduced-motion: reduce)").matches });
+    setPlayback({ status: "ready", media, still: prefersReducedMotion() });
   };
 
   if (playback.status === "ready") {
@@ -50,7 +52,7 @@ export function MediaPlayer({ item, postId }: { item: Media; postId: string }) {
           href={`https://x.com/i/status/${postId}`}
           target="_blank"
           rel="noreferrer"
-          className="focus-ring absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-inner bg-[color-mix(in_oklch,var(--color-ink)_62%,transparent)] text-[13px] font-semibold text-surface no-underline"
+          className="focus-ring absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-inner bg-scrim text-[13px] font-semibold text-surface no-underline"
         >
           <span>This {kind} couldn’t load here</span>
           <span className="flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-ink">
@@ -59,22 +61,21 @@ export function MediaPlayer({ item, postId }: { item: Media; postId: string }) {
           </span>
         </a>
       ) : (
-        <button
-          type="button"
+        <Button
           data-media-play
-          onClick={play}
+          onClick={() => void play()}
           disabled={playback.status === "loading"}
           aria-label={`Play ${kind}`}
-          className="focus-ring group absolute inset-0 flex cursor-pointer items-center justify-center rounded-inner border-0 bg-transparent p-0 disabled:cursor-progress"
+          className="focus-ring group absolute inset-0 flex h-auto cursor-pointer items-center justify-center rounded-inner border-0 bg-transparent p-0 disabled:cursor-progress disabled:opacity-100"
         >
-          <span className="pressable flex size-14 items-center justify-center rounded-full bg-[color-mix(in_oklch,var(--color-ink)_62%,transparent)] text-surface transition-transform duration-150 ease-out group-hover:scale-105 motion-reduce:transition-none">
+          <span className="pressable flex size-14 items-center justify-center rounded-full bg-scrim text-surface transition-transform duration-150 ease-out group-hover:scale-105 motion-reduce:transition-none">
             {playback.status === "loading" ? (
               <LoaderCircle className="size-6 animate-spin motion-reduce:animate-none" aria-hidden="true" />
             ) : (
               <Play className="size-6 translate-x-0.5 fill-current" aria-hidden="true" />
             )}
           </span>
-        </button>
+        </Button>
       )}
     </div>
   );

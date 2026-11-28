@@ -90,19 +90,12 @@ async function openUrl(url) {
 
 async function openWebApp() {
   const report = await service.serviceStatus();
-  if (!report.units.some((unit) => unit.name.endsWith('-web') && unit.running)) {
+  if (!service.webRunning(report)) {
     console.error(`${errPaint.yellow('▲')} The web app is not running. Start it with ${errPaint.cyan('bun run setup')}.`);
     process.exit(1);
   }
   await openUrl(report.appUrl);
   console.log(`${ui.mark.ok} Opened ${ui.paint.cyan(report.appUrl)}`);
-}
-
-async function gitHooksDir(code) {
-  const { spawnSync } = await import('node:child_process');
-  const { resolve } = await import('node:path');
-  const ran = spawnSync('git', ['-C', code, 'rev-parse', '--git-path', 'hooks'], { encoding: 'utf8' });
-  return ran.status === 0 ? resolve(code, ran.stdout.trim()) : null;
 }
 
 async function afterPull() {
@@ -131,12 +124,13 @@ async function setup(args) {
   const yes = args.includes('--yes');
   const { spawnSync } = await import('node:child_process');
   const { join } = await import('node:path');
-  const { codeRoot, mainCheckout, paths } = await import('../src/config.ts');
+  const { codeRoot, mainCheckout, paths, setting } = await import('../src/config.ts');
   const { createSecretStore } = await import('../src/secrets/store.ts');
   const { readConnection } = await import('../src/sync/state.ts');
   const { walkthrough } = await import('../src/setup/walkthrough.ts');
   const { skillLinkState } = await import('../src/setup/skill-link.ts');
   const hooks = await import('../src/setup/git-hooks.ts');
+  const { gitHooksDir } = await import('../src/release/update.ts');
 
   const code = codeRoot();
   const main = mainCheckout(code);
@@ -147,7 +141,7 @@ async function setup(args) {
     return found ? { handle: found.handle } : undefined;
   };
   const skillDir = join(code, 'packages', 'skill');
-  const bun = process.env.MAGPIE_BUN || null;
+  const bun = setting(process.env, 'BUN') ?? null;
   const runner = join(code, 'packages', 'engine', 'bin', 'after-pull.mjs');
   const hooksDir = await gitHooksDir(code);
 
@@ -172,7 +166,7 @@ async function setup(args) {
     },
     install: () => service.installService({ log: (line) => log(ui.rail(ui.paint.dim(line))) }),
     connection,
-    appUrl: `http://127.0.0.1:${service.webPort()}`,
+    appUrl: service.appUrl(),
     openApp: openUrl,
     waitForConnection: () => waitForConnection(connection),
     async jevStored() {
@@ -225,7 +219,7 @@ async function status() {
     row(dot, unit.name, `${tint(state)}${unit.installed ? `  ${paint.dim(tildePaths(unit.file))}` : ''}`);
   }
   console.log('');
-  if (report.units.some((unit) => unit.name.endsWith('-web') && unit.running)) info('web app', paint.cyan(report.appUrl));
+  if (service.webRunning(report)) info('web app', paint.cyan(report.appUrl));
   const { worker } = report;
   if (worker === null) warn('worker', 'no heartbeat: the worker has not run here');
   else {
@@ -297,6 +291,7 @@ async function serviceCommand(sub, args) {
     await service.uninstallService({ log, purgeSecrets }).catch((error) => fail('[service] uninstall failed:', error));
     const { codeRoot } = await import('../src/config.ts');
     const { removeUpdateHooks } = await import('../src/setup/git-hooks.ts');
+    const { gitHooksDir } = await import('../src/release/update.ts');
     const hooksDir = await gitHooksDir(codeRoot());
     const removed = hooksDir ? removeUpdateHooks(hooksDir) : [];
     if (removed.length > 0) log(`removed the git hooks that applied updates after a pull (${removed.join(', ')})`);

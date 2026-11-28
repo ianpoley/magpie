@@ -133,13 +133,67 @@ The answer never shares the main column with the results: it was tried above the
 
 A follow-up scrolls inside the conversation only. `scrollIntoView` would also scroll the card, which clips its contents.
 
-### `apps/web/src/components/corpus-screen.tsx`
+### `apps/web/src/components/use-address-sync.ts`
 
 #### 0015.16 `selectionInAddress`
 
-Reads each key the way the server does (first value wins), so a URL with a repeated key seeds and re-reads to the same selection.
+Reads each key the way the server does (first value wins), so a URL with a repeated key seeds and re-reads to the same selection. It reads the address through `queryValues` in `lib/filter-url.ts`, which gives every value of a key as the server's query does, and the parser takes the first. The screen names no URL key itself.
+
+`useAddressSync` is the one place that writes the filter and the view into the address and listens for Back and Forward. The debug flags write their own keys (0015.124). The screen gives it the query to show and a callback, and the hook calls the callback with the selection and the view that the address now holds. A change of selection adds a history entry, and typing a search replaces the current one.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L187-L188)
+
+#### 0015.20 `useAddressSync history replaceState/pushState`
+
+A selection the address already names is tidied in place, so Back still leaves it. A search alone rewrites the current entry, so Back does not step through every letter typed. The address counts as naming the selection when it matches either the selection as chosen or as shown, since a deleted topic, or an area chosen with one of its own topics, is dropped from what is shown and so from the address.
+
+[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L292-L293)
+
+#### 0015.113 `useAddressSync popstate`
+
+Back and Forward set the selection from the address. An open ask sets the category selection aside (0014.9), so following the address would change the URL but not the results; the ask is closed first, as picking a category in the sidebar does.
+
+### `apps/web/src/components/screen-listeners.ts`
+
+#### 0015.18 `useRefreshOnFocus`
+
+The store changes underneath the page every few hours, and on every edit.
+
+[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L235)
+
+#### 0015.19 `useScreenShortcuts`
+
+The `j` and `k` keys work only from the page itself or a card, so a focused menu, tree row, or control keeps its own keys.
+
+[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L265)
+
+#### 0015.134 `useScreenShortcuts` and its neighbours
+
+Three slices of the corpus screen that read none of its filter, view or Ask state have their own files (the shortcuts take the settings controller as an argument): the window listeners here, the toast skin in `apps/web/src/components/toasts.tsx`, and the heading text of the list in `apps/web/src/lib/list-heading.ts`. Each moved as the same text. What the screen keeps is one job, the composition of the page: the filter, the view and the layout, the handlers that join a filter change to an Ask, the remove and restore flow, and the JSX.
+
+### `apps/web/src/components/use-action-form.ts`
+
+#### 0015.133 `useActionForm`
+
+A form that calls a server action and shows its refusal in place uses this hook. It holds the failure and the pending state, and it clears the failure at each submit. It runs the action in a transition, and it gives a thrown error the form's own fallback. The three steps of the setup gate, the Connect X dialog and three sections of the settings window use it. Each had its own copy of these twelve lines.
+
+Each form keeps its words. It gives the hook the function that turns a refusal into what the form shows (the whole refusal, three of its fields, or the message alone) and the failure to show when the call throws. The third argument of `run` undoes an optimistic change: the Answers section shows the new model at once and puts the old one back when the action refuses or throws.
+
+A change that reports through a toast and has no place for an error still uses `runAction`.
+
+### `apps/web/src/components/use-ask-session.ts`
+
+#### 0015.132 `useAskSession`
+
+One hook holds an Ask, a Find and the answer that follows. Its state is the two runners, the draft, the mode of the search field, the deck's front card, the cited post and the news dot on the Ask button. The corpus screen gives it the snapshot, the browsed filter, the time of the page load and a way to clear the keyword. It gets back the ranked posts and the commands (`startAsk`, `startFind`, `leave`, `newChat`, `openAnswer`).
+
+The hook ranks the scores itself, because the answer must read the posts in the order the list shows them. The effect that starts the answer waits for the last score, then sends the ranked ids and the count of confident ones.
+
+`leaveIfAsking` reads the runner, not the last render. Back and Forward call it from a listener that can hold an old render.
+
+The screen keeps what joins an Ask to the rest of the page. A pin selects the new topic. A click on a citation scrolls the list or opens the post. A click on a category leaves the Ask.
+
+### `apps/web/src/components/corpus-screen.tsx`
 
 #### 0015.17 `CorpusScreen linked`
 
@@ -147,31 +201,13 @@ Reads each key the way the server does (first value wins), so a URL with a repea
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L200)
 
-#### 0015.18 `CorpusScreen refresh effect`
-
-The store changes underneath the page every few hours, and on every edit.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L235)
-
-#### 0015.19 `CorpusScreen j/k shortcuts`
-
-Only from the page itself or a card, so a focused menu, tree row, or control keeps its own keys.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L265)
-
-#### 0015.20 `CorpusScreen history replaceState/pushState`
-
-A selection the address already names is tidied in place, so Back still leaves it. A search alone rewrites the current entry, so Back does not step through every letter typed. The address counts as naming the selection when it matches either the selection as chosen or as shown, since a deleted topic, or an area chosen with one of its own topics, is dropped from what is shown and so from the address.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L292-L293)
-
-#### 0015.113 `CorpusScreen popstate`
-
-Back and Forward set the selection from the address. An open ask sets the category selection aside (0014.9), so following the address would change the URL but not the results; the ask is closed first, as picking a category in the sidebar does.
-
 #### 0015.114 `CorpusScreen disconnected`
 
 The page shows the setup screen while X is not connected. Once the sync state says so, after Disconnect or a read that finds the cookies gone, the page is refreshed at once, so the swap happens then and not at some later refresh.
+
+#### 0015.135 `selectTopic`
+
+`selectTopic` reads the area of a topic in its body when the caller gives none. The lookup was the default value of the parameter, with an optional chain. The React Compiler cannot reorder that expression, and it gave up on the whole `CorpusScreen`, so the screen ran with no automatic memoization. No lint rule reports a component that the compiler skips. To check one, run `babel-plugin-react-compiler` on the file with a logger and look for a `CompileError` event.
 
 #### 0015.21 `shownSelection`
 
@@ -185,7 +221,7 @@ The scroll is left alone: the switch only shows near the top, and moving the pag
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L463)
 
-### `apps/web/src/components/dev-tools.ts`
+### `apps/web/src/lib/dev-tools.ts`
 
 #### 0015.23 `DevTools`
 
@@ -239,11 +275,11 @@ Toward the middle of the screen, where the opened post appears.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/flock.tsx#L157)
 
-#### 0015.110 `createSky loop`
+#### 0015.128 `createSky loop`
 
 The flock steps and draws at most once every MIN_FRAME_MS (10ms). Birds move in 2px steps at about 40px a second, so frames past 60 a second show nothing new, and a 120Hz screen was running the flock twice as often as it needed. The gate is 10ms rather than 16.7ms so a 90Hz screen still steps every frame instead of falling to 45.
 
-#### 0015.111 `birdsFor`
+#### 0015.129 `birdsFor`
 
 One bird per post saturated at MAX_BIRDS (320), so in a collection of 2,000 posts Everything, Bookmarks, Likes and every top category showed the same full flock and the flock stopped saying how much was there. Up to ONE_BIRD_EACH (100) posts it is still one bird each; above that the count grows with log(count / 100) / log(collection / 100), so the whole collection is 320 and each step down the sidebar loses birds. It never gives more birds than posts. A collection of 320 or fewer keeps one bird per post throughout. The mapping lives in the Flock component, so the murmuration keeps taking a plain bird count.
 
@@ -253,7 +289,7 @@ Fixed over <main>, behind its content column. <main> must be `relative` and the 
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/flock.tsx#L175-L178)
 
-### `apps/web/src/components/format.ts`
+### `apps/web/src/lib/format.ts`
 
 #### 0015.32 `DATE`
 
@@ -271,7 +307,7 @@ The empty-state bird: a magpie flying side-on, in six frames of one wingbeat (up
 
 ### `apps/web/src/components/media-focus.ts`
 
-#### 0015.109 `requestMediaFocus`
+#### 0015.127 `requestMediaFocus`
 
 Clicking a thumbnail in the list opens the post window scrolled to that media and presses its play button. The dialog's payload stays a bare post id, because stepping with j/k and the nested layers depend on that, so the click leaves a one-shot request here instead. The window's body takes it when it mounts for that post, and a request for any other post is dropped. When the request is taken, it replaces the scroll to the first search hit.
 
@@ -313,13 +349,15 @@ Picks the topic another one folds into, and confirms it: a merge has no undo.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/merge-dialog.tsx#L53)
 
-### `apps/web/src/components/page-header.tsx`
+### `apps/web/src/components/search-status.tsx`
 
 #### 0015.35 `useIsMac`
 
 Resolved after hydration: the server cannot know the platform, so it renders the Mac hint and the client corrects it.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/page-header.tsx#L81)
+
+### `apps/web/src/components/page-header.tsx`
 
 #### 0015.36 `PageHeader`
 
@@ -601,7 +639,7 @@ With text to clear, Escape clears it and goes no further, so the narrow-screen p
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/sidebar.tsx#L157)
 
-### `apps/web/src/components/sync-panel.ts`
+### `apps/web/src/lib/sync-panel.ts`
 
 #### 0015.77 `DOING_AFTER`
 
@@ -649,9 +687,9 @@ One element tree for both shapes, so the live region stays mounted and announces
 
 While the first sync runs (running, and no sync has ever completed), the panel becomes a "First sync" card listing four phases: Fetch from X, Import posts, Read links, Find topics. Done phases get a check and what they produced, the current one spins with what it is doing, the rest are numbered and muted, and Find topics says it is the longest step. A later sync keeps the one-line panel, so a routine run every half hour doesn't push the footer up about 150px. Entering and leaving the first sync swaps to a different tree once, which breaks 0015.82 for that one change; the card is its own `role="status"`, so each phase change inside it is announced.
 
-While a sync runs and the corpus is empty, the main card (`SyncingPosts` in `corpus-screen.tsx`) shows the same phases at page size, inside a sunken panel the width of the text with "Step N of 4" and the start time on top, so the copy and the steps read as one block. The copy says the first sync pulls in the whole history and that posts appear when it finishes; the time note lives only on the Find topics step.
+While a sync runs and the corpus is empty, the main card (`SyncingPosts` in `corpus-empty.tsx`) shows the same phases at page size, inside a sunken panel the width of the text with "Step N of 4" and the start time on top, so the copy and the steps read as one block. The copy says the first sync pulls in the whole history and that posts appear when it finishes; the time note lives only on the Find topics step.
 
-The phases group the engine's stages (`components/sync-progress.ts`). The engine writes a stage only when it finishes and records no progress inside one, so a phase can't show a percentage, and the slowest phase (finding topics, then sorting every post into them: about 13 of 14 minutes on the first real sync) shows only what it is doing now. Only top-level numeric counts reach the web app, so "links checked" and "topics found" can be shown but the number of posts imported cannot.
+The phases group the engine's stages (`lib/sync-progress.ts`). The engine writes a stage only when it finishes and records no progress inside one, so a phase can't show a percentage, and the slowest phase (finding topics, then sorting every post into them: about 13 of 14 minutes on the first real sync) shows only what it is doing now. Only top-level numeric counts reach the web app, so "links checked" and "topics found" can be shown but the number of posts imported cannot.
 
 Picked on 2026-11-24 from a live prototype in the real sidebar, against three other versions:
 
@@ -695,7 +733,7 @@ More than this many posts leaving at once is a sync or a reload, not a removal, 
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/lib/list-motion.ts#L9)
 
-### `apps/web/src/lib/magpie-events.ts`
+### `apps/web/src/components/magpie-events.ts`
 
 #### 0015.88 `emitMagpie/useMagpieEvents`
 
@@ -763,12 +801,6 @@ Wingbeat phase; the frame is `Math.floor(phase) & 1`.
 neighbour grid; NEAR fits in the 5×5 cells round a bird
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/lib/murmuration.ts#L51)
-
-#### 0015.96 `NARROW`
-
-a gutter thinner than this is too small to fly in: one flock crosses the column instead
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/lib/murmuration.ts#L56)
 
 #### 0015.97 `spawn`
 
@@ -848,7 +880,7 @@ The text from a little before the first match, when that match sits more than `a
 
 ### `apps/web/src/components/settings-dialog.tsx`
 
-#### 0015.109 `SettingsDialog`
+#### 0015.131 `SettingsDialog`
 
 Settings is a dialog over the corpus screen, opened from the Settings row in the sidebar footer, so the corpus screen's query-param state stays as it is. It replaced the `/settings` route on 2026-11-22, because the page was growing fast (see the settings round in `apps/web/DESIGN.md`). Its tabs are Categories (the focus setting), X, Answers, Jev key and Status (read-only status for background sync and the Claude skill link). A tab that needs attention carries a dot.
 
@@ -862,7 +894,7 @@ Every panel stays mounted (`keepMounted`), so an unsaved draft survives a switch
 
 ### `apps/web/src/components/update-notice.tsx`
 
-#### 0015.110 `UpdateNotice`
+#### 0015.130 `UpdateNotice`
 
 The update notice is one sidebar footer row, "Update to vX.Y.Z", above the sync status. It has the same height and type as the rows below it and a small primary-colored dot. Pressing it opens a popover to the right with the version you have, the full command (wrapped, never cut off), "Copy command", which shows "Copied" for 1.5 seconds, a "What's new" link to the release, and "Later". "Later" hides the row until a newer version comes out. The popover scales in from its trigger over 150ms, the same as the post topics editor.
 
@@ -883,13 +915,19 @@ Debug flags fake a hard-to-reach state on a page from the querystring (`?sync=fi
 
 The URL is the only state. The client hooks (`components/debug-flags/client.ts`) and the server functions (`lib/debug-flags/server.ts`) both read through `parse.ts`, so a flag means the same thing in a client component and in a server page. Parsing never throws: an absent key, a number that does not parse, or an enum value outside its options returns the caller's real value. A boolean flag is on when its key is present (`?key-file`), whatever its value. The fallback may be a value outside the flag's own type (`"default"`), so a consumer can tell "no override" from any option.
 
+### `apps/web/src/lib/home-debug-flags.ts`
+
 #### 0015.123 `homeDebugFlags / debugSyncState`
 
 A flag substitutes a value that an existing render path already reads, instead of adding a branch. The sync flags replace the sync controller's `state` after `useSyncStatus`, so the sidebar panel, the dialogs and the empty state all agree, and real polling keeps running underneath. The posts flag replaces the snapshot. The setup flag is read on the server in `page.tsx`, because the page picks `SetupGate` before `CorpusScreen` mounts, and the set is registered in both branches so the launcher can turn it off again. Each substituted value is memoized, so a faked snapshot or sync state keeps its identity across renders and no effect re-runs on it.
 
+### `apps/web/src/components/corpus-screen.tsx`
+
 #### 0015.124 `CorpusScreen shownQuery`
 
 The filter effect rebuilds the whole querystring from filter state. It appends the flags of `DEBUG_FLAG_SETS` that are in the address, so changing a filter keeps the faked state. It names the sets itself rather than reading the registry, because registrations land in an effect, after the first run of the filter effect.
+
+### `apps/web/src/components/debug-flags/launcher.tsx`
 
 #### 0015.125 `DebugFlagsLauncher`
 

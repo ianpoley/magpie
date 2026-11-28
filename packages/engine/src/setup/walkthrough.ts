@@ -1,5 +1,6 @@
 import type { SetupCheck } from '../service/index.ts';
 import { tildePaths, ui } from '../terminal.ts';
+import { errorText } from '../util.ts';
 import type { UpdateHooksState } from './git-hooks.ts';
 
 export type WalkthroughDeps = {
@@ -36,7 +37,7 @@ export type ServicesState = {
 
 export type SkillState = 'linked' | 'elsewhere' | 'missing' | 'none';
 
-export type WalkthroughResult = { ok: boolean; done: string[]; todo: string[] };
+type WalkthroughResult = { ok: boolean; done: string[]; todo: string[] };
 
 const at = (handle: string | null) => (handle ? ` as @${handle}` : '');
 
@@ -129,7 +130,7 @@ export async function walkthrough(deps: WalkthroughDeps): Promise<WalkthroughRes
     try {
       await deps.install();
     } catch (error) {
-      todo.push(`Installing the services failed: ${error instanceof Error ? error.message : String(error)}`);
+      todo.push(`Installing the services failed: ${errorText(error)}`);
       return false;
     }
     done.push(`Background sync and the web app are running (${deps.appUrl}).`);
