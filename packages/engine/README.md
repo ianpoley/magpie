@@ -16,6 +16,7 @@ bin/magpie.mjs          # the CLI: setup, service install|uninstall|status, secr
 bin/sync.mjs              # one whole sync under the run lock: X check, bookmarks + likes, export JSON, build markdown/jsonl, categorize
 bin/worker.mjs            # the scheduler process the worker service runs
 bin/build-markdown.mjs    # birdclaw JSON -> per-post .md + index.md + normalized .jsonl
+bin/markdown.mjs          # bun run build:markdown: build-markdown for each export under paths()
 bin/categorize.mjs        # ingest -> resolve links -> tag -> discover or evolve categories
 src/                      # the pipeline, secret store, scheduler and service renderers (TypeScript, run directly by node)
 SETUP.md                  # setup, connect, service install, update

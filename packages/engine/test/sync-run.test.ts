@@ -392,6 +392,19 @@ test('a secret store that cannot be read counts as a transient failure, not a di
   );
 });
 
+test('bin/markdown.mjs builds each export under the data root that MAGPIE_ROOT names', (t) => {
+  const { dir, files } = setup(t);
+  writeExports(files.dataDir, { bookmarks: [exportPost('1')], likes: [exportPost('2')] });
+
+  const cli = runCli(dir, 'markdown.mjs');
+
+  assert.equal(cli.status, 0, cli.stderr);
+  assert.match(cli.stdout, /built bookmarks and likes/);
+  assert.ok(existsSync(join(files.markdownDir, 'bookmarks', 'index.md')));
+  assert.ok(existsSync(join(files.markdownDir, 'likes', 'index.md')));
+  assert.ok(existsSync(join(files.dataDir, 'likes.normalized.jsonl')));
+});
+
 test('the categorize command records an unknown upstream sync when no run came before it', async (t) => {
   const { dir, files } = setup(t);
   writeExports(files.dataDir, { bookmarks: [], likes: [] });
