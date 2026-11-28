@@ -61,10 +61,14 @@ export async function updateStatus(
   };
 }
 
-async function autoApplies(codeRoot: string, git: Git): Promise<boolean> {
+export async function gitHooksDir(codeRoot: string, git: Git = gitIn(codeRoot)): Promise<string | null> {
   const hooks = await git(['rev-parse', '--git-path', 'hooks']);
-  if (hooks === null) return false;
-  return updateHooksInstalled(resolve(codeRoot, hooks));
+  return hooks === null ? null : resolve(codeRoot, hooks);
+}
+
+async function autoApplies(codeRoot: string, git: Git): Promise<boolean> {
+  const hooksDir = await gitHooksDir(codeRoot, git);
+  return hooksDir !== null && updateHooksInstalled(hooksDir);
 }
 
 export async function localUpdateStatus(codeRoot: string, deps: { git?: Git } = {}): Promise<LocalUpdate | null> {

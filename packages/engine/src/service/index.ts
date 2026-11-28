@@ -228,6 +228,11 @@ export function webPort(env: Record<string, string | undefined> = process.env): 
   return port;
 }
 
+export const appUrl = (env: Record<string, string | undefined> = process.env): string => `http://127.0.0.1:${webPort(env)}`;
+
+export const webRunning = (status: { units: { name: string; running: boolean }[] }): boolean =>
+  status.units.some((unit) => unit.name.endsWith('-web') && unit.running);
+
 export async function installService(options: ServiceOptions = {}): Promise<void> {
   const ctx = context(options);
   const blocker = installBlocker(options);
@@ -267,7 +272,7 @@ export async function installService(options: ServiceOptions = {}): Promise<void
     log(`wrote ${tildePaths(path)}`);
   }
   await manager.start(SERVICE_NAMES);
-  log(`both services are running; the web app is at http://127.0.0.1:${port}`);
+  log(`both services are running; the web app is at ${appUrl(env)}`);
   const bootHint = await manager.bootHint?.();
   if (bootHint) log(bootHint);
 }
@@ -365,7 +370,7 @@ export async function serviceStatus(options: ServiceOptions = {}): Promise<Servi
     },
     dataRoot,
     here: files.repoRoot,
-    appUrl: `http://127.0.0.1:${webPort(env)}`,
+    appUrl: appUrl(env),
     buildBehindCode: installed !== undefined && (await buildBehindCode(run, mainCheckout(options.codeRoot ?? CODE_ROOT))),
     bootHint: installed === undefined ? null : ((await manager.bootHint?.()) ?? null),
   };

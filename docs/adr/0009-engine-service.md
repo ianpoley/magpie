@@ -69,6 +69,12 @@ Installs both services, or updates them: runs the setup checks, builds the web a
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/service/index.ts#L271-L275)
 
+#### 0009.33 `appUrl`
+
+`appUrl` is the one place that builds the address of the web app from the port, and `webRunning` is the one test of whether the web service runs. The install log, the status report and the CLI's setup, status and open commands use them. Before, the address was built in three places and the test was written twice in `bin/magpie.mjs`.
+
+The doctor's rule for "Magpie is running" stays in `bin/magpie.mjs`. It has one user, and it decides that command's exit code and last line.
+
 ### `packages/engine/src/service/launchd.ts`
 
 #### 0009.18 `launchd.start`
@@ -144,6 +150,12 @@ The bump reads each commit on `main`, which works because the repository allows 
 #### 0009.27 `updateStatus`
 
 The running version is the newest release tag that the live build's `magpie-commit` contains (`apps/web/<live build>/magpie-commit`, 0009.30). That file exists only after `service:install`, so `next dev` in a worktree never shows the notice. The latest version is the GitHub API's latest release for `RELEASES.repo`. The call needs no token, so while the repository is private it returns 404 and the app shows nothing. Unauthenticated calls are limited to 60 an hour per IP, so the web app checks at most once every `RELEASES.checkEveryMs`. A build with no release tag counts as older than any release: a clone made before the first release, or never pulled since, has no tags. Any failure, offline included, means no notice.
+
+#### 0009.34 `gitHooksDir`
+
+`gitHooksDir` asks git where the hooks of a checkout live. The update check uses it to learn whether a pull applies itself, and the CLI uses it to write and remove the update hooks. In a linked worktree the answer is the hooks directory of the main checkout.
+
+Two other reads of a checkout stay apart, because they answer other questions. The hook runner in `bin/after-pull.mjs` reads the checkout where the pull happened, from the hook's working directory and with git's own variables removed. The service status compares only the built commit with HEAD, and `service/` is a layer below `release/` (ADR 0019.9). The rule that both records feed, `behindReason`, is already one function.
 
 ### `apps/web/src/lib/update-status.ts`
 
