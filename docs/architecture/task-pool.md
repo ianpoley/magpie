@@ -54,6 +54,7 @@ The owner ticks tasks and decisions in the ledger. `progress.md` gives the link 
 | button-rule | The owner chose to move every button. 50 raw `<button>` elements are UI SDK `Button`s, one stays raw for a reason, and `apps/web/AGENTS.md` states the rule. Every button on 14 surfaces kept its look at rest (ADR 0016.24) |
 | web-description-hit | A post that a search finds through a link description shows the words it matched, on the card, the row and the post window (ADR 0013.60) |
 | env-file-name | `src/secrets.ts` is now `src/env-file.ts` with `parseEnvFile` and `readEnvFile`. It parses `secrets.env` and `settings.env` (ADR 0008.8) |
+| ci-checks | `.github/workflows/checks.yml` runs lint, typecheck and the tests on every pull request. The owner ticked this decision in the ledger. The workflow has not run yet: the first pull request is its test (ADR 0019.14) |
 
 Seven ids of the first list were split. Six of them have no row of their own now. `engine-scripts` became the decisions `engine-package-scripts` and `build-markdown-root`. `server-edge` became `request-guard`, `answer-reader` and `action-result-mapper`. `ndjson-client` became `request-guard` and `app-fetch`, and its store factory is the discarded `runner-store`. `corpus-screen-hooks` became `address-sync`, `ask-session-hook` and `corpus-screen-slices`. `ask-split` gave its guards to `request-guard`, and the rest is discarded. `web-small-dupes` became `app-fetch`, `shared-bits` and `small-idioms`, and the rest is discarded. The seventh, `style-roles`, kept its row for the exact matches, and the near matches are the decision `style-near-matches`.
 
@@ -65,7 +66,6 @@ No task is queued. Each task of the first list is done, is a decision for the ow
 
 | Id | Question | Recommendation |
 |---|---|---|
-| ci-checks | No workflow runs lint, typecheck or tests on a pull request. The repo is public, so Actions minutes are free, and every package comes from the public registry. | Add a `checks` workflow on pull requests. |
 
 ## Discarded
 
