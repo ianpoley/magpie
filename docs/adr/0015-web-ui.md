@@ -143,6 +143,24 @@ Reads each key the way the server does (first value wins), so a URL with a repea
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L187-L188)
 
+### `apps/web/src/components/screen-listeners.ts`
+
+#### 0015.18 `useRefreshOnFocus`
+
+The store changes underneath the page every few hours, and on every edit.
+
+[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L235)
+
+#### 0015.19 `useScreenShortcuts`
+
+The `j` and `k` keys work only from the page itself or a card, so a focused menu, tree row, or control keeps its own keys.
+
+[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L265)
+
+#### 0015.134 `useScreenShortcuts` and its neighbours
+
+Three slices of the corpus screen that use none of its state have their own files: the window listeners here, the toast skin in `apps/web/src/components/toasts.tsx`, and the heading text of the list in `apps/web/src/lib/list-heading.ts`. Each moved as the same text. What the screen keeps is one job, the composition of the page: the filter, the view and the layout, the handlers that join a filter change to an Ask, the remove and restore flow, and the JSX.
+
 ### `apps/web/src/components/use-action-form.ts`
 
 #### 0015.133 `useActionForm`
@@ -172,18 +190,6 @@ The screen keeps what joins an Ask to the rest of the page. A pin selects the ne
 `linked` is the selection the page was opened with; later changes are read from the address bar.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L200)
-
-#### 0015.18 `CorpusScreen refresh effect`
-
-The store changes underneath the page every few hours, and on every edit.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L235)
-
-#### 0015.19 `CorpusScreen j/k shortcuts`
-
-Only from the page itself or a card, so a focused menu, tree row, or control keeps its own keys.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L265)
 
 #### 0015.20 `CorpusScreen history replaceState/pushState`
 

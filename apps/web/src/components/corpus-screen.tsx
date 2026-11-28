@@ -1,8 +1,8 @@
 "use client";
 
 import { createDialogController, Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@ui-sdk/react/dialog";
-import { Toast, ToastAction, ToastRegion, ToastTitle, toast } from "@ui-sdk/react/toast";
-import { CircleAlert, CircleCheck, Menu as MenuIcon, Sparkles, X } from "lucide-react";
+import { toast } from "@ui-sdk/react/toast";
+import { Menu as MenuIcon, Sparkles, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -23,6 +23,7 @@ import {
 import { linkedQuery, withView, type LinkedFilter, type LinkedView } from "@/lib/filter-url";
 import { formatCount, plural } from "@/lib/format";
 import { debugSnapshot, debugSyncState, homeDebugFlags } from "@/lib/home-debug-flags";
+import { listHeading } from "@/lib/list-heading";
 import { resourcesFor } from "@/lib/resources";
 import { similarPosts } from "@/lib/similar";
 import type { FilterState, Post, SettingsState, Snapshot, SyncState } from "@/lib/types";
@@ -37,7 +38,7 @@ import { areaNode } from "./category-tree";
 import { emptyAsk, emptyPosts, solidButton } from "./corpus-empty";
 import { EmptyState } from "./empty-state";
 import { Flock } from "./flock";
-import { PageHeader, SEARCH_INPUT_ID } from "./page-header";
+import { PageHeader } from "./page-header";
 import { postCardOpen } from "./post-card";
 import { PostDialog } from "./post-dialog";
 import { saveLayout, type PostLayout } from "./post-layout";
@@ -46,6 +47,7 @@ import { createPostTopicsController, PostTopicsEditor } from "./post-topics-edit
 import { ConfirmRemove, createConfirmRemoveController, createRemovedPostsController, RemovedPosts } from "./removed-posts";
 import { ResourcesView } from "./resources-view";
 import { runAction } from "./run-action";
+import { useRefreshOnFocus, useScreenShortcuts } from "./screen-listeners";
 import { Sidebar, type SidebarProps } from "./sidebar";
 import { SidebarDeck } from "./sidebar-deck";
 import { useSettledKeyword } from "./settled-keyword";
@@ -54,6 +56,7 @@ import { useSyncStatus } from "./sync-status";
 import { joinQuery, useDebugFlagActive, useDebugFlagQuery, useDebugFlagValue } from "./debug-flags/client";
 import { iconButton } from "./styles";
 import { TipProvider } from "./tip";
+import { Toasts } from "./toasts";
 import { useAddressSync } from "./use-address-sync";
 import { useAskSession } from "./use-ask-session";
 import { prefersReducedMotion } from "./reduced-motion";
@@ -65,10 +68,8 @@ const RESOURCE_KINDS = [
   { value: "page", label: "Pages", none: "No pages here" },
 ];
 
-const COLLECTION_TITLES = { everything: "Everything", bookmarks: "Bookmarks", likes: "Likes" } as const;
 const RESOURCE_ROWS = 100;
 const SIMILAR_POSTS = 4;
-const REFRESH_GAP_MS = 2000;
 const DEBUG_FLAG_SETS = [homeDebugFlags, updateDebugFlags];
 
 const SIDE_BUTTON =
@@ -76,24 +77,6 @@ const SIDE_BUTTON =
 const SIDE_CLOSE = "focus-ring-side pressable flex size-8 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-side-ink hover:bg-side-hover";
 
 const randomItem = <T,>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
-
-function heading(snapshot: Snapshot, filter: FilterState, authorName: string | null): { eyebrow: string | null; title: string; detail: string | null } {
-  const collection = COLLECTION_TITLES[filter.collection];
-  const selected = filter.topicIds.length + filter.areaIds.length;
-  if (filter.unfiled) return { eyebrow: collection, title: "Unfiled", detail: "Posts no topic has claimed with confidence yet." };
-  if (selected === 1 && filter.topicIds.length === 1) {
-    const topic = snapshot.topics.find((candidate) => candidate.id === filter.topicIds[0]);
-    const area = snapshot.areas.find((candidate) => candidate.id === topic?.areaId);
-    if (topic) return { eyebrow: area ? `${collection} · ${area.name}` : collection, title: topic.name, detail: topic.definition && topic.definition !== topic.name ? topic.definition : null };
-  }
-  if (selected === 1) {
-    const area = snapshot.areas.find((candidate) => candidate.id === filter.areaIds[0]);
-    if (area) return { eyebrow: collection, title: area.name, detail: "Posts in any topic of this area." };
-  }
-  if (selected > 1) return { eyebrow: collection, title: `${selected} categories`, detail: "Posts that are in every one of them." };
-  if (filter.author !== null) return { eyebrow: `${collection} · @${filter.author}`, title: authorName ?? `@${filter.author}`, detail: null };
-  return { eyebrow: null, title: collection, detail: null };
-}
 
 const focusWhenShown = (postId: string, framesLeft: number) => {
   const card = document.querySelector<HTMLElement>(postCardOpen(postId));
@@ -149,59 +132,8 @@ export function CorpusScreen({
   const [topicsEditor] = useState(createPostTopicsController);
   const [edited, setEdited] = useState<{ view: string; ids: string[] }>({ view: "", ids: [] });
 
-  useEffect(() => {
-    let last = Date.now();
-    const refresh = () => {
-      if (document.visibilityState !== "visible" || Date.now() - last < REFRESH_GAP_MS) return;
-      last = Date.now();
-      router.refresh();
-    };
-    window.addEventListener("focus", refresh);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      window.removeEventListener("focus", refresh);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [router]);
-
-  useEffect(() => {
-    const openSettings = (event: KeyboardEvent) => {
-      if (event.key !== "," || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.defaultPrevented) return;
-      if (document.querySelector("[role=dialog], [role=alertdialog]")) return;
-      event.preventDefault();
-      void settingsDialog.open();
-    };
-    window.addEventListener("keydown", openSettings);
-    return () => window.removeEventListener("keydown", openSettings);
-  }, [settingsDialog]);
-
-  useEffect(() => {
-    const shortcuts = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable]:not([contenteditable=false]), [role=dialog]")) return;
-      if (event.key === "/") {
-        const input = document.getElementById(SEARCH_INPUT_ID);
-        if (!input) return;
-        event.preventDefault();
-        input.focus();
-        return;
-      }
-      if (event.key !== "j" && event.key !== "k") return;
-      const onCard = target?.closest("article") ?? null;
-      if (target !== document.body && onCard === null) return;
-      const cards = [...document.querySelectorAll<HTMLElement>(postCardOpen())];
-      if (cards.length === 0) return;
-      const at = cards.findIndex((card) => card.closest("article") === onCard);
-      const firstInView = Math.max(0, cards.findIndex((card) => card.getBoundingClientRect().top >= 0));
-      const next = cards[at === -1 ? firstInView : Math.min(Math.max(at + (event.key === "j" ? 1 : -1), 0), cards.length - 1)];
-      event.preventDefault();
-      next.focus({ preventScroll: true });
-      next.scrollIntoView({ block: "nearest" });
-    };
-    window.addEventListener("keydown", shortcuts);
-    return () => window.removeEventListener("keydown", shortcuts);
-  }, []);
+  useRefreshOnFocus();
+  useScreenShortcuts(settingsDialog);
 
   const keyword = useSettledKeyword(filter.keyword, snapshot.posts);
   const listView = JSON.stringify({ ...filter, keyword });
@@ -409,7 +341,7 @@ export function CorpusScreen({
     onFilters: () => session.swapDeck("filters"),
     onAnswerSettings: () => void settingsDialog.open({ payload: "answers" }),
   };
-  const { eyebrow, title, detail } = heading(snapshot, applied, authorName);
+  const { eyebrow, title, detail } = listHeading(snapshot, applied, authorName);
   const allGroups = view === "resources" ? resourcesFor(snapshot, result.posts) : [];
   const groups = resourceKind === "all" ? allGroups : allGroups.filter((group) => group.resource.kind === resourceKind);
   const kinds = RESOURCE_KINDS.filter((kind) => kind.value === resourceKind || allGroups.some((group) => group.resource.kind === kind.value));
@@ -629,25 +561,7 @@ export function CorpusScreen({
       />
       <CategoryDialogs edits={categoryEdits} topics={snapshot.topics} areas={snapshot.areas} topicsById={topicsById} areasById={areasById} />
 
-      <ToastRegion side="top" align="center" className="mt-6 w-fit [&_[data-slot=toast-list]]:items-center">
-        {(state) => (
-          <Toast className="flex w-max max-w-[calc(100vw-2rem)] flex-nowrap items-center gap-2 rounded-full border-0 bg-surface py-1.5 pr-4 pl-1.5 text-ink has-data-[slot=toast-action]:pr-1.5 shadow-(--ui-shadow) transition-[opacity,translate] duration-200 ease-out data-ending-style:opacity-0 data-starting-style:-translate-y-2 data-starting-style:opacity-0 motion-reduce:transition-none">
-            {state.type === "error" ? (
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-like-soft text-like-text">
-                <CircleAlert className="size-4" aria-hidden="true" />
-              </span>
-            ) : (
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
-                <CircleCheck className="size-4" aria-hidden="true" />
-              </span>
-            )}
-            <ToastTitle className="min-w-0 text-[13px] leading-snug font-semibold text-pretty" />
-            {state.action ? (
-              <ToastAction className="focus-ring pressable ml-1 h-7 flex-none cursor-pointer rounded-full border-0 bg-sunken px-3 text-[13px] font-semibold text-ink hover:bg-primary-soft hover:text-primary-text data-pending:cursor-progress data-pending:opacity-60" />
-            ) : null}
-          </Toast>
-        )}
-      </ToastRegion>
+      <Toasts />
     </TipProvider>
   );
 }
