@@ -9,6 +9,7 @@ import {
   AlertDialogTitle,
   createAlertDialogController,
 } from "@ui-sdk/react/alert-dialog";
+import { Button } from "@ui-sdk/react/button";
 import { createDialogController, Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@ui-sdk/react/dialog";
 import { Input } from "@ui-sdk/react/input";
 import { createMenuController, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@ui-sdk/react/menu";
@@ -172,9 +173,9 @@ function RenameForm({ target, name, pinned, onDone }: { target: CategoryTarget; 
         <DialogClose type="button" className={quietAnswer}>
           Cancel
         </DialogClose>
-        <button type="submit" disabled={saving || next === "" || next === name} className={primaryAnswer}>
+        <Button type="submit" disabled={saving || next === "" || next === name} className={primaryAnswer}>
           {saving ? "Saving…" : "Save"}
-        </button>
+        </Button>
       </div>
     </form>
   );

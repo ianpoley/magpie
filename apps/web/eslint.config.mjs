@@ -5,6 +5,18 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    files: ["src/**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXOpeningElement[name.name='button']",
+          message: "A button in the web app is a UI SDK Button from @ui-sdk/react/button, not a raw <button> (apps/web/AGENTS.md, ADR 0016.24).",
+        },
+      ],
+    },
+  },
   globalIgnores([
     ".next/**",
     ".next-a/**",

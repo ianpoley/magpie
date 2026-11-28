@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@ui-sdk/react/dialog";
 import { Eye, EyeOff, LoaderCircle, type LucideIcon } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
@@ -133,9 +134,9 @@ function ResortBody({ onApplied }: { onApplied: (outcome: ResortOutcome) => void
         <DialogClose disabled={applying} className={quietAnswer}>
           Skip
         </DialogClose>
-        <button type="button" disabled={applying} onClick={() => apply(ready)} className={primaryAnswer}>
+        <Button disabled={applying} onClick={() => apply(ready)} className={`${primaryAnswer} whitespace-normal`}>
           {applying ? "Applying…" : `Apply to ${formatCount(total)} ${plural(total, "category", "categories")}`}
-        </button>
+        </Button>
       </footer>
     </>
   );

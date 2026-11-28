@@ -63,10 +63,10 @@ export function SearchProgress({ ask, className }: { ask: AskState | null; class
 
 export function RunAgain({ className = "" }: { className?: string }) {
   return (
-    <button type="submit" className={`${SOFT_BUTTON} ${className}`}>
+    <Button type="submit" className={`${SOFT_BUTTON} ${className}`}>
       <CornerDownLeft aria-hidden="true" />
       Run again
-    </button>
+    </Button>
   );
 }
 
@@ -89,14 +89,14 @@ export function FindLine({
   const overlap = topicOverlap(posts, topicsById, shownTopicIds);
   return (
     <div className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1">
-      <button type="button" onClick={onFind} aria-keyshortcuts={mac ? "Meta+Enter" : "Control+Enter"} className={`${SOFT_BUTTON} pr-2`}>
+      <Button onClick={onFind} aria-keyshortcuts={mac ? "Meta+Enter" : "Control+Enter"} className={`${SOFT_BUTTON} pr-2`}>
         <ScanSearch aria-hidden="true" />
         Find topic
         <kbd aria-hidden="true" className={KBD}>
           {mac ? "⌘↵" : "Ctrl ↵"}
         </kbd>
         <span className="sr-only">: {keyword.trim()}</span>
-      </button>
+      </Button>
       {overlap ? (
         <span className="flex min-w-0 flex-wrap items-center gap-x-1 text-[13px] text-ink-muted">
           <span>
@@ -106,9 +106,9 @@ export function FindLine({
             <span aria-hidden="true" className="text-ink-muted max-sm:hidden">
               ·
             </span>
-            <button type="button" onClick={() => onOpenTopic(overlap.topic.id)} className={TEXT_BUTTON}>
+            <Button onClick={() => onOpenTopic(overlap.topic.id)} className={TEXT_BUTTON}>
               Open topic
-            </button>
+            </Button>
           </span>
         </span>
       ) : (
@@ -182,10 +182,10 @@ export function RunLine({
       <span className="flex items-center gap-1">
         {retry ? (
           <>
-            <button type="button" onClick={onRetry} className={TEXT_BUTTON}>
+            <Button onClick={onRetry} className={TEXT_BUTTON}>
               <RotateCw aria-hidden="true" />
               Try again
-            </button>
+            </Button>
             <Dot />
           </>
         ) : null}
@@ -196,24 +196,24 @@ export function RunLine({
           </Button>
         ) : (
           <span className="flex items-center gap-1 lg:hidden">
-            <button type="button" onClick={onShowAnswer} className={TEXT_BUTTON}>
+            <Button onClick={onShowAnswer} className={TEXT_BUTTON}>
               <MessageSquareText aria-hidden="true" />
               Answer
-            </button>
+            </Button>
           </span>
         )}
         {overlap ? (
           <>
             <Dot />
-            <button type="button" onClick={() => onOpenTopic(overlap.topic.id)} className={TEXT_BUTTON}>
+            <Button onClick={() => onOpenTopic(overlap.topic.id)} className={TEXT_BUTTON}>
               Open topic
-            </button>
+            </Button>
           </>
         ) : null}
         {intent === "find" ? <Dot /> : <span className="lg:hidden"><Dot /></span>}
-        <button type="button" onClick={onClear} className={`${TEXT_BUTTON} font-medium text-ink-muted hover:text-ink`}>
+        <Button onClick={onClear} className={`${TEXT_BUTTON} font-medium text-ink-muted hover:text-ink`}>
           Clear
-        </button>
+        </Button>
       </span>
     </div>
   );
