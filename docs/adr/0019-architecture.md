@@ -146,6 +146,7 @@ It also fails in three more cases, added after a review of the first version:
 - A doc cites an entry number, such as 0019.8, that no ADR holds.
 - Two ADR files have the same number.
 - An entry's heading starts with a code name, and no file named in the heading of its section contains that name. The entry then describes code that moved or is gone.
+- An entry's heading starts with a dotted or called name, such as `Type.member` or `fn().x`, and no one file of its section contains every part of it.
 
 The skills (`.claude/skills`, `packages/skill`, `packages/mcp/skills`) are read too.
 
