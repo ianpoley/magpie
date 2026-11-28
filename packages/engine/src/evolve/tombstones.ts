@@ -3,17 +3,6 @@ import type { Store } from '../store/db.ts';
 
 export const key = (name: string): string => name.trim().toLowerCase();
 
-export function suppressProposal(
-  db: Store,
-  proposal: { name: string; definition: string; matches: string[]; topicId: number; changeId: number },
-  now: string,
-): void {
-  db.prepare(
-    `INSERT INTO suppressed_proposals (name, definition, match_set_json, reason, topic_id, change_id, created_at)
-     VALUES (?, ?, ?, 'undone', ?, ?, ?)`,
-  ).run(proposal.name, proposal.definition, JSON.stringify(proposal.matches), proposal.topicId, proposal.changeId, now);
-}
-
 export function takenTopicNames(db: Store): { inUse: Set<string>; blocked: Set<string> } {
   const inUse = new Set<string>();
   const blocked = new Set<string>();

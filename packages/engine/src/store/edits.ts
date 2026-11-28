@@ -6,16 +6,12 @@ export type EditErrorCode =
   | 'unknown_topic'
   | 'unknown_area'
   | 'unknown_post'
-  | 'unknown_change'
   | 'not_active'
   | 'invalid_name'
   | 'invalid_score'
   | 'merge_into_self'
   | 'pinned_target'
-  | 'not_pinned'
   | 'system_area'
-  | 'not_undoable'
-  | 'already_undone'
   | 'purged';
 
 export class EditError extends Error {
@@ -256,14 +252,5 @@ export function pinQuery(
     );
     for (const { postId, probability } of pin.scores) write.run(postId, topicId, probability, now);
     return { topicId, areaId };
-  });
-}
-
-export function unpin(db: Store, topicId: number): { topicId: number } {
-  return transaction(db, () => {
-    const topic = activeTopic(db, topicId);
-    if (topic.kind !== 'pinned') throw new EditError('not_pinned', `Topic ${topicId} is not a pinned search.`);
-    removePinned(db, topicId);
-    return { topicId };
   });
 }

@@ -30,7 +30,7 @@ A module imports from its own layer and the layers before it. A new top-level fi
 | 1 | `util.ts`, `config.ts`, `terminal.ts`, `lock.ts`, `json-file.ts`, `env-file.ts`, `node-range.ts`, `record-text.ts` | Paths, constants, the run lock, the JSON state-file reader and writer, the env-file parser, the Node range check, the text keys of an export record |
 | 2 | `store/`, `secrets/`, `x/` | The SQLite store and the owner's edits to it, the secret store, the Birdclaw and bird adapter |
 | 3 | `links/`, `jev/`, `claude/`, `ingest.ts` | Link resolution, scoring with Jev, the headless Claude CLI, ingest of the export |
-| 4 | `evolve/` | Growing the category list: propose, apply, undo |
+| 4 | `evolve/` | Growing the category list: propose, apply |
 | 5 | `focus/` | The category focus setting and the re-sort |
 | 6 | `pipeline.ts` | The stages of one categorize run |
 | 7 | `sync/` | One whole sync, the worker, the scheduler and their state files |

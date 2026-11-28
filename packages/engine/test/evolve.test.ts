@@ -3,13 +3,11 @@ import { test } from 'node:test';
 
 import type { ClaudeAdapter, ClaudeFailure, ClaudeRequest } from '../src/claude/cli.ts';
 import { evolve } from '../src/evolve/evolve.ts';
-import { listUndo, undoChange } from '../src/evolve/undo.ts';
 import type { FocusSetting } from '../src/focus/setting.ts';
 import { tagPosts } from '../src/jev/tagger.ts';
 import type { Store } from '../src/store/db.ts';
 import {
   addPostTopic,
-  deleteArea,
   deleteTopic,
   mergeTopics,
   pinQuery,
@@ -18,7 +16,7 @@ import {
   setAreaHidden,
   setTopicHidden,
 } from '../src/store/edits.ts';
-import { fakeJev, seedArea, seedLink, seedOverride, seedPost, seedScore, seedTopic, tempStore } from './fixtures/corpus.ts';
+import { fakeJev, seedArea, seedLink, seedPost, seedScore, seedTopic, tempStore } from './fixtures/corpus.ts';
 import type { FakeJev } from './fixtures/corpus.ts';
 
 type Reply = Record<string, unknown> | ClaudeFailure;
@@ -87,7 +85,7 @@ const count = (db: Store, table: string, where = '1 = 1'): number =>
   Number(db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${where}`).get()?.n);
 const changes = (db: Store) =>
   db
-    .prepare(`SELECT id, kind, source, post_count, undoable, undone_at FROM changes ORDER BY id`)
+    .prepare(`SELECT id, kind, source, post_count, undoable FROM changes ORDER BY id`)
     .all()
     .map((row) => ({ ...row }));
 const attempts = (db: Store) =>
@@ -113,7 +111,7 @@ const splitRules = {
   CSS: (text: string) => (text.includes('css-ish') ? 0.5 : text.includes('css') ? 0.9 : 0.05),
 };
 
-test('enough similar Unfiled posts create a topic, the log shows the change, and undoing it returns them to Unfiled', async (t) => {
+test('enough similar Unfiled posts create a topic, and the log shows the change', async (t) => {
   const { db } = tempStore(t);
   const zeta = seedPosts(db, 'zeta', 9, 'zeta tool');
   seedPosts(db, 'misc', 16, 'misc');
@@ -136,23 +134,20 @@ test('enough similar Unfiled posts create a topic, the log shows the change, and
     { kind: 'new_topic', source: 'auto', post_count: 9, undoable: 1 },
   );
   assert.deepEqual(attempts(db), ['new_topic:applied']);
+});
 
-  const changeId = Number(logged[0].id);
-  assert.deepEqual(listUndo(db, changeId).map((change) => change.id), [changeId]);
-  const undone = undoChange(db, changeId);
+test('a topic the owner once undid is not created again under the same name', async (t) => {
+  const { db } = tempStore(t);
+  seedPosts(db, 'zeta', 9, 'zeta tool');
+  seedPosts(db, 'misc', 16, 'misc');
+  db.prepare(`INSERT INTO suppressed_proposals (name, reason, created_at) VALUES ('Zeta', 'undone', '2026-01-01T00:00:00.000Z')`).run();
+  const jev = jevBy({ Zeta: has('zeta') });
 
-  assert.deepEqual(undone.undone.map((change) => change.id), [changeId]);
-  assert.equal(unfiled(db).length, 25);
-  assert.equal(count(db, 'topics', `state = 'active'`), 0);
-  assert.equal(count(db, 'areas'), 0);
-  assert.equal(count(db, 'suppressed_proposals', `name = 'Zeta'`), 1);
-  assert.notEqual(changes(db)[0].undone_at, null);
+  const result = await evolve(db, { focus: SHOW_ALL, claude: fakeClaude(() => newTopic('Zeta')), jev });
 
-  const askedBefore = jev.requests.length;
-  const again = await evolve(db, { focus: SHOW_ALL, claude, jev });
-  assert.equal(again.newTopics, 0);
-  assert.equal(again.rejected, 1);
-  assert.equal(jev.requests.length, askedBefore);
+  assert.equal(result.newTopics, 0);
+  assert.equal(result.rejected, 1);
+  assert.equal(jev.requests.length, 0);
   assert.equal(count(db, 'topics', `state = 'active'`), 0);
 });
 
@@ -404,38 +399,6 @@ test('a topic over the size limit splits into subtopics that hold its posts, and
   assert.deepEqual(attempts(db), ['split:applied']);
 });
 
-test('undoing a split restores the parent with its earlier posts and locks it', async (t) => {
-  const { db } = tempStore(t);
-  const { parent, posts } = seedBroadTopic(db);
-  const claude = fakeClaude(() => subtopics('Animations', 'CSS'));
-  const jev = jevBy(splitRules);
-  await evolve(db, { focus: SHOW_ALL, claude, jev });
-
-  undoChange(db, Number(changes(db)[0].id));
-
-  const restored = db.prepare(`SELECT state, locked FROM topics WHERE id = ?`).get(parent);
-  assert.deepEqual({ ...restored }, { state: 'active', locked: 1 });
-  assert.deepEqual(members(db, parent, 'confident'), [...posts].sort());
-  assert.equal(count(db, 'topics', `state = 'active'`), 1);
-  assert.equal(count(db, 'suppressed_proposals'), 2);
-
-  const before = claude.requests.length;
-  await evolve(db, { focus: SHOW_ALL, claude, jev });
-  assert.equal(claude.requests.length, before);
-});
-
-test('undoing a split after the user deleted its area leaves the posts Unfiled', async (t) => {
-  const { db } = tempStore(t);
-  const { area } = seedBroadTopic(db);
-  await evolve(db, { focus: SHOW_ALL, claude: fakeClaude(() => subtopics('Animations', 'CSS')), jev: jevBy(splitRules) });
-  deleteArea(db, area);
-
-  undoChange(db, Number(changes(db)[0].id));
-
-  assert.equal(count(db, 'topics', `state = 'active'`), 0);
-  assert.equal(unfiled(db).length, 130);
-});
-
 test('per-post fixes on a split topic carry to its subtopics', async (t) => {
   const { db } = tempStore(t);
   const { parent } = seedBroadTopic(db);
@@ -559,7 +522,7 @@ test('a failure midway through applying a change leaves the store as it was befo
   assert.equal(unfiled(db).length, 25);
 });
 
-test('undoing a topic\'s creation after that topic was split undoes the split first, then the creation, and reports both', async (t) => {
+test('a topic created over the size limit is split in the same run, and the log shows both changes', async (t) => {
   const { db } = tempStore(t);
   seedPosts(db, 'anim', 70, 'anim');
   seedPosts(db, 'css', 55, 'css');
@@ -572,187 +535,4 @@ test('undoing a topic\'s creation after that topic was split undoes the split fi
   assert.deepEqual(result, { newTopics: 1, splits: 1, rejected: 0, dropped: 0, skipped: null });
   const [creation, split] = changes(db);
   assert.deepEqual([creation.kind, split.kind], ['new_topic', 'split']);
-
-  assert.deepEqual(
-    listUndo(db, Number(creation.id)).map((change) => change.kind),
-    ['split', 'new_topic'],
-  );
-  const undone = undoChange(db, Number(creation.id));
-
-  assert.deepEqual(undone.undone.map((change) => change.kind), ['split', 'new_topic']);
-  assert.equal(count(db, 'topics', `state = 'active'`), 0);
-  assert.equal(unfiled(db).length, 150);
-  assert.equal(count(db, 'changes', `source = 'auto' AND undone_at IS NULL`), 0);
-});
-
-const strandedMerges = (db: Store): number =>
-  Number(
-    db
-      .prepare(
-        `SELECT COUNT(*) AS n FROM topics t JOIN topics target ON target.id = t.merged_into
-         WHERE t.state = 'merged' AND target.state <> 'active' AND target.state <> 'merged'`,
-      )
-      .get()?.n,
-  );
-
-test('undoing a topic\'s creation brings back a topic the user merged into it, with its posts and fixes', async (t) => {
-  const { db } = tempStore(t);
-  const zeta = seedPosts(db, 'zeta', 9, 'zeta tool');
-  const misc = seedPosts(db, 'misc', 16, 'misc');
-  const mine = seedTopic(db, 'My tools');
-  for (const id of [...zeta, ...misc]) seedScore(db, id, mine, 0.05);
-  for (const id of ['mine-1', 'mine-2', 'mine-3']) seedPost(db, id, { text: `${id} text` });
-  seedScore(db, 'mine-1', mine, 0.9);
-  seedScore(db, 'mine-2', mine, 0.9);
-  seedScore(db, 'mine-3', mine, 0.1);
-  seedOverride(db, 'mine-3', mine, 'add');
-  await evolve(db, { focus: SHOW_ALL, claude: fakeClaude(() => newTopic('Zeta')), jev: jevBy({ Zeta: has('zeta') }) });
-  const created = topicId(db, 'Zeta');
-  mergeTopics(db, mine, created);
-  addPostTopic(db, 'misc-001', created);
-  assert.deepEqual(members(db, created, 'confident'), ['mine-1', 'mine-2', 'mine-3', 'misc-001', ...zeta].sort());
-  const changeId = Number(changes(db)[0].id);
-
-  assert.deepEqual(listUndo(db, changeId).map((change) => change.restores), [['My tools']]);
-  undoChange(db, changeId);
-
-  assert.equal(topicNamed(db, 'Zeta')?.state, 'removed');
-  const restored = db.prepare(`SELECT state, merged_into, locked FROM topics WHERE id = ?`).get(mine);
-  assert.deepEqual({ ...restored }, { state: 'active', merged_into: null, locked: 1 });
-  assert.deepEqual(members(db, mine, 'confident'), ['mine-1', 'mine-2', 'mine-3', 'misc-001']);
-  assert.equal(strandedMerges(db), 0);
-  assert.equal(unfiled(db).length, 24);
-  assert.deepEqual(
-    JSON.parse(String(db.prepare(`SELECT match_set_json FROM suppressed_proposals WHERE name = 'Zeta'`).get()?.match_set_json)),
-    zeta,
-  );
-  assert.deepEqual(renameTopic(db, mine, 'Tools I use'), { topicId: mine, name: 'Tools I use' });
-});
-
-test('undoing a topic\'s creation gives each restored topic only the fixes it brought, and those of topics still merged into it', async (t) => {
-  const { db } = tempStore(t);
-  const zeta = seedPosts(db, 'zeta', 9, 'zeta tool');
-  const misc = seedPosts(db, 'misc', 16, 'misc');
-  const tools = seedTopic(db, 'My tools');
-  const notes = seedTopic(db, 'My notes');
-  const older = seedTopic(db, 'Old tools');
-  for (const id of [...zeta, ...misc]) for (const topic of [tools, notes, older]) seedScore(db, id, topic, 0.05);
-  for (const id of ['tool-1', 'note-1', 'old-1', 'old-2']) seedPost(db, id, { text: `${id} text` });
-  seedOverride(db, 'tool-1', tools, 'add');
-  seedOverride(db, 'note-1', notes, 'add');
-  seedOverride(db, 'old-1', older, 'add');
-  seedOverride(db, 'old-2', older, 'add');
-  seedOverride(db, 'old-2', tools, 'remove');
-  mergeTopics(db, older, tools);
-  await evolve(db, { focus: SHOW_ALL, claude: fakeClaude(() => newTopic('Zeta')), jev: jevBy({ Zeta: has('zeta') }) });
-  const created = topicId(db, 'Zeta');
-  mergeTopics(db, tools, created);
-  mergeTopics(db, notes, created);
-  addPostTopic(db, 'misc-001', created);
-
-  undoChange(db, Number(changes(db)[0].id));
-
-  assert.deepEqual(members(db, tools, 'confident'), ['misc-001', 'old-1', 'tool-1']);
-  assert.deepEqual(members(db, notes, 'confident'), ['misc-001', 'note-1']);
-  assert.equal(topicNamed(db, 'Old tools')?.state, 'merged');
-  assert.equal(strandedMerges(db), 0);
-});
-
-test('undoing a split brings back a topic the user merged into one of its subtopics', async (t) => {
-  const { db } = tempStore(t);
-  const { parent, posts } = seedBroadTopic(db);
-  const mine = seedTopic(db, 'Motion notes');
-  seedPost(db, 'mine-1', { text: 'mine-1 text' });
-  seedScore(db, 'mine-1', mine, 0.9);
-  seedScore(db, 'mine-1', parent, 0.05);
-  for (const id of posts) seedScore(db, id, mine, 0.05);
-  await evolve(db, { focus: SHOW_ALL, claude: fakeClaude(() => subtopics('Animations', 'CSS')), jev: jevBy(splitRules) });
-  const animations = topicId(db, 'Animations');
-  mergeTopics(db, mine, animations);
-  addPostTopic(db, 'css-001', animations);
-  const changeId = Number(changes(db)[0].id);
-
-  assert.deepEqual(listUndo(db, changeId).map((change) => change.restores), [['Motion notes']]);
-  undoChange(db, changeId);
-
-  const restored = db.prepare(`SELECT state, merged_into, locked FROM topics WHERE id = ?`).get(mine);
-  assert.deepEqual({ ...restored }, { state: 'active', merged_into: null, locked: 1 });
-  assert.deepEqual(members(db, mine, 'confident'), ['css-001', 'mine-1']);
-  assert.deepEqual(members(db, parent, 'confident'), [...posts].sort());
-  assert.equal(strandedMerges(db), 0);
-  assert.equal(count(db, 'topics', `state = 'active'`), 2);
-});
-
-test('a created topic the user merged into another is left alone by the undo, and the confirmation promises nothing for it', async (t) => {
-  const { db } = tempStore(t);
-  const zeta = seedPosts(db, 'zeta', 9, 'zeta tool');
-  const misc = seedPosts(db, 'misc', 16, 'misc');
-  const first = seedTopic(db, 'My tools');
-  const second = seedTopic(db, 'Everything else');
-  for (const id of [...zeta, ...misc]) {
-    seedScore(db, id, first, 0.05);
-    seedScore(db, id, second, 0.05);
-  }
-  await evolve(db, { focus: SHOW_ALL, claude: fakeClaude(() => newTopic('Zeta')), jev: jevBy({ Zeta: has('zeta') }) });
-  const created = topicId(db, 'Zeta');
-  mergeTopics(db, first, created);
-  mergeTopics(db, created, second);
-  const changeId = Number(changes(db)[0].id);
-
-  assert.deepEqual(listUndo(db, changeId).map((change) => change.restores), [[]]);
-  undoChange(db, changeId);
-
-  assert.equal(topicNamed(db, 'Zeta')?.state, 'merged');
-  assert.equal(topicNamed(db, 'My tools')?.state, 'merged');
-  assert.deepEqual(members(db, second, 'confident'), zeta);
-});
-
-for (const direction of ['lower-numbered into the higher', 'higher-numbered into the lower']) {
-  test(`undoing a split whose subtopics the user merged, ${direction}, takes both out of use`, async (t) => {
-    const { db } = tempStore(t);
-    const { parent, posts } = seedBroadTopic(db);
-    await evolve(db, { focus: SHOW_ALL, claude: fakeClaude(() => subtopics('Animations', 'CSS')), jev: jevBy(splitRules) });
-    const [lower, higher] = [topicId(db, 'Animations'), topicId(db, 'CSS')].sort((a, b) => a - b);
-    if (direction.startsWith('lower')) mergeTopics(db, lower, higher);
-    else mergeTopics(db, higher, lower);
-    const changeId = Number(changes(db)[0].id);
-
-    assert.deepEqual(listUndo(db, changeId).map((change) => change.restores), [[]]);
-    undoChange(db, changeId);
-
-    assert.equal(db.prepare(`SELECT state FROM topics WHERE id = ?`).get(parent)?.state, 'active');
-    assert.equal(topicNamed(db, 'Animations')?.state, 'removed');
-    assert.equal(topicNamed(db, 'CSS')?.state, 'removed');
-    assert.equal(count(db, 'suppressed_proposals', `name = 'Animations'`), 1);
-    assert.equal(count(db, 'suppressed_proposals', `name = 'CSS'`), 1);
-    assert.equal(count(db, 'topics', `state = 'active'`), 1);
-    assert.equal(strandedMerges(db), 0);
-    assert.deepEqual(members(db, parent, 'confident'), [...posts].sort());
-  });
-}
-
-test('undoing a split still brings back the user\'s own topic when its subtopic was then merged into the other', async (t) => {
-  const { db } = tempStore(t);
-  const { parent, posts } = seedBroadTopic(db);
-  const mine = seedTopic(db, 'Motion notes');
-  seedPost(db, 'mine-1', { text: 'mine-1 text' });
-  seedScore(db, 'mine-1', mine, 0.9);
-  seedScore(db, 'mine-1', parent, 0.05);
-  for (const id of posts) seedScore(db, id, mine, 0.05);
-  await evolve(db, { focus: SHOW_ALL, claude: fakeClaude(() => subtopics('Animations', 'CSS')), jev: jevBy(splitRules) });
-  const animations = topicId(db, 'Animations');
-  mergeTopics(db, mine, animations);
-  mergeTopics(db, animations, topicId(db, 'CSS'));
-  const changeId = Number(changes(db)[0].id);
-
-  assert.deepEqual(listUndo(db, changeId).flatMap((change) => change.restores), ['Motion notes']);
-  undoChange(db, changeId);
-
-  const restored = db.prepare(`SELECT state, merged_into, locked FROM topics WHERE id = ?`).get(mine);
-  assert.deepEqual({ ...restored }, { state: 'active', merged_into: null, locked: 1 });
-  assert.deepEqual(members(db, mine, 'confident'), ['mine-1']);
-  assert.equal(topicNamed(db, 'Animations')?.state, 'removed');
-  assert.equal(topicNamed(db, 'CSS')?.state, 'removed');
-  assert.equal(strandedMerges(db), 0);
-  assert.equal(count(db, 'topics', `state = 'active'`), 2);
 });
