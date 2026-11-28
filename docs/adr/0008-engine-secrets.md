@@ -55,7 +55,7 @@ MAGPIE_SECRET_BACKEND=file, for tests only: the OS secret store is never touched
 
 #### 0008.8 `parseEnvFile`
 
-Reads `KEY=value` lines, with an optional `export` and optional quotes. Nothing is expanded or executed; lines in any other shape are ignored.
+Reads `KEY=value` lines, with an optional `export` and optional quotes. The parser expands and executes nothing, and it ignores a line in any other shape.
 
 The module is the one parser of env-style files. The file backend reads `secrets.env` through it, and the worker reads the owner's `settings.env`. It was named `secrets.ts` and sat beside the `secrets/` directory, though half of its use is settings.
 

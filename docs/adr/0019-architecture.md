@@ -102,7 +102,7 @@ So a module that is loaded late must work with the previous version of every mod
 
 What a process holds:
 
-- The web server holds, from its first page, everything behind the loaders that the page calls (`engineStore`, `engineConfig`, `engineFocus`, `engineSkillLink`, `engineSecrets`, `engineAnswerModel`, `engineSyncState`, `engineLock`): `config.ts`, `util.ts`, `json-file.ts`, `lock.ts`, `secrets.ts`, `store/db.ts`, `store/schema.ts`, `store/membership.ts`, `sync/state.ts`, `secrets/store.ts`, `secrets/backends.ts`, `focus/setting.ts`, `claude/answer-model.ts` and `setup/skill-link.ts`. The modules behind the other loaders come late: the edits, Jev, the questions, Birdclaw, the re-sort, the Claude CLI, the update and the MCP server.
+- The web server holds, from its first page, everything behind the loaders that the page calls (`engineStore`, `engineConfig`, `engineFocus`, `engineSkillLink`, `engineSecrets`, `engineAnswerModel`, `engineSyncState`, `engineLock`): `config.ts`, `util.ts`, `json-file.ts`, `lock.ts`, `env-file.ts`, `store/db.ts`, `store/schema.ts`, `store/membership.ts`, `sync/state.ts`, `secrets/store.ts`, `secrets/backends.ts`, `focus/setting.ts`, `claude/answer-model.ts` and `setup/skill-link.ts`. The modules behind the other loaders come late: the edits, Jev, the questions, Birdclaw, the re-sort, the Claude CLI, the update and the MCP server.
 - The worker holds almost the whole engine from its start. Only `jev/client.ts` and `links/http.ts` come late, with each run.
 
 A review found one case in this run. `store/edits.ts`, which the web server loads on the first edit, took `confidentPostIds` from `store/membership.ts`, where the function had just been added. The function now has its own file, which no running process can hold. A reviewer then held the base version of each loader's modules, swapped in this branch and imported the rest: no import fails. No check in the repo enforces this rule yet, because it compares two versions of the code. A reviewer of a change to the engine must ask the question.
@@ -123,7 +123,7 @@ A parameter that an interface requires but a function does not read starts with 
 
 `setting()` in `packages/engine/src/config.ts` is the one function that turns a short name into a `MAGPIE_` variable and reads it. Most variables are read there, through `paths()`, `xTools()` and `secretSettings()`. Two are read by a call to `setting()` elsewhere: the port in `packages/engine/src/service/index.ts` and the bun path in `packages/engine/bin/magpie.mjs`.
 
-The lint fails on a direct read in the engine, the MCP server and the web app outside `config.ts`: `process.env.MAGPIE_…`, `env.MAGPIE_…`, `env["MAGPIE_…"]`, a destructuring of such a name, and a name built with a template or with `+`. It does not stop a new call to `setting()`, so the list in ADR 0001.11 covers the path variables only.
+The lint fails on a direct read in the engine, the MCP server and the web app outside `config.ts`: `process.env.MAGPIE_…`, `env.MAGPIE_…`, `env["MAGPIE_…"]`, a destructuring of such a name, and a name built with a template or with `+`, however many parts the `+` joins. The rule is a tripwire for an honest slip, not a wall: it does not see a key held in a variable, a cast, a conditional or `.concat()`. It does not stop a new call to `setting()`, so the list in ADR 0001.11 covers the path variables only.
 
 Two files are outside the rule, each for a reason. `packages/skill/corpus.mjs` reads `MAGPIE_STORE` and `MAGPIE_DIR` itself, because the skill imports nothing from the engine (0019.2). `apps/web/next.config.ts` reads `MAGPIE_NEXT_DIST` itself, because Next.js loads that file before any engine code. The MCP server reads none: the web route hands it its paths (0018.7).
 
@@ -141,12 +141,12 @@ Until 2026-11-27 `bin/magpie.mjs` read `MAGPIE_BUN` from `process.env`. It now c
 
 Plans and solutions are records of their day, so the check does not read them.
 
-It also fails in three more cases, added after a review of the first version:
+It also fails in four more cases, added after a review of the first version:
 
 - A doc cites an entry number, such as 0019.8, that no ADR holds.
 - Two ADR files have the same number.
 - An entry's heading starts with a code name, and no file named in the heading of its section contains that name. The entry then describes code that moved or is gone.
-- An entry's heading starts with a dotted or called name, such as `Type.member` or `fn().x`, and no one file of its section contains every part of it.
+- An entry's heading starts with a dotted or called name, such as `Type.member` or `fn().x`, and no one file of its section contains every part of it. Words may follow the name. A name that ends like a file name, such as `Node.js` or `types.ts`, is not read as a dotted name.
 
 The skills (`.claude/skills`, `packages/skill`, `packages/mcp/skills`) are read too.
 

@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 
 import type { ActionResult } from "@/lib/types";
 
-type Done<T> = Extract<ActionResult<T>, { ok: true }>;
+import type { Done } from "./run-action";
+
 export type Refusal = Extract<ActionResult<unknown>, { ok: false }>;
 
 export function useActionForm<F>(toFailure: (refusal: Refusal) => F, thrown: F) {
@@ -15,7 +16,10 @@ export function useActionForm<F>(toFailure: (refusal: Refusal) => F, thrown: F) 
     start(async () => {
       try {
         const result = await action();
-        if (result.ok) return done(result);
+        if (result.ok) {
+          done(result);
+          return;
+        }
         undo?.();
         setFailure(toFailure(result));
       } catch {
