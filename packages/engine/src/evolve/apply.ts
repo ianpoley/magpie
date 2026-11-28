@@ -7,8 +7,11 @@ import type { SubtopicProposal, TopicProposal } from './propose.ts';
 import { isDeletedAreaName, key, overlapsTombstone, takenTopicNames } from './tombstones.ts';
 import { ATTEMPT_KIND } from './triggers.ts';
 import type { BroadTopic } from './triggers.ts';
-import { CHANGE_KIND } from './undo.ts';
-import type { NewTopicSnapshot, SplitSnapshot } from './undo.ts';
+
+const CHANGE_KIND = { newTopic: 'new_topic', split: 'split' } as const;
+
+type NewTopicSnapshot = { topicId: number; areaId: number; areaCreated: boolean };
+type SplitSnapshot = { parentId: number; subtopicIds: number[] };
 
 export type RoundDeps = { jev: JevClient; runId?: number; now: () => Date };
 
