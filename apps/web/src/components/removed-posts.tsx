@@ -20,7 +20,7 @@ import { shortenUrls } from "@/lib/post-links";
 import type { Post, RemovedPost } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
-import { alertBackdrop, alertContent, dangerAnswer, dangerButton, dialogContent, iconButton, quietAnswer, softButton } from "./styles";
+import { alertBackdrop, alertBody, alertContent, dangerAnswer, dangerButton, dialogContent, iconButton, quietAnswer, softButton } from "./styles";
 
 export const createRemovedPostsController = () => createDialogController();
 export type RemovedPostsController = ReturnType<typeof createRemovedPostsController>;
@@ -47,7 +47,7 @@ export function ConfirmRemove({
           return (
             <>
               <AlertDialogTitle className="text-display text-[20px]">Remove this post?</AlertDialogTitle>
-              <AlertDialogDescription className="mt-2 text-[14px] leading-[1.55] text-pretty text-ink-muted">
+              <AlertDialogDescription className={alertBody}>
                 {post.authorName}’s post leaves Magpie and won’t come back on sync. It stays bookmarked or liked on X, and you can restore it from Removed.
               </AlertDialogDescription>
               <div className="mt-5 flex justify-end gap-2">
@@ -118,7 +118,7 @@ function EmptyRemoved({ count, onEmpty }: { count: number; onEmpty: () => Promis
       <AlertDialogBackdrop className={alertBackdrop} />
       <AlertDialogContent className={alertContent}>
         <AlertDialogTitle className="text-display text-[20px]">Empty Removed?</AlertDialogTitle>
-        <AlertDialogDescription className="mt-2 text-[14px] leading-[1.55] text-pretty text-ink-muted">
+        <AlertDialogDescription className={alertBody}>
           {posts} leave this list for good. You can’t restore them afterwards, and syncing won’t bring them back, even though they stay bookmarked or liked on X.
         </AlertDialogDescription>
         <div className="mt-5 flex justify-end gap-2">

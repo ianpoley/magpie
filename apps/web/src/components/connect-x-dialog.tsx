@@ -18,7 +18,7 @@ import type { ActionErrorCode, FormField } from "@/lib/types";
 
 import { SecretField } from "./secret-field";
 import type { SyncController } from "./sync-status";
-import { alertBackdrop, alertContent, dangerAnswer, dialogContent, primaryAnswer, quietAnswer } from "./styles";
+import { alertBackdrop, alertBody, alertContent, dangerAnswer, dialogContent, inlineError, primaryAnswer, quietAnswer } from "./styles";
 import { useActionForm } from "./use-action-form";
 
 export const createConnectXController = () => createDialogController();
@@ -101,7 +101,7 @@ function ConnectForm({ sync, onDone }: { sync: SyncController; onDone: () => voi
         <SecretField name="ct0" value={ct0} onChange={setCt0} error={field === "ct0" ? failure?.message ?? null : null} />
       </fieldset>
       {formError ? (
-        <p role="alert" className="text-[13px] leading-snug text-like-text">
+        <p role="alert" className={inlineError}>
           {formError}
         </p>
       ) : null}
@@ -125,7 +125,7 @@ function DisconnectButton({ sync, onDone }: { sync: SyncController; onDone: () =
       <AlertDialogBackdrop className={alertBackdrop} />
       <AlertDialogContent className={alertContent}>
         <AlertDialogTitle className="text-display text-[20px]">Disconnect X?</AlertDialogTitle>
-        <AlertDialogDescription className="mt-2 text-[14px] leading-[1.55] text-pretty text-ink-muted">
+        <AlertDialogDescription className={alertBody}>
           The saved cookies are deleted from this machine and syncing stops. Magpie goes back to its setup screen. Posts already synced stay on this machine and show again once X is connected.
         </AlertDialogDescription>
         <p className="mt-2 text-[13px] leading-[1.55] text-pretty text-ink-muted">
@@ -142,7 +142,7 @@ function DisconnectButton({ sync, onDone }: { sync: SyncController; onDone: () =
           render={(props, state) => (
             <div className="mt-5 flex flex-col gap-3">
               {state.error instanceof Error ? (
-                <p role="alert" className="text-[13px] leading-snug text-like-text">
+                <p role="alert" className={inlineError}>
                   {state.error.message}
                 </p>
               ) : null}

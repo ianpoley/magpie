@@ -21,7 +21,7 @@ import type { Area, Topic } from "@/lib/types";
 
 import { MergeDialog } from "./merge-dialog";
 import { runAction } from "./run-action";
-import { alertBackdrop, alertContent, dangerAnswer, dialogContent, menuContent, menuItem, pageColors, primaryAnswer, quietAnswer, textField } from "./styles";
+import { alertBackdrop, alertBody, alertContent, dangerAnswer, dialogContent, menuContent, menuItem, pageColors, primaryAnswer, quietAnswer, textField } from "./styles";
 
 export type CategoryTarget = { kind: "topic" | "area"; id: number };
 
@@ -215,7 +215,7 @@ export function CategoryDialogs({ edits, topics, areas, topicsById, areasById }:
                     ? `Delete “${current.name}” and its ${formatCount(inArea)} ${plural(inArea, "topic")}?`
                     : `Delete “${current.name}”?`}
                 </AlertDialogTitle>
-                <AlertDialogDescription className="mt-2 text-[14px] leading-[1.55] text-pretty text-ink-muted">
+                <AlertDialogDescription className={alertBody}>
                   Its <span className="tabular-nums">{formatCount(current.postCount)}</span> {plural(current.postCount, "post")} stay saved
                   {pinned
                     ? ", and the pinned search leaves the sidebar. To bring it back, search the same words, press Find topic and pin it again."

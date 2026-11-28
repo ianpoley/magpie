@@ -15,7 +15,7 @@ import { mergeTopics } from "@/app/actions";
 import type { Area, Topic } from "@/lib/types";
 
 import { runAction } from "./run-action";
-import { alertBackdrop, alertContent, primaryAnswer, quietAnswer } from "./styles";
+import { alertBackdrop, alertBody, alertContent, primaryAnswer, quietAnswer } from "./styles";
 import { TopicCombobox } from "./topic-combobox";
 
 type MergeController = ReturnType<typeof createAlertDialogController<number>>;
@@ -26,7 +26,7 @@ function MergeForm({ from, topics, areas }: { from: Topic; topics: Topic[]; area
   return (
     <>
       <AlertDialogTitle className="text-display text-[20px]">Merge “{from.name}” into another topic</AlertDialogTitle>
-      <AlertDialogDescription className="mt-2 text-[14px] leading-[1.55] text-pretty text-ink-muted">
+      <AlertDialogDescription className={alertBody}>
         Its posts move to the topic you choose, which also collects what would have matched “{from.name}” from now on. “{from.name}” goes
         away. This cannot be undone.
       </AlertDialogDescription>
