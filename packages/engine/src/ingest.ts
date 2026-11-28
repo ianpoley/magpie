@@ -1,6 +1,7 @@
 import { readFileSync, statSync } from 'node:fs';
 
 import { INGEST } from './config.ts';
+import { RECORD_TEXT_KEYS } from './record-text.ts';
 import { transaction } from './store/db.ts';
 import type { Store } from './store/db.ts';
 import { isRecord } from './util.ts';
@@ -63,7 +64,7 @@ const POST_COLUMNS = [
   'liked',
 ] as const;
 
-function pick(source: unknown, keys: string[]): unknown {
+function pick(source: unknown, keys: readonly string[]): unknown {
   if (!isRecord(source)) return undefined;
   for (const key of keys) {
     const value = source[key];
@@ -75,14 +76,13 @@ function pick(source: unknown, keys: string[]): unknown {
 const text = (value: unknown): string | null => (value == null ? null : String(value));
 
 const ID_KEYS = ['id', 'id_str', 'rest_id', 'tweet_id'];
-const TEXT_KEYS = ['full_text', 'text', 'content', 'tweet'];
 
 const decodeEntities = (value: string): string =>
   value.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
 
 function decodeQuoted(quoted: Record<string, unknown>): Record<string, unknown> {
   const decoded = { ...quoted };
-  for (const key of TEXT_KEYS) {
+  for (const key of RECORD_TEXT_KEYS) {
     if (typeof decoded[key] === 'string') decoded[key] = decodeEntities(decoded[key]);
   }
   return decoded;
@@ -91,7 +91,7 @@ const HANDLE_KEYS = ['handle', 'screen_name', 'username'];
 const NAME_KEYS = ['displayName', 'name', 'display_name'];
 
 const looksLikePost = (value: unknown): boolean =>
-  isRecord(value) && pick(value, [...TEXT_KEYS, ...ID_KEYS]) !== undefined;
+  isRecord(value) && pick(value, [...RECORD_TEXT_KEYS, ...ID_KEYS]) !== undefined;
 
 function findPostArray(node: unknown): unknown[] | null {
   if (Array.isArray(node) && (node.length === 0 || node.some(looksLikePost))) return node;
@@ -124,7 +124,7 @@ function parsePost(record: unknown): ParsedPost | null {
 
   return {
     id,
-    text: decodeEntities(String(pick(record, TEXT_KEYS) ?? '')),
+    text: decodeEntities(String(pick(record, RECORD_TEXT_KEYS) ?? '')),
     created_at: text(pick(record, ['createdAt', 'created_at', 'date', 'timestamp'])),
     url: String(
       pick(record, ['url', 'permalink']) ??
