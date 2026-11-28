@@ -51,11 +51,13 @@ MAGPIE_SECRET_BACKEND=file, for tests only: the OS secret store is never touched
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/config.ts#L311)
 
-### `packages/engine/src/secrets.ts`
+### `packages/engine/src/env-file.ts`
 
-#### 0008.8 `parseSecrets`
+#### 0008.8 `parseEnvFile`
 
 Reads `KEY=value` lines, with an optional `export` and optional quotes. Nothing is expanded or executed; lines in any other shape are ignored.
+
+The module is the one parser of env-style files. The file backend reads `secrets.env` through it, and the worker reads the owner's `settings.env`. It was named `secrets.ts` and sat beside the `secrets/` directory, though half of its use is settings.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/secrets.ts#L7-L10)
 

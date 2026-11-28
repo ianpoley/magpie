@@ -38,18 +38,12 @@ The owner ticks tasks and decisions in the ledger. `progress.md` gives the link 
 | action-result-mapper | Every refused result of a server action is built by `refused`, and `invalidInput` is the one mapper of a bad input. No `prepare` step throws an input error with a field, so each result is the same object as before |
 | action-form | `useActionForm` holds the submit state that seven forms repeated. Each form keeps its own words. Checked against the base commit on a scratch install: the setup gate, three settings sections and the Connect X dialog show the same text for a refusal, a bad field and a success (ADR 0015.133) |
 | style-roles | `alertBody`, `inlineError` and `textLink` in `styles.ts` name three class strings that twelve sites repeated character for character (ADR 0016.22) |
+| small-idioms | `prefersReducedMotion` replaces the same media query at six sites, and `savePreferenceCookie` holds the cookie rule that two writers repeated |
+| env-file-name | `src/secrets.ts` is now `src/env-file.ts` with `parseEnvFile` and `readEnvFile`. It parses `secrets.env` and `settings.env` (ADR 0008.8) |
 
-## Queued: not done in this run
+## Queued
 
-Each task says why the run stopped short of it. None is unsafe to do later.
-
-| Id | Disorder and evidence | Plan | Why it waits |
-|---|---|---|---|
-| engine-package-scripts | `packages/engine/package.json` has `sync` and `categorize` scripts that no doc or root script uses and that skip the node chooser. | Delete them, or point them at `with-node.mjs`. | Deleting them changes what `bun run sync` does inside `packages/engine`: bun then falls through to `/bin/sync`. The run deleted them, a review caught it, and they are back. It is the owner's call. |
-| env-file-name | `src/secrets.ts` is the parser for env-style files. It reads `secrets.env` and the user-edited `settings.env`, and it sits beside the `secrets/` directory. | Rename it `env-file.ts`. | A rename only. Low value next to the churn. |
-| style-roles, the rest | Three "soft button" strings are near matches, and `color-mix()` tints with no token appear on 27 lines. | One soft button role, and tokens for the repeated tints. | Near matches change pixels. It is a design decision: see `style-near-matches` below. |
-| runner-store | `createAskRunner` and `createChatRunner` each build the same listener-set store, as do `list-scroll.ts`, `sidebar-resizer.tsx` and `sidebar-section.tsx`. | One `createStore` helper. | Low value: each copy is eight lines. |
-| web-small-dupes, the rest | Clipboard writes at 5 sites, storage try/catch in 4 files, the cookie writer twice, the reduced-motion query 6 times, the Mac check twice. | One helper each. | Low value. Each site handles failure in its own way. |
+No task is queued. Each task of the first list is done, is a decision for the owner, or is discarded with its reason.
 
 ## Decisions that wait for the owner
 
@@ -58,6 +52,7 @@ Each task says why the run stopped short of it. None is unsafe to do later.
 | ci-checks | No workflow runs lint, typecheck or tests on a pull request. The repo is public, so Actions minutes are free, and every package comes from the public registry. | Add a `checks` workflow on pull requests. |
 | retire-undo | `listUndo`, `undoChange` and `unpin` have had no caller outside tests since `9f92da6` removed the What changed panel. Most of the 224 lines of `evolve/undo.ts` serve only them. ADR 0002.12 to 0002.14 and 0007.17 to 0007.23 still describe undo as live. | Either bring the panel back or delete the code and the entries. This is a product choice. |
 | quoted-text-keys | `claude/discovery.ts:24` reads a quoted post's text from the keys `full_text`, `text`, `content` and `tweet`. `jev/questions.ts:53` and the skill read the first three. So discovery can see quoted text that scoring and search do not. | Pick one list. Either choice changes what Claude or Jev is shown, so it is a behaviour change. |
+| style-near-matches | Three "soft button" class strings differ by one or two utilities, and `color-mix()` tints with no token appear on 27 lines of the web app. The strings that were the same character for character already have one name (ADR 0016.22). | Decide in a design pass which near matches are one role, then give each a name or a token. A merge changes pixels. |
 | button-rule | 51 raw `<button>` elements and 13 UI SDK `Button`s, sometimes in one file. No rule says when each applies. | Write the rule in `AGENTS.md` first. Migrating changes default styles, so it needs a design pass. |
 | magpie-dir-name | `MAGPIE_DIR` means the clone directory in `install.sh` and the data directory in the skill. | Renaming either breaks a documented variable. Leave both and document the two meanings, or rename the installer's. |
 | build-markdown-root | `bun run build:markdown` hard-codes `../../data` in the engine's package script, so it ignores `MAGPIE_ROOT` and, in a linked worktree, builds from the worktree's own empty `data/` and not from the main checkout's. | Route it through `paths()`. This changes what the command does in those two cases, so it is a fix with a release, not a refactor. |
@@ -73,6 +68,8 @@ Each task says why the run stopped short of it. None is unsafe to do later.
 | engine-types-for-web | `AreaKind`, `TopicKind` and `RunStatus` have no type in the engine, only SQL text. The web snapshot reader is where store text becomes a type, so the types stay there (ADR 0013.59). |
 | meta-upsert, default-model | The meta upsert is one line of SQL at two sites, one of them a prepared statement in a loop. The default model in `claude/cli.ts` and `claude/answer-model.ts` both read `CLAUDE` in `config.ts`, which is the one source. |
 | bin-logic, the rest | The three sentences in `bin/magpie.mjs` that name the secret backend are three different sentences (one gives the path, one the reason, one both), so a shared label changes what the CLI prints. `bin/sync.mjs` and `bin/worker.mjs` each pass `x` and `secrets` to `runSync` in two lines, and they already share `categorizeDeps`: an entry point is the place that wires dependencies. |
+| runner-store | Five modules hold a `Set` of listeners and a loop that calls them. That is all they share: the Ask and Answer runners hold a state object, the list's top store skips an equal value, the sidebar width writes a CSS variable, and the sidebar sections live in localStorage and also follow the `storage` event. A shared helper would save four lines a site and hide none of that. |
+| web-small-dupes, the rest | The five clipboard writes each report in their own way (a toast and a flock event, a copied mark, a debug link). The four storage reads each have their own key and fallback. One "Mac check" tests the platform for a shortcut label, and the other reads the user agent for dev-tools text: they are two questions. |
 | bin-checkjs | Type-checking `bin/*.mjs` raised 120 errors, and most need a JSDoc type, which the comment ban does not allow. The bin-imports test covers the failure that matters (ADR 0011.7). |
 | paths-outside-config | `release/apply.ts` names the update record, its lock and its log outside `paths()`, and `service/index.ts` owns the logs directory and the port. Moving them into `paths()` would add keys to `config.ts` that modules loaded later then read. A web server that stays up across the pull holds the old `config.ts`, so the update notice would fail until the restart (ADR 0019.11). The gain is one fewer place that names three paths. |
 | read-store-helper | Six sites open the store read-only, run and close. A helper is worth it only if one signature fits all six. It does not: `lib/sync-state.ts` is synchronous and takes `openStore` as an argument, the routes are asynchronous and catch differently, and the actions open read-write. |
