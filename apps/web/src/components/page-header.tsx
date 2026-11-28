@@ -38,15 +38,15 @@ const SORTS: { value: Sort; label: string }[] = [
 ];
 
 const TOOL =
-  "focus-ring pressable relative inline-flex h-9 shrink-0 cursor-pointer touch-manipulation items-center gap-1.5 rounded-full border-0 bg-transparent px-2.5 text-[13px] font-medium text-ink before:absolute before:inset-x-0 before:-inset-y-1 hover:bg-[color-mix(in_oklch,var(--color-ink)_6%,transparent)] " +
+  "focus-ring pressable relative inline-flex h-9 shrink-0 cursor-pointer touch-manipulation items-center gap-1.5 rounded-full border-0 bg-transparent px-2.5 text-[13px] font-medium text-ink before:absolute before:inset-x-0 before:-inset-y-1 hover:bg-control-hover " +
   "[&>svg]:size-3.5 [&>svg]:text-ink-muted data-changed:bg-primary-soft data-changed:text-primary-text data-changed:[&>svg]:text-primary-text " +
   "data-pressed:bg-primary-soft data-pressed:text-primary-text data-pressed:[&>svg]:text-primary-text";
 
 const CHIP =
-  "group focus-ring pressable relative inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-[color-mix(in_oklch,var(--color-ink)_16%,transparent)] bg-transparent pr-1.5 pl-2.5 text-[13px] font-semibold text-ink before:absolute before:inset-x-0 before:-inset-y-2 hover:bg-[color-mix(in_oklch,var(--color-ink)_6%,transparent)]";
+  "group focus-ring pressable relative inline-flex h-7 max-w-full cursor-pointer items-center gap-1.5 rounded-full border border-rule bg-transparent pr-1.5 pl-2.5 text-[13px] font-semibold text-ink before:absolute before:inset-x-0 before:-inset-y-2 hover:bg-control-hover";
 
 const FIELD =
-  "group flex h-10 w-full min-w-0 items-center gap-2 rounded-full border border-[color-mix(in_oklch,var(--color-ink)_14%,transparent)] bg-[color-mix(in_oklab,var(--color-surface)_72%,transparent)] pr-1 pl-3.5 pointer-coarse:h-11 " +
+  "group flex h-10 w-full min-w-0 items-center gap-2 rounded-full border border-rule-soft bg-[color-mix(in_oklab,var(--color-surface)_72%,transparent)] pr-1 pl-3.5 pointer-coarse:h-11 " +
   "transition-[border-color,box-shadow] duration-150 ease-out has-[input:focus-visible]:border-primary has-[input:focus-visible]:shadow-[0_0_0_1px_var(--color-primary)]";
 
 const CLEAR =
@@ -194,7 +194,7 @@ function Switches({ h }: { h: PageHeaderProps }) {
       </SegmentedControl>
       {h.view === "posts" ? (
         <>
-          <span aria-hidden="true" className="h-4 w-px bg-[color-mix(in_oklch,var(--color-ink)_14%,transparent)]" />
+          <span aria-hidden="true" className="h-4 w-px bg-rule-soft" />
           <SegmentedControl aria-label="Layout" value={h.layout} onValueChange={(next) => next && h.onLayout(next as PostLayout)} className="shrink-0 border-0 bg-transparent p-0">
             <SegmentedControlIndicator className="bg-[color-mix(in_oklch,var(--color-ink)_8%,transparent)] bg-none shadow-none" />
             <Tip label="Cards">

@@ -112,6 +112,10 @@ in the list moves: typing, filtering, sorting and j/k stay instant.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/app/globals.css#L435-L438)
 
+#### 0016.23 `--color-scrim`
+
+A `color-mix()` tint that the web app wrote more than once with the same value has a token in the `@theme inline` block of `globals.css`: `--color-scrim` behind media badges, `--color-control-hover` under a header control on hover, `--color-rule` and `--color-rule-soft` for hairlines, and `--shadow-notice-dot` for the ring of the update dot. `inline` puts the same expression into the utility, so each class gives the declaration its old arbitrary value gave. A tint that appears once stays where it is. Until 2026-11-28 the 14 sites wrote the expressions out, and the owner chose a token for each exact repeat.
+
 ### `apps/web/src/components/category-menu.tsx`
 
 #### 0016.16 `CategoryMenuTrigger`

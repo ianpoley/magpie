@@ -176,7 +176,7 @@ export function Thumb({ item, className, small = false, play = "size-7" }: { ite
       <FadeImg src={thumbSrc(item.url)} className="img-outline size-full rounded-[inherit] object-cover" />
       {mediaKind(item) === "photo" ? null : (
         <span className="absolute inset-0 flex items-center justify-center">
-          <span className={`flex items-center justify-center rounded-full bg-[color-mix(in_oklch,var(--color-ink)_62%,transparent)] text-surface ${small ? "size-4" : play}`}>
+          <span className={`flex items-center justify-center rounded-full bg-scrim text-surface ${small ? "size-4" : play}`}>
             <Play className={`translate-x-px fill-current ${small ? "size-2" : "size-3.5"}`} aria-hidden="true" />
           </span>
         </span>

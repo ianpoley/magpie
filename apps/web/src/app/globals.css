@@ -86,6 +86,14 @@
   --font-display: var(--font-bricolage), var(--font-sans);
 }
 
+@theme inline {
+  --color-scrim: color-mix(in oklch, var(--color-ink) 62%, transparent);
+  --color-control-hover: color-mix(in oklch, var(--color-ink) 6%, transparent);
+  --color-rule: color-mix(in oklch, var(--color-ink) 16%, transparent);
+  --color-rule-soft: color-mix(in oklch, var(--color-ink) 14%, transparent);
+  --shadow-notice-dot: 0 0 0 3px color-mix(in oklch, var(--color-primary) 28%, transparent);
+}
+
 @utility bg-side {
   background:
     radial-gradient(120% 40% at 0% 100%, color-mix(in oklch, var(--color-sunrise) 22%, transparent), transparent 70%),

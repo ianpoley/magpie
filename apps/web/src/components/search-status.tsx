@@ -10,7 +10,7 @@ import { topicOverlap } from "@/lib/topic-overlap";
 import type { Post, Topic } from "@/lib/types";
 
 const TEXT_BUTTON =
-  "focus-ring pressable relative inline-flex h-7 shrink-0 cursor-pointer touch-manipulation items-center gap-1 rounded-full border-0 bg-transparent px-2 text-[13px] font-semibold text-ink before:absolute before:inset-x-0 before:-inset-y-2 hover:bg-[color-mix(in_oklch,var(--color-ink)_6%,transparent)] [&>svg]:size-3.5 [&>svg]:text-ink-muted";
+  "focus-ring pressable relative inline-flex h-7 shrink-0 cursor-pointer touch-manipulation items-center gap-1 rounded-full border-0 bg-transparent px-2 text-[13px] font-semibold text-ink before:absolute before:inset-x-0 before:-inset-y-2 hover:bg-control-hover [&>svg]:size-3.5 [&>svg]:text-ink-muted";
 
 const PIN_BUTTON =
   "focus-ring pressable relative inline-flex h-7 shrink-0 cursor-pointer touch-manipulation items-center gap-1 rounded-full border-0 bg-transparent px-2 text-[13px] font-semibold text-primary-text transition-[opacity,background-color] duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-2 hover:bg-primary-soft disabled:cursor-default disabled:opacity-50 data-pending:cursor-progress data-pending:opacity-70 [&>svg]:size-3.5";
