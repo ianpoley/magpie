@@ -136,6 +136,12 @@ Popups mounted inside the sidebar read the page's colors, not the ink that sits 
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/styles.ts#L20)
 
+#### 0016.22 `alertBody`
+
+A class string that plays one role in several components has a name here: `alertBody` for the text under the title of an alert dialog (five sites), `inlineError` for the red line under a form (four sites), `textLink` for a link inside a sentence (three sites). A component uses the name, so a change to the role is one edit.
+
+Only strings that were the same character for character got a name. Two strings that look alike but differ, such as the three soft buttons, stay apart until a design pass says that they are one role. A string that repeats by chance in unlike places, such as the small muted text of a field hint and of the update notice, has no name.
+
 ### `apps/web/src/lib/author-hues.ts`
 
 #### 0016.19 `AUTHOR_HUES`

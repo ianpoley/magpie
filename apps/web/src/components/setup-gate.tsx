@@ -13,7 +13,7 @@ import { FocusChoice, focusIncomplete } from "./focus-choice";
 import { FormAlert } from "./form-alert";
 import { MagpieMark } from "./magpie";
 import { SecretField } from "./secret-field";
-import { primaryAnswer, quietAnswer } from "./styles";
+import { primaryAnswer, quietAnswer, textLink } from "./styles";
 import { useActionForm, type Refusal } from "./use-action-form";
 
 type Step = "x" | "jev" | "focus";
@@ -229,7 +229,7 @@ function XStep({
       </StepTitle>
       <p className="-mt-2 text-[14px] leading-[1.55] text-pretty text-ink-muted">
         Magpie reads your bookmarks and likes through your X session. Open{" "}
-        <a href="https://x.com" target="_blank" rel="noreferrer" className="focus-ring rounded-sm font-medium text-primary-text underline underline-offset-2">
+        <a href="https://x.com" target="_blank" rel="noreferrer" className={textLink}>
           x.com
         </a>{" "}
         signed in, press <Keys>{tools.keys}</Keys>, then go to {tools.panel} › Cookies › https://x.com and copy these two values.
@@ -278,7 +278,7 @@ function JevStep({
       </StepTitle>
       <p className="-mt-2 text-[14px] leading-[1.55] text-pretty text-ink-muted">
         Jev sorts each post into topics and checks your saved posts against each Ask question. Paste your{" "}
-        <a href="https://docs.typesafe.ai" target="_blank" rel="noreferrer" className="focus-ring rounded-sm font-medium text-primary-text underline underline-offset-2">
+        <a href="https://docs.typesafe.ai" target="_blank" rel="noreferrer" className={textLink}>
           TypeSafe
         </a>{" "}
         API key.

@@ -37,6 +37,7 @@ The owner ticks tasks and decisions in the ledger. `progress.md` gives the link 
 | bin-logic | `appUrl` and `webRunning` in `service/index.ts` replace three copies of the address and two of the test (ADR 0009.33). The three backend sentences and the two-line dependency wiring stay in `bin`: see Discarded |
 | action-result-mapper | Every refused result of a server action is built by `refused`, and `invalidInput` is the one mapper of a bad input. No `prepare` step throws an input error with a field, so each result is the same object as before |
 | action-form | `useActionForm` holds the submit state that seven forms repeated. Each form keeps its own words. Checked against the base commit on a scratch install: the setup gate, three settings sections and the Connect X dialog show the same text for a refusal, a bad field and a success (ADR 0015.133) |
+| style-roles | `alertBody`, `inlineError` and `textLink` in `styles.ts` name three class strings that twelve sites repeated character for character (ADR 0016.22) |
 
 ## Queued: not done in this run
 
@@ -46,7 +47,7 @@ Each task says why the run stopped short of it. None is unsafe to do later.
 |---|---|---|---|
 | engine-package-scripts | `packages/engine/package.json` has `sync` and `categorize` scripts that no doc or root script uses and that skip the node chooser. | Delete them, or point them at `with-node.mjs`. | Deleting them changes what `bun run sync` does inside `packages/engine`: bun then falls through to `/bin/sync`. The run deleted them, a review caught it, and they are back. It is the owner's call. |
 | env-file-name | `src/secrets.ts` is the parser for env-style files. It reads `secrets.env` and the user-edited `settings.env`, and it sits beside the `secrets/` directory. | Rename it `env-file.ts`. | A rename only. Low value next to the churn. |
-| style-roles | Dialog body text is the same class string in 5 places, inline error text in 5, the notice card in 2. Three "soft button" strings are near matches. `color-mix()` tints with no token appear on 27 lines. | Role constants in `styles.ts` for exact matches. Tokens for the repeated tints. | Near matches change pixels. It needs a design pass. |
+| style-roles, the rest | Three "soft button" strings are near matches, and `color-mix()` tints with no token appear on 27 lines. | One soft button role, and tokens for the repeated tints. | Near matches change pixels. It is a design decision: see `style-near-matches` below. |
 | runner-store | `createAskRunner` and `createChatRunner` each build the same listener-set store, as do `list-scroll.ts`, `sidebar-resizer.tsx` and `sidebar-section.tsx`. | One `createStore` helper. | Low value: each copy is eight lines. |
 | web-small-dupes, the rest | Clipboard writes at 5 sites, storage try/catch in 4 files, the cookie writer twice, the reduced-motion query 6 times, the Mac check twice. | One helper each. | Low value. Each site handles failure in its own way. |
 

@@ -5,6 +5,8 @@ import { PasswordInput, PasswordInputControl, PasswordInputToggle } from "@ui-sd
 import { Eye, EyeOff } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { inlineError } from "./styles";
+
 export function SecretField({
   name,
   label = name,
@@ -41,7 +43,7 @@ export function SecretField({
       </PasswordInput>
       {description && !error ? <FieldDescription className="text-[12px] leading-snug text-ink-muted">{description}</FieldDescription> : null}
       {error ? (
-        <FieldError match role="alert" className="text-[13px] leading-snug text-like-text">
+        <FieldError match role="alert" className={inlineError}>
           {error}
         </FieldError>
       ) : null}
