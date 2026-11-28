@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 // @ts-expect-error: a plain .mjs entry with no type declarations; it has to run before TypeScript and dependencies exist.
 import { inRange, pickNode } from '../bin/setup.mjs';
+import { inRange as serviceInRange } from '../src/service/index.ts';
 
 const RANGE = '>=25.8.1 <27';
 
@@ -12,6 +13,17 @@ test('the range check matches the engines field', () => {
   assert.equal(inRange('v25.8.0', RANGE), false);
   assert.equal(inRange('v24.17.0', RANGE), false);
   assert.equal(inRange('v27.0.0', RANGE), false);
+});
+
+test('setup and the service installer give the same answer for every range the installer reads', () => {
+  const versions = ['v26.5.0', 'v25.8.1', 'v25.8.0', 'v24.17.0', 'v27.0.0', '26', 'v26.5', '26.5.1', 'v26.5.0-nightly', 'v', ''];
+  const ranges = [RANGE, '>=26', '26.5.0', '=26.5', '<=26.5.0 >25', ' >=25.8.1  <27 ', '>26.5.0', '<26', '>=25.8.1 <27 >26'];
+  const differing = ranges.flatMap((range) =>
+    versions.filter((version) => inRange(version, range) !== serviceInRange(version, range)).map((version) => `${version} in "${range}"`),
+  );
+  assert.deepEqual(differing, [], 'bin/setup.mjs and src/service/index.ts each hold inRange and must change together: ADR 0010.21');
+  assert.equal(inRange('v26.5.0', '^26'), false);
+  assert.throws(() => serviceInRange('v26.5.0', '^26'), /does not read/);
 });
 
 test('the first node on PATH is used when it is in range', () => {

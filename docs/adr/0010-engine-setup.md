@@ -21,6 +21,12 @@ No dependencies and no TypeScript: it has to run before both are in place.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/bin/setup.mjs#L5-L11)
 
+#### 0010.21 `inRange`
+
+The check of a Node version against the `engines.node` range exists twice, here and in `packages/engine/src/service/index.ts`. This copy must be plain JavaScript with no import from `src`, because `with-node.mjs` calls it before a Node that can run TypeScript is chosen (0010.1). The service installer's copy is TypeScript in `src`, and `src` does not import from `bin` (ADR 0019.9). A third plain-JavaScript module that both could import would add a second language to `src` to save fifteen lines.
+
+A test in `packages/engine/test/setup-preflight.test.ts` gives both copies the same versions and ranges and fails when one answer differs. One difference is deliberate and the test states it: for a range that the installer cannot read, such as `^26`, the installer stops with an error and this copy says that the version is not in range.
+
 ### `packages/engine/src/service/index.ts`
 
 #### 0010.10 `SetupCheck`
