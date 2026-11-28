@@ -90,7 +90,7 @@ test("shipped code imports no test file, and tests are free to", () => {
 test("an engine module imports from its own layer and the layers before it", () => {
   assert.deepEqual(broken("packages/engine/src/sync/run.ts", 'import { runPipeline } from "../pipeline.ts";\nimport { openStore } from "../store/db.ts";'), []);
   assert.deepEqual(broken("packages/engine/src/focus/setting.ts", 'import { readJsonObject } from "../sync/state.ts";'), ["Engine layers"]);
-  assert.deepEqual(broken("packages/engine/src/store/edits.ts", 'import { undoChain } from "../evolve/undo.ts";'), ["Engine layers"]);
+  assert.deepEqual(broken("packages/engine/src/store/edits.ts", 'import { key } from "../evolve/tombstones.ts";'), ["Engine layers"]);
   assert.deepEqual(broken("packages/engine/src/config.ts", 'const { openStore } = await import("./store/db.ts");'), ["Engine layers"]);
   assert.deepEqual(broken("packages/engine/src/claude/discovery.ts", 'import type { FocusSetting } from "../focus/setting.ts";'), []);
   assert.deepEqual(broken("packages/engine/src/claude/discovery.ts", 'import { type FocusSetting } from "../focus/setting.ts";'), ["Engine layers"]);
