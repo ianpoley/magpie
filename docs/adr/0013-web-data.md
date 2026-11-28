@@ -37,12 +37,6 @@ None of the X connection and Sync now actions needs the store. Cookie values are
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/app/actions.ts#L188-L189)
 
-#### 0013.5 `COOKIE`
-
-What X sets as cookie values, and all the secret store accepts.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/app/actions.ts#L191)
-
 #### 0013.6 `connectX`
 
 Checks the pasted cookies with X and stores them only if X accepts them. A stored pair starts a new connection, which also clears a pause after X refused the old one, and asks for a sync.
@@ -54,12 +48,6 @@ Checks the pasted cookies with X and stores them only if X accepts them. A store
 The first sync waits for the Jev key too: setup asks for it next.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/app/actions.ts#L244)
-
-#### 0013.8 `API_KEY`
-
-What the secret store accepts as an API key.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/app/actions.ts#L251)
 
 #### 0013.9 `saveJevKey`
 

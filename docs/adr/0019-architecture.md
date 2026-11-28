@@ -74,7 +74,7 @@ No file under `apps/web/src`, and no file under `packages/engine`, `packages/ski
 
 The engine's modules have an order, and a module imports only from its own layer and the layers before it:
 
-1. `util.ts`, `config.ts`, `terminal.ts`, `lock.ts`, `json-file.ts`, `env-file.ts`, `node-range.ts`
+1. `util.ts`, `config.ts`, `terminal.ts`, `lock.ts`, `json-file.ts`, `env-file.ts`, `node-range.ts`, `record-text.ts`
 2. `store/`, `secrets/`, `x/`
 3. `links/`, `jev/`, `claude/`, `ingest.ts`
 4. `evolve/`
@@ -102,7 +102,7 @@ So a module that is loaded late must work with the previous version of every mod
 
 What a process holds:
 
-- The web server holds, from its first page, everything behind the loaders that the page calls (`engineStore`, `engineConfig`, `engineFocus`, `engineSkillLink`, `engineSecrets`, `engineAnswerModel`, `engineSyncState`, `engineLock`): `config.ts`, `util.ts`, `json-file.ts`, `lock.ts`, `env-file.ts`, `store/db.ts`, `store/schema.ts`, `store/membership.ts`, `sync/state.ts`, `secrets/store.ts`, `secrets/backends.ts`, `focus/setting.ts`, `claude/answer-model.ts` and `setup/skill-link.ts`. The modules behind the other loaders come late: the edits, Jev, the questions, Birdclaw, the re-sort, the Claude CLI, the update and the MCP server.
+- The web server holds, from its first page, everything behind the loaders that the page calls (`engineStore`, `engineConfig`, `engineFocus`, `engineSkillLink`, `engineSecrets`, `engineAnswerModel`, `engineSyncState`, `engineLock`): `config.ts`, `util.ts`, `json-file.ts`, `lock.ts`, `env-file.ts`, `store/db.ts`, `store/schema.ts`, `store/membership.ts`, `sync/state.ts`, `secrets/store.ts`, `secrets/formats.ts`, `secrets/backends.ts`, `focus/setting.ts`, `claude/answer-model.ts` and `setup/skill-link.ts`. The modules behind the other loaders come late: the edits, Jev, the questions, Birdclaw, the re-sort, the Claude CLI, the update and the MCP server.
 - The worker holds almost the whole engine from its start. Only `jev/client.ts` and `links/http.ts` come late, with each run.
 
 A review found one case in this run. `store/edits.ts`, which the web server loads on the first edit, took `confidentPostIds` from `store/membership.ts`, where the function had just been added. The function now has its own file, which no running process can hold. A reviewer then held the base version of each loader's modules, swapped in this branch and imported the rest: no import fails. No check in the repo enforces this rule yet, because it compares two versions of the code. A reviewer of a change to the engine must ask the question.
@@ -151,3 +151,16 @@ It also fails in four more cases, added after a review of the first version:
 The skills (`.claude/skills`, `packages/skill`, `packages/mcp/skills`) are read too.
 
 The check exists because the docs had drifted. On 2026-11-27 two entries still described a test file that `f95ebc0` deleted. Eight entries in ADR 0015 shared three numbers, because parallel sessions had each taken "the next number", and five of them were renumbered. The name check then found eleven more entries: eight sat under a file that no longer held their code and were moved, two named code that had been renamed, and one described code that was deleted and was removed. A reviewer found one more entry for a deleted test, which was removed too. A second review made the name check also read a heading that is one word of any case and a section that names a directory, which found three more entries to move. The index also had an Entries column, kept by hand, that was wrong in 10 of 18 rows. That column is gone: the files already say how many entries they hold.
+
+### `packages/engine/src/record-text.ts`
+
+#### 0019.13 `RECORD_TEXT_KEYS`
+
+One rule that two workspaces need does not always have one implementation. The skill must stand alone (0019.2), and a pure web module loads no engine code (0019.5). Where a rule has a second copy, a test binds the copies, and this entry lists them. The copies that no test binds are listed last, with the reason.
+
+- **The keys that hold the text of a record of the export.** `RECORD_TEXT_KEYS` here is the one list in the engine. Ingest and category discovery read all four keys. Scoring with Jev reads three: `JUDGED_QUOTED_TEXT_KEYS` leaves out `tweet`, and that difference is stated in this one file. The skill has its own copy of the three, and `packages/skill/test/content-parity.test.mjs` binds it to scoring (ADR 0012.11). The web app shows a quoted post from the `text` key of the stored record. Whether scoring should read `tweet` is the owner's decision `quoted-text-keys`.
+- **The tracking parameters to strip from a link.** `packages/engine/src/links/canonical.ts` strips them for a resource, and `apps/web/src/lib/post-links.ts` strips a shorter list for a post card. The web copy is in a pure module that loads no engine code. The web list is the exported `TRACKING_NAMES` and the `utm_` shape. A test in `apps/web/test/post-links.test.ts` reads that list, so it fails when the web app gets a name that the engine keeps. It also names the seven shapes that only the engine strips. The one caller of the web copy is the server's snapshot reader, so the web app could take the engine's list. That changes link targets on cards, so it is the owner's decision `tracking-params`.
+- **The formats of a cookie and of an API key.** These had a copy in the web app. They now have one home, `packages/engine/src/secrets/formats.ts` (ADR 0008.22).
+- **The default number of results and the length at which post text is cut.** `DEFAULT_LIMIT` and `CLIP_AT` in `packages/skill/corpus.mjs` are the one source for the skill's command and for the MCP server, which each had the two numbers.
+- **Not bound by a test: the test for a live worker.** The engine says that a worker is alive when the age of its heartbeat is at most the limit (`packages/engine/src/service/index.ts`). The web app says so when the age is under the limit (`apps/web/src/lib/sync-state.ts`). The two differ at one exact millisecond. The web copy is in a pure module with unit tests of its own. One home means a choice of one of the two operators, which changes that one millisecond.
+

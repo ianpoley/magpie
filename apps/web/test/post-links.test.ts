@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { displayUrl, expandLinks, postAddress, shortenUrls, trimUrl, usableTarget, withoutTracking } from "../src/lib/post-links.ts";
+import { canonicalize } from "../../../packages/engine/src/links/canonical.ts";
+import { TRACKING_NAMES, displayUrl, expandLinks, postAddress, shortenUrls, trimUrl, usableTarget, withoutTracking } from "../src/lib/post-links.ts";
 
 const targets = new Map([
   ["https://t.co/repo", "https://github.com/firecrawl/firecrawl"],
@@ -76,4 +77,24 @@ test("a post opens at its own http(s) address, and anything else falls back to i
   assert.equal(postAddress("https://x.com/ada/status/1", "ada", "1"), "https://x.com/ada/status/1");
   assert.equal(postAddress("javascript:alert(1)", "ada", "42"), "https://x.com/ada/status/42");
   assert.equal(postAddress("", "a/b", "4?2"), "https://x.com/a%2Fb/status/4%3F2");
+});
+
+test("the web app strips no tracking parameter that the engine keeps, and the engine strips seven more", () => {
+  const page = (name: string) => `https://example.com/page?${name}=1&keep=2`;
+  const strips = (shown: string | undefined, name: string) => shown !== undefined && !new URL(shown).searchParams.has(name);
+  const names = ["utm_source", "utm_medium", ...TRACKING_NAMES, "gclsrc", "dclid", "msclkid", "igshid", "si", "ref", "utm_a-b", "keep", "id", "page"];
+  const sides = names.map((name) => ({ name, web: strips(withoutTracking(page(name)), name), engine: strips(canonicalize(page(name))?.url, name) }));
+  assert.deepEqual(
+    sides.filter((side) => side.web && !side.engine).map((side) => side.name),
+    [],
+    "apps/web/src/lib/post-links.ts (TRACKING) and packages/engine/src/links/canonical.ts (TRACKING_PARAM) must change together: ADR 0019.13",
+  );
+  assert.deepEqual(
+    sides.filter((side) => side.engine && !side.web).map((side) => side.name),
+    ["gclsrc", "dclid", "msclkid", "igshid", "si", "ref", "utm_a-b"],
+  );
+  assert.deepEqual(
+    sides.filter((side) => !side.engine && !side.web).map((side) => side.name),
+    ["keep", "id", "page"],
+  );
 });

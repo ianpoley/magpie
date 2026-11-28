@@ -1,5 +1,6 @@
 import { DISCOVERY } from '../config.ts';
 import type { FocusSetting } from '../focus/setting.ts';
+import { RECORD_TEXT_KEYS } from '../record-text.ts';
 import { transaction } from '../store/db.ts';
 import type { Store } from '../store/db.ts';
 import { askJson } from './cli.ts';
@@ -25,7 +26,7 @@ function quotedText(quotedJson: unknown): string {
   if (typeof quotedJson !== 'string') return '';
   try {
     const quoted = JSON.parse(quotedJson);
-    for (const field of ['full_text', 'text', 'content', 'tweet']) {
+    for (const field of RECORD_TEXT_KEYS) {
       if (typeof quoted?.[field] === 'string' && quoted[field] !== '') return quoted[field];
     }
   } catch {}

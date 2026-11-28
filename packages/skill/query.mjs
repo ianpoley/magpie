@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import {
+  CLIP_AT,
   CLONE_ROOT,
   CategoryNotFound,
   CorpusError,
+  DEFAULT_LIMIT,
   NoExports,
   StoreTooNew,
   categoryGroups,
@@ -17,12 +19,12 @@ import {
 const SUBCOMMANDS = ['categories', 'topic', 'resources'];
 const args = process.argv.slice(2);
 const command = SUBCOMMANDS.includes(args[0]) ? args.shift() : null;
-const opts = { source: 'all', limit: 12, json: false, full: false, author: null, since: null, sort: 'strength', includeHidden: false };
+const opts = { source: 'all', limit: DEFAULT_LIMIT, json: false, full: false, author: null, since: null, sort: 'strength', includeHidden: false };
 const terms = [];
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--source') opts.source = String(args[++i] || 'all').toLowerCase();
-  else if (a === '--limit') opts.limit = Math.max(1, parseInt(args[++i], 10) || 12);
+  else if (a === '--limit') opts.limit = Math.max(1, parseInt(args[++i], 10) || DEFAULT_LIMIT);
   else if (a === '--author') opts.author = String(args[++i] || '').replace(/^@/, '').toLowerCase();
   else if (a === '--since') opts.since = args[++i];
   else if (a === '--sort') opts.sort = args[++i] === 'newest' ? 'newest' : 'strength';
@@ -66,7 +68,7 @@ function fail(message) {
 }
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const clip = text => (opts.full ? text : (text.length > 400 ? text.slice(0, 400) + '…' : text));
+const clip = text => (opts.full ? text : (text.length > CLIP_AT ? text.slice(0, CLIP_AT) + '…' : text));
 const indent = text => text.split('\n').map(l => '   ' + l).join('\n');
 const hiddenNotice = label => `"${label}" is hidden by default. Add --include-hidden to see it.`;
 
