@@ -71,9 +71,9 @@ Installs both services, or updates them: runs the setup checks, builds the web a
 
 #### 0009.33 `appUrl`
 
-`appUrl` is the one place that builds the address of the web app from the port, and `webRunning` is the one test of whether the web service runs. The install log, the status report and the CLI's setup, status and open commands use them. Before, the address was built in three places and the test was written twice in `bin/magpie.mjs`.
+`appUrl` is the one place that builds the address of the web app from the port. `webRunning` is the one test that says if the web service runs. The install log, the status report and the CLI's setup, status and open commands use them. Before, the address was built in three places and the test was written twice in `bin/magpie.mjs`.
 
-The doctor's rule for "Magpie is running" stays in `bin/magpie.mjs`. It has one user, and it decides that command's exit code and last line.
+The rule for "Magpie is running" stays in `status()` in `bin/magpie.mjs`. It has one home there. It decides the exit code and the last line of `service status`. `doctor` checks the machine first, then runs it, and adds a line of its own when a check of the machine failed.
 
 ### `packages/engine/src/service/launchd.ts`
 
@@ -153,7 +153,7 @@ The running version is the newest release tag that the live build's `magpie-comm
 
 #### 0009.34 `gitHooksDir`
 
-`gitHooksDir` asks git where the hooks of a checkout live. The update check uses it to learn whether a pull applies itself, and the CLI uses it to write and remove the update hooks. In a linked worktree the answer is the hooks directory of the main checkout.
+`gitHooksDir` asks git where the hooks of a checkout live. The update check uses it to learn if a pull applies itself, and the CLI uses it to write and remove the update hooks. In a linked worktree the answer is the hooks directory of the main checkout. The lookup gives up after `RELEASES.timeoutMs`, as each git call of the update check does. The copy that the CLI had waited without a limit.
 
 Two other reads of a checkout stay apart, because they answer other questions. The hook runner in `bin/after-pull.mjs` reads the checkout where the pull happened, from the hook's working directory and with git's own variables removed. The service status compares only the built commit with HEAD, and `service/` is a layer below `release/` (ADR 0019.9). The rule that both records feed, `behindReason`, is already one function.
 

@@ -14,6 +14,7 @@ const CITED_ID = /(?<![0-9A-Za-z.])(0\d{3})\.(\d+)(?![0-9A-Za-z]|\.\d)/g;
 const BACKTICKED = /`([^`]+)`/g;
 const CODE_NAME = /^[A-Za-z_$][\w$]*/;
 const LOOKS_LIKE_CODE = /[a-z][A-Z]|_|^[A-Z0-9]+$/;
+const FILE_NAME = /\.(?:[cm]?[jt]sx?|md|json|sh|env|toml|ya?ml|css)$/;
 const ONE_NAME = /^(?:[A-Za-z_$][\w$]*(?:\(\))?\.)*[A-Za-z_$][\w$]*(?:\(\))?$/;
 
 const read = (path) => readFileSync(join(root, path), "utf8");
@@ -70,8 +71,9 @@ for (const file of adrFiles) {
     if (entries.has(id)) problems.push(`Entry ${id} appears twice (${[...new Set([entries.get(id), file])].join(" and ")}). Give the later one the next free number.`);
     entries.set(id, file);
     const first = CODE_NAME.exec(title ?? "")?.[0];
-    const lead = (title ?? "").split(" ")[0];
-    const dotted = ONE_NAME.test(title ?? "") ? title : lead.includes(".") && ONE_NAME.test(lead) ? lead : null;
+    const lead = (title ?? "").split(/[\s:,/']/)[0];
+    const codeLike = lead.includes("()") || !FILE_NAME.test(lead);
+    const dotted = !codeLike ? null : ONE_NAME.test(title ?? "") ? title : lead.includes(".") && ONE_NAME.test(lead) ? lead : null;
     const names = dotted ? dotted.replaceAll("()", "").split(".") : first && LOOKS_LIKE_CODE.test(first) ? [first] : [];
     if (names.length === 0 || sectionFiles.length === 0 || sectionFiles.some((path) => path.endsWith(`/${lead}`))) continue;
     const texts = sectionFiles.map(read);

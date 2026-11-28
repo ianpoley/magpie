@@ -147,9 +147,9 @@ Reads each key the way the server does (first value wins), so a URL with a repea
 
 #### 0015.133 `useActionForm`
 
-A form that calls a server action and shows its refusal in place uses this hook. It holds the failure and the pending state, clears the failure at each submit, runs the action in a transition, and gives a thrown error the form's own fallback. The three steps of the setup gate, the Connect X dialog and three sections of the settings window use it. Each had its own copy of these twelve lines.
+A form that calls a server action and shows its refusal in place uses this hook. It holds the failure and the pending state, and it clears the failure at each submit. It runs the action in a transition, and it gives a thrown error the form's own fallback. The three steps of the setup gate, the Connect X dialog and three sections of the settings window use it. Each had its own copy of these twelve lines.
 
-Each form keeps its words. It gives the hook the function that turns a refusal into what the form shows (the whole refusal, three of its fields, or the message alone) and the failure to show when the call throws. The third argument of `run` undoes an optimistic change: the Answers section shows the new model at once and puts the old one back on a refusal.
+Each form keeps its words. It gives the hook the function that turns a refusal into what the form shows (the whole refusal, three of its fields, or the message alone) and the failure to show when the call throws. The third argument of `run` undoes an optimistic change: the Answers section shows the new model at once and puts the old one back when the action refuses or throws.
 
 A change that reports through a toast and has no place for an error still uses `runAction`.
 
@@ -157,13 +157,13 @@ A change that reports through a toast and has no place for an error still uses `
 
 #### 0015.132 `useAskSession`
 
-One hook holds an Ask, a Find and the answer that follows: the two runners, the draft, the mode of the search field, the deck's front card, the cited post and the news dot on the Ask button. The corpus screen gives it the snapshot, the browsed filter and a way to clear the keyword. It gets back the ranked posts and the commands (`startAsk`, `startFind`, `leave`, `newChat`, `openAnswer`).
+One hook holds an Ask, a Find and the answer that follows. Its state is the two runners, the draft, the mode of the search field, the deck's front card, the cited post and the news dot on the Ask button. The corpus screen gives it the snapshot, the browsed filter, the time of the page load and a way to clear the keyword. It gets back the ranked posts and the commands (`startAsk`, `startFind`, `leave`, `newChat`, `openAnswer`).
 
 The hook ranks the scores itself, because the answer must read the posts in the order the list shows them. The effect that starts the answer waits for the last score, then sends the ranked ids and the count of confident ones.
 
 `leaveIfAsking` reads the runner, not the last render. Back and Forward call it from a listener that can hold an old render.
 
-The screen keeps what joins an Ask to the rest of the page: a pin (it selects the new topic), a click on a citation (it scrolls the list or opens the post), and the choice to leave an Ask when the owner picks a category.
+The screen keeps what joins an Ask to the rest of the page. A pin selects the new topic. A click on a citation scrolls the list or opens the post. A click on a category leaves the Ask.
 
 ### `apps/web/src/components/corpus-screen.tsx`
 
