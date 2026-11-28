@@ -30,6 +30,8 @@ const POSTS = [
     ],
     words: ['upsilonfirst', 'phisecond', 'chidesc'],
   },
+  { id: '15', quoted: { tweet: 'omegatweet' }, words: ['omegatweet'] },
+  { id: '16', quoted: { content: 'psicontent', tweet: 'alephlater' }, words: ['psicontent', 'alephlater'] },
 ];
 
 function corpus(t) {
@@ -70,6 +72,6 @@ test('keyword search and Jev read the same quoted text, link titles and link des
   );
   assert.deepEqual(
     verdicts.filter((verdict) => verdict.found).map((verdict) => verdict.word),
-    ['nutext', 'alphaquote', 'betaquote', 'gammaquote', 'epsilonfull', 'etatitle', 'thetadesc', 'lambdadesc', 'pifirst', 'rhofallback', 'taudesc', 'upsilonfirst', 'phisecond', 'chidesc'],
+    ['nutext', 'alphaquote', 'betaquote', 'gammaquote', 'epsilonfull', 'etatitle', 'thetadesc', 'lambdadesc', 'pifirst', 'rhofallback', 'taudesc', 'upsilonfirst', 'phisecond', 'chidesc', 'omegatweet', 'psicontent'],
   );
 });
