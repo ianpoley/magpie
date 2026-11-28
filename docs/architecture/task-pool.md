@@ -51,6 +51,8 @@ The owner ticks tasks and decisions in the ledger. `progress.md` gives the link 
 | magpie-dir-name | The owner chose to keep both meanings. `docs/usage.md` now says that `MAGPIE_DIR` is the clone folder for the installer and the data folder for the skill |
 | style-near-matches | The owner chose tokens for exact repeats. Five `color-mix()` tints that repeated with one value are tokens in `globals.css`, and each compiles to the declaration its 14 sites had (ADR 0016.23). The three pill buttons stay apart, because their sizes differ on purpose |
 | web-quoted-text | The owner chose one rule. The web snapshot reads a quoted post from the same four keys as the engine, through the `engineRecordText` loader, and each linked page carries its description, which the keyword search reads (ADR 0013.25, 0019.13). In the owner's store, 894 of the 969 pages in the snapshot have a description, and the snapshot is 136 KB (3.9%) larger |
+| button-rule | The owner chose to move every button. 50 raw `<button>` elements are UI SDK `Button`s, one stays raw for a reason, and `apps/web/AGENTS.md` states the rule. Every button on 14 surfaces kept its look at rest (ADR 0016.24) |
+| web-description-hit | A post that a search finds through a link description shows the words it matched, on the card, the row and the post window (ADR 0013.60) |
 | env-file-name | `src/secrets.ts` is now `src/env-file.ts` with `parseEnvFile` and `readEnvFile`. It parses `secrets.env` and `settings.env` (ADR 0008.8) |
 
 Seven ids of the first list were split. Six of them have no row of their own now. `engine-scripts` became the decisions `engine-package-scripts` and `build-markdown-root`. `server-edge` became `request-guard`, `answer-reader` and `action-result-mapper`. `ndjson-client` became `request-guard` and `app-fetch`, and its store factory is the discarded `runner-store`. `corpus-screen-hooks` became `address-sync`, `ask-session-hook` and `corpus-screen-slices`. `ask-split` gave its guards to `request-guard`, and the rest is discarded. `web-small-dupes` became `app-fetch`, `shared-bits` and `small-idioms`, and the rest is discarded. The seventh, `style-roles`, kept its row for the exact matches, and the near matches are the decision `style-near-matches`.
@@ -64,7 +66,6 @@ No task is queued. Each task of the first list is done, is a decision for the ow
 | Id | Question | Recommendation |
 |---|---|---|
 | ci-checks | No workflow runs lint, typecheck or tests on a pull request. The repo is public, so Actions minutes are free, and every package comes from the public registry. | Add a `checks` workflow on pull requests. |
-| button-rule | 51 raw `<button>` elements and 13 UI SDK `Button`s, sometimes in one file. No rule says when each applies. | Write the rule in `AGENTS.md` first. Migrating changes default styles, so it needs a design pass. |
 
 ## Discarded
 

@@ -28,7 +28,7 @@ The goal is a codebase where each rule, definition and responsibility has one ho
 
 ## Rounds
 
-Each round is reviewed by a fresh agent that is given the commits and the constraints, not the author's conclusion. A round counts as done after its review finds no blocker and the fixes for what it did find are committed. Sixteen reviews covered the 29 rounds and the commits that fixed what the reviews found. None found a blocker, and each found something to fix or to state more exactly. The fixes for the eleventh review were read by the thirteenth. The fixes for the thirteenth and the later reviews are folded into the commits that they correct, and they have the checks but no further review. They are test lines that a reviewer wrote or asked for, each tried against changed code, one condition in the docs check that was tried on ten headings, and wording. The same holds for the docs commit that closes round 24, which changes only this file, the map, the task pool and two entries of ADR 0015.
+Each round is reviewed by a fresh agent that is given the commits and the constraints, not the author's conclusion. A round counts as done after its review finds no blocker and the fixes for what it did find are committed. Twenty reviews covered the 37 rounds and the commits that fixed what the reviews found. None found a blocker, and each found something to fix or to state more exactly. The fixes for the eleventh review were read by the thirteenth. The fixes for the thirteenth and the later reviews are folded into the commits that they correct, and they have the checks but no further review. They are test lines that a reviewer wrote or asked for, each tried against changed code, one condition in the docs check that was tried on ten headings, and wording. The same holds for the docs commit that closes round 24, which changes only this file, the map, the task pool and two entries of ADR 0015.
 
 The rounds are not named by commit hash, because a rebase merge gives each commit a new one. `git log --grep` on a round's words finds its commits.
 
@@ -63,6 +63,14 @@ The rounds are not named by commit hash, because a rebase merge gives each commi
 | 27 | The owner's choice: one list of tracking parameters, in `packages/engine/src/links/tracking.ts`. A link on a post card loses the same parameters as a resource. A behaviour change, so its commit is a fix. | The compiler: `withoutTracking` takes the pattern as an argument; ADR 0019.13 | No blocker. The engine's own result is the same on 51 links. Fixed after review: the deleted contract test had held nine names that no test held any more, so one test now names each parameter that the pattern strips and five that it keeps. |
 | 28 | The owner's choice: the React Compiler compiles the corpus screen. The default value of one parameter moved into the body. | The compiler run alone on the file; ADR 0015.135 | No blocker. Both forms give the same area for every argument. The compiler reported an error before and success after. The reviewer found nothing in the screen that was right only because it ran again on each render. |
 | 29 | The owner's choice: the undo code that nothing has called since the What changed panel is deleted, with its tests, four error codes and ten ADR entries. The change log and its data stay. | Typecheck and the unused-code checks; ADR 0007.24 | No blocker and nothing to fix in the code. No live caller of a deleted name, no live assertion lost, and the SQL that writes the change log is the same. One note is added to ADR 0007.24: two maps now have the same values. |
+| 30 | The owner's choice: `bun run categorize` no longer reads `data/sync-status.json`, which only the retired nightly job wrote. | The two tests of the fallback; ADR 0003.56 | No blocker. Fixed after review: the engine README still described the file. |
+| 31 | The owner's choice: `bun run build:markdown` builds from `paths()` through the loop that the markdown stage uses, so it reads the data root that `MAGPIE_ROOT` names. | A CLI test in `packages/engine/test/sync-run.test.ts`; ADR 0003.58 | No blocker. Old and new scripts wrote the same files, apart from a build time stamp. |
+| 32 | The owner's choice: the engine package's `sync` and `categorize` scripts run under the Node that `with-node.mjs` chooses. | ADR 0010.22 | No blocker. Arguments pass through. |
+| 33 | The owner's choice: `docs/usage.md` says that `MAGPIE_DIR` means the clone folder for the installer and the data folder for the skill. | | No blocker. Fixed after review: the note now also names the MCP server and the store path. |
+| 34 | The owner's choice: five tints that repeated with one value have a token each. | ADR 0016.23 | No blocker. Tailwind emits the same declaration for each token class as for the class it replaced. |
+| 35 | The owner's choice: the web snapshot reads a quoted post from the engine's four keys, and the web search reads link descriptions. | Tests in `apps/web/test/snapshot.test.ts` and `apps/web/test/search.test.ts`; ADR 0013.25 and 0019.13 | No blocker. Fixed after review: a post matched only through a description showed nothing marked (round 37). |
+| 36 | The owner's choice: every button in the web app is a UI SDK `Button`. | The rule in `apps/web/AGENTS.md`; ADR 0016.24 | No blocker. Every submit button keeps submitting, no other handler returns a Promise, and `disabled` is the native attribute. Fixed after review: on touch screens the dense buttons turn off the tap area that would overlap the next row, the model label can wrap, and the web lint now fails on a raw `<button>`. |
+| 37 | A post that a search finds through a link description shows the words it matched. | A test in `apps/web/test/search.test.ts`; ADR 0013.60 | No blocker. Without a keyword every card, row and window is as before. Fixed after review: a query with one word in the title and one in the description marked nothing, so the choice is now per word, and the card trims a trailing link by the first page again. |
 
 ## Checked on a scratch install
 
@@ -101,6 +109,12 @@ When only decisions were left, the run asked the owner four of them, and the own
 - The React Compiler compiles the corpus screen. On a scratch install, the branch and the base commit gave the same twelve screen states for a topic chip, a keyword, the media filter, a collection, Back, find, pin, an Ask with its answer and a click on a category during the Ask. The shortcuts and the remove toast with Undo also work on the compiled screen.
 - The undo code is deleted.
 
+## Seven more decisions that the owner made at the end
+
+The run then asked the owner the remaining decisions, and the owner answered on 2026-11-28. Rounds 30 to 36 carry out the answers, and round 37 fixes what a review of round 35 found. Rounds 30, 31, 35 and 37 change what the app does, and their commits are fixes.
+
+- The button move was checked against the commit before it on a scratch install. A script read the computed style of every visible button on 14 screens and dialogs, about 1,100 buttons. Three UI SDK defaults showed (the weight of the edit-topics rows, the width of Restore, a white surface under the primary gradient) and are fixed. After the fixes every button had the same position, size, content box, colours, border, radius, shadow, outline and font. The comparison did not cover hover, focus, pressed or disabled states. A reviewer read those from the classes: every `Button` sets its own background, focus ring, radius, colour and disabled look. The web app's lint now fails on a raw `<button>`.
+
 ## The last scan
 
 When no task was left in the pool, a fresh agent scanned the engine, the web app and the code between them. It had the lists of what was done, what waits for the owner and what was discarded. It found no change of high value, and no refactor of medium value that keeps behaviour the same. Its verdict: this kind of work has reached diminishing returns.
@@ -109,9 +123,9 @@ It found three things of medium value. Two are decisions and are in the task poo
 
 ## State at the end of the run
 
-The branch sits on `main` at `e38abbf`. No commit is pushed and there is no pull request. `bun run lint`, `bun run typecheck`, `bun run test` (590 tests, after the undo tests went with the undo code) and `bun run build` pass at the tip.
+The branch sits on `main` at `e38abbf`. No commit is pushed and there is no pull request. `bun run lint`, `bun run typecheck`, `bun run test` (592 tests, after the undo tests went with the undo code) and `bun run build` pass at the tip.
 
-No task is queued. Eight decisions wait for the owner in `task-pool.md`. The run did not make them, because each changes what the app does or shows.
+No task is queued, and no decision waits for the owner. Each decision of the run is answered and carried out, or recorded as kept.
 
 Two things were not checked, and cannot be from a worktree:
 
