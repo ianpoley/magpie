@@ -68,6 +68,7 @@ The Claude CLI is spawned by this absolute path, so nothing has to put it on PAT
 | `MAGPIE_STORE` | The store file | `<root>/state/corpus.sqlite` |
 | `MAGPIE_CONFIG_DIR` | The per-user config and the secrets file | `~/.config/magpie` |
 | `BIRDCLAW_HOME` | Birdclaw's own home (0001.2) | `~/.birdclaw` |
+| `MAGPIE_CLAUDE_BIN` | The Claude CLI to run (0001.10). The comment did not list it | The first of four fixed places that exists |
 
 [Original comment](https://github.com/ianpoley/magpie/blob/e38abbf8770cbf5eea76edf7d9558ec1f1ad8579/packages/engine/src/config.ts#L164-L174)
 
