@@ -326,7 +326,7 @@ function scorer(terms) {
   };
 }
 
-const QUOTED_TEXT_KEYS = ['full_text', 'text', 'content'];
+const QUOTED_TEXT_KEYS = ['full_text', 'text', 'content', 'tweet'];
 
 function quotedText(quotedJson) {
   try {

@@ -1,5 +1,5 @@
 import { ASK } from '../config.ts';
-import { JUDGED_QUOTED_TEXT_KEYS } from '../record-text.ts';
+import { RECORD_TEXT_KEYS } from '../record-text.ts';
 import type { Store } from '../store/db.ts';
 import type { JevQuestion, JevRequest } from './client.ts';
 
@@ -55,7 +55,7 @@ function quotedText(quotedJson: string | null): string | null {
   if (!quotedJson) return null;
   try {
     const quoted = JSON.parse(quotedJson) as Record<string, unknown>;
-    for (const key of JUDGED_QUOTED_TEXT_KEYS) {
+    for (const key of RECORD_TEXT_KEYS) {
       if (typeof quoted[key] === 'string' && quoted[key]) return quoted[key];
     }
   } catch {
