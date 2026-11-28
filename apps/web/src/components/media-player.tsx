@@ -8,6 +8,7 @@ import { mediaKind } from "@/lib/media";
 import type { Media, PlayableMedia } from "@/lib/types";
 
 import { runAction } from "./run-action";
+import { prefersReducedMotion } from "./reduced-motion";
 
 type Playback = { status: "idle" | "loading" | "failed" } | { status: "ready"; media: PlayableMedia; still: boolean };
 
@@ -29,7 +30,7 @@ export function MediaPlayer({ item, postId }: { item: Media; postId: string }) {
       setPlayback({ status: "failed" });
       return;
     }
-    setPlayback({ status: "ready", media, still: window.matchMedia("(prefers-reduced-motion: reduce)").matches });
+    setPlayback({ status: "ready", media, still: prefersReducedMotion() });
   };
 
   if (playback.status === "ready") {

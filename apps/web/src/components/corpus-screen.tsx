@@ -56,6 +56,7 @@ import { iconButton } from "./styles";
 import { TipProvider } from "./tip";
 import { useAddressSync } from "./use-address-sync";
 import { useAskSession } from "./use-ask-session";
+import { prefersReducedMotion } from "./reduced-motion";
 
 const RESOURCE_KINDS = [
   { value: "repo", label: "Repos", none: "No repos here" },
@@ -364,7 +365,7 @@ export function CorpusScreen({
       if (postsById.has(postId)) void postDialog.open({ payload: postId });
       return;
     }
-    card.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    card.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
     card.focus({ preventScroll: true });
   };
   const cite = (postId: string) => {

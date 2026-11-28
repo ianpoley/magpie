@@ -13,6 +13,7 @@ import type { Post, Snapshot } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
 import { Tip } from "./tip";
+import { prefersReducedMotion } from "./reduced-motion";
 
 const TOOLS = 4;
 const KIND_ICONS: Record<string, LucideIcon> = { repo: GitBranch, package: Package, video: Play, page: FileText };
@@ -442,7 +443,7 @@ function Transcript({ card }: { card: AnswerCardProps }) {
     const turn = latest.current;
     if (count < 2 || !box || !turn) return;
     const top = turn.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 8;
-    box.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    box.scrollTo({ top, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, [count]);
 
   return (
