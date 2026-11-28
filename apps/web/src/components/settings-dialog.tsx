@@ -6,7 +6,7 @@ import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/react/radio";
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import { Activity, AtSign, Check, CircleCheck, Copy, KeyRound, Sparkles, Tags, TriangleAlert, X, type LucideIcon } from "lucide-react";
-import { useCallback, useEffect, useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 import { loadSettings, saveAnswerModel, saveFocus, saveJevKey } from "@/app/actions";
 import { formatCount, plural } from "@/lib/format";
@@ -19,6 +19,7 @@ import { ResortDialog, type ResortOutcome } from "./resort-dialog";
 import { SecretField } from "./secret-field";
 import type { SyncController } from "./sync-status";
 import { dialogContent, iconButton, pageColors, primaryAnswer, softButton } from "./styles";
+import { useActionForm, type Refusal } from "./use-action-form";
 import { useCopied } from "./use-copied";
 
 export const createSettingsController = () => createDialogController<SectionId>();
@@ -40,6 +41,8 @@ const SECTIONS: { id: SectionId; title: string; description: string; icon: Lucid
 ];
 
 const SETUP_COMMAND = "bun run setup";
+const SETTING_NOT_SAVED = "Magpie couldn't save the setting. Try again.";
+const refusalMessage = (refusal: Refusal): string => refusal.message;
 
 const SKILL_STATUS: Record<SkillLink, { ok: boolean; title: string; hint: string | null }> = {
   linked: { ok: true, title: "The Claude skill is linked", hint: null },
@@ -115,10 +118,9 @@ function CategoriesSection({ saved: initial, onDirty }: { saved: { mode: FocusMo
   const [saved, setSaved] = useState(initial);
   const [mode, setMode] = useState(initial.mode);
   const [focus, setFocus] = useState(initial.focus);
-  const [failure, setFailure] = useState<string | null>(null);
+  const { failure, pending: saving, run } = useActionForm(refusalMessage, SETTING_NOT_SAVED);
   const [note, setNote] = useState<string | null>(null);
   const [resorting, setResorting] = useState(false);
-  const [saving, startSaving] = useTransition();
 
   const changed = mode !== saved.mode || (mode === "focus" && focus !== saved.focus);
   useEffect(() => onDirty(changed), [changed, onDirty]);
@@ -126,12 +128,10 @@ function CategoriesSection({ saved: initial, onDirty }: { saved: { mode: FocusMo
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setFailure(null);
     setNote(null);
-    startSaving(async () => {
-      try {
-        const result = await saveFocus(mode, focus);
-        if (!result.ok) return setFailure(result.message);
+    run(
+      () => saveFocus(mode, focus),
+      (result) => {
         setSaved({ mode, focus });
         if (result.areasExist) {
           setNote("Saved. New categories follow the new setting. Existing ones stay as they are.");
@@ -139,10 +139,8 @@ function CategoriesSection({ saved: initial, onDirty }: { saved: { mode: FocusMo
         } else {
           setNote("Saved.");
         }
-      } catch {
-        setFailure("Magpie couldn't save the setting. Try again.");
-      }
-    });
+      },
+    );
   };
 
   return (
@@ -207,27 +205,17 @@ function XSection({ sync, connectX }: { sync: SyncState; connectX: ConnectXContr
 function AnswersSection({ saved: initial }: { saved: AnswerModelState }) {
   const [choice, setChoice] = useState({ model: initial.model, effort: initial.effort });
   const [note, setNote] = useState<string | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [saving, startSaving] = useTransition();
+  const { failure, pending: saving, run } = useActionForm(refusalMessage, SETTING_NOT_SAVED);
 
   const save = (next: { model: string; effort: string }) => {
     const before = choice;
     setChoice(next);
     setNote(null);
-    setFailure(null);
-    startSaving(async () => {
-      try {
-        const result = await saveAnswerModel(next.model, next.effort);
-        if (!result.ok) {
-          setChoice(before);
-          return setFailure(result.message);
-        }
-        setNote("Saved. The next answer uses it.");
-      } catch {
-        setChoice(before);
-        setFailure("Magpie couldn't save the setting. Try again.");
-      }
-    });
+    run(
+      () => saveAnswerModel(next.model, next.effort),
+      () => setNote("Saved. The next answer uses it."),
+      () => setChoice(before),
+    );
   };
 
   return (
@@ -284,27 +272,22 @@ function jevFieldError(code: string, message: string): string | null {
 
 function JevSection({ stored, kept, onDirty }: { stored: boolean; kept: string; onDirty: (dirty: boolean) => void }) {
   const [key, setKey] = useState("");
-  const [failure, setFailure] = useState<{ code: ActionErrorCode | "failed"; message: string } | null>(null);
+  const { failure, pending: checking, run } = useActionForm<{ code: ActionErrorCode | "failed"; message: string }>((refusal) => refusal, { code: "failed", message: "Magpie couldn't save the key. Try again." });
   const [replaced, setReplaced] = useState(false);
-  const [checking, startChecking] = useTransition();
   const dirty = key !== "";
   useEffect(() => onDirty(dirty), [dirty, onDirty]);
   useEffect(() => () => onDirty(false), [onDirty]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setFailure(null);
     setReplaced(false);
-    startChecking(async () => {
-      try {
-        const result = await saveJevKey(key);
-        if (!result.ok) return setFailure(result);
+    run(
+      () => saveJevKey(key),
+      () => {
         setKey("");
         setReplaced(true);
-      } catch {
-        setFailure({ code: "failed", message: "Magpie couldn't save the key. Try again." });
-      }
-    });
+      },
+    );
   };
 
   const fieldError = failure ? jevFieldError(failure.code, failure.message) : null;

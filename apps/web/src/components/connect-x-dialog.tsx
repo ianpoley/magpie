@@ -11,7 +11,7 @@ import {
 } from "@ui-sdk/react/alert-dialog";
 import { createDialogController, Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@ui-sdk/react/dialog";
 import { CircleCheck } from "lucide-react";
-import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { connectX, disconnectX } from "@/app/actions";
 import type { ActionErrorCode, FormField } from "@/lib/types";
@@ -19,6 +19,7 @@ import type { ActionErrorCode, FormField } from "@/lib/types";
 import { SecretField } from "./secret-field";
 import type { SyncController } from "./sync-status";
 import { alertBackdrop, alertContent, dangerAnswer, dialogContent, primaryAnswer, quietAnswer } from "./styles";
+import { useActionForm } from "./use-action-form";
 
 export const createConnectXController = () => createDialogController();
 export type ConnectXController = ReturnType<typeof createConnectXController>;
@@ -47,9 +48,8 @@ const fieldOf = (failure: Failure | null): "auth_token" | "ct0" | null =>
 function ConnectForm({ sync, onDone }: { sync: SyncController; onDone: () => void }) {
   const [authToken, setAuthToken] = useState("");
   const [ct0, setCt0] = useState("");
-  const [failure, setFailure] = useState<Failure | null>(null);
+  const { failure, pending: checking, run } = useActionForm<Failure>(({ code, message, field }) => ({ code, message, field }), { code: "failed", message: "" });
   const [connectedAs, setConnectedAs] = useState<string | null>(null);
-  const [checking, startChecking] = useTransition();
   const { connection, handle, secretBackend } = sync.state;
   const replacing = connection !== "not_connected";
   const success = useRef<HTMLDivElement>(null);
@@ -63,20 +63,13 @@ function ConnectForm({ sync, onDone }: { sync: SyncController; onDone: () => voi
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setFailure(null);
-    startChecking(async () => {
-      try {
-        const result = await connectX(authToken, ct0);
-        if (!result.ok) {
-          setFailure({ code: result.code, message: result.message, field: result.field });
-          return;
-        }
+    run(
+      () => connectX(authToken, ct0),
+      (result) => {
         sync.update(result.sync);
         setConnectedAs(result.handle ? `Connected as @${result.handle}` : "Connected");
-      } catch {
-        setFailure({ code: "failed", message: "" });
-      }
-    });
+      },
+    );
   };
 
   if (connectedAs !== null) {
