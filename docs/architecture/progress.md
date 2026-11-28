@@ -121,6 +121,10 @@ When no task was left in the pool, a fresh agent scanned the engine, the web app
 
 It found three things of medium value. Two are decisions and are in the task pool (`tracking-params`, and two more readers for `quoted-text-keys`). The third was four state files that the map did not list, and the map has them now. It also named three slices of the corpus screen, which became round 24, and four copies of low value. Round 25 gave two of those one home, and the other two are in the Discarded list with the reason for each.
 
+## A decision made during the run
+
+The owner ticked `ci-checks` in the ledger at 00:50 UTC on 2026-11-28. `.github/workflows/checks.yml` is the result (ADR 0019.14). It is the last commit of the branch and it stands alone: to undo it, drop that commit. A reviewer read it and found no blocker: it has read access only, takes no secret, and the lockfile and the three scripts work from a clean checkout. The owner then chose to push the branch and open a draft pull request, so that it runs once.
+
 ## State at the end of the run
 
 The branch sits on `main` at `e38abbf`. No commit is pushed and there is no pull request. `bun run lint`, `bun run typecheck`, `bun run test` (592 tests, after the undo tests went with the undo code) and `bun run build` pass at the tip.

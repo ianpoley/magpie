@@ -84,7 +84,7 @@ A file imports from its own layer and the ones below it. `src/lib` holds no Reac
 
 ## The checks
 
-`bun run lint`, `bun run typecheck`, `bun run test` and `bun run build` are the gates. `bun run lint` runs the first three rows:
+`bun run lint`, `bun run typecheck`, `bun run test` and `bun run build` are the gates. `.github/workflows/checks.yml` runs the first three on every pull request ([ADR 0019.14](../adr/0019-architecture.md)). `bun run lint` runs the first three rows:
 
 | Check | What it holds |
 |---|---|
