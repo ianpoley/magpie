@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { DialogTrigger, type createDialogController } from "@ui-sdk/react/dialog";
 import { PopoverTrigger } from "@ui-sdk/react/popover";
 import { Bookmark, ExternalLink, Globe, Heart, Link2, Quote, Tags, Trash2 } from "lucide-react";
@@ -112,9 +113,9 @@ export function PostActions({
         </PopoverTrigger>
       </Tip>
       <Tip label="Copy link">
-        <button type="button" aria-label="Copy link" onClick={() => onCopyLink(post)} className={`${iconButton} ${ACTION_HIT}`}>
+        <Button aria-label="Copy link" onClick={() => onCopyLink(post)} className={`${iconButton} ${ACTION_HIT}`}>
           <Link2 aria-hidden="true" />
-        </button>
+        </Button>
       </Tip>
       <Tip label="Open on X">
         <a href={post.url} target="_blank" rel="noreferrer" aria-label="Open on X" className={`${iconButton} ${ACTION_HIT}`}>
@@ -122,9 +123,9 @@ export function PostActions({
         </a>
       </Tip>
       <Tip label="Remove post">
-        <button type="button" aria-label="Remove post" disabled={removing} onClick={() => startRemoving(() => onRemove(post))} className={`${dangerIconButton} ${ACTION_HIT} ml-1.5`}>
+        <Button aria-label="Remove post" disabled={removing} onClick={() => startRemoving(() => onRemove(post))} className={`${dangerIconButton} ${ACTION_HIT} ml-1.5`}>
           <Trash2 aria-hidden="true" />
-        </button>
+        </Button>
       </Tip>
     </>
   );
@@ -193,15 +194,14 @@ export function TopicChips({
 
 export function AuthorButton({ post, keyword, onSelectAuthor, className = "" }: { post: Post; keyword: string; onSelectAuthor: (handle: string) => void; className?: string }) {
   return (
-    <button
-      type="button"
+    <Button
       aria-label={`Show posts by ${post.authorName}`}
       onClick={() => onSelectAuthor(post.authorHandle)}
-      className={`focus-ring pointer-events-auto relative min-w-0 cursor-pointer truncate rounded-[4px] border-0 bg-transparent p-0 text-left font-bold decoration-current/40 underline-offset-2 after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:underline ${className}`}
+      className={`focus-ring pointer-events-auto relative inline-block h-auto min-w-0 cursor-pointer truncate rounded-[4px] border-0 bg-transparent p-0 text-left font-bold decoration-current/40 underline-offset-2 select-auto after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:underline ${className}`}
       style={{ color: authorHue(post.authorHandle).fg }}
     >
       <Marked text={post.authorName} keyword={keyword} />
-    </button>
+    </Button>
   );
 }
 
@@ -256,7 +256,7 @@ export function PostCard(props: PostCardProps) {
             <AuthorAvatar handle={post.authorHandle} name={post.authorName} url={post.authorAvatarUrl} size="list" />
             <div className="min-w-0 flex-1">
               <p className="flex text-[15px] leading-tight">
-                <AuthorButton post={post} keyword={keyword} onSelectAuthor={props.onSelectAuthor} className="max-w-full" />
+                <AuthorButton post={post} keyword={keyword} onSelectAuthor={props.onSelectAuthor} className="max-w-full text-[length:inherit]" />
               </p>
               <p className="mt-0.5 flex min-w-0 gap-x-1 text-[13px] leading-tight whitespace-nowrap text-ink-muted max-sm:flex-col">
                 <span className={`min-w-0 truncate ${highlightRanges(post.authorHandle, keyword).length > 0 ? "" : "max-sm:hidden"}`}>

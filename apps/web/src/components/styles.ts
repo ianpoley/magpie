@@ -36,7 +36,7 @@ export const textLink = "focus-ring rounded-sm font-medium text-primary-text und
 const ANSWER = "focus-ring pressable h-9 cursor-pointer rounded-full px-4 text-[13px] font-semibold data-pending:cursor-progress data-pending:opacity-70";
 
 export const quietAnswer = `${ANSWER} border-0 bg-surface text-ink shadow-card hover:bg-surface hover:shadow-card-hover`;
-export const primaryAnswer = `${ANSWER} bg-primary-fill border-0 text-on-primary shadow-primary disabled:cursor-default disabled:opacity-50`;
+export const primaryAnswer = `${ANSWER} bg-transparent bg-primary-fill border-0 text-on-primary shadow-primary disabled:cursor-default disabled:opacity-50`;
 const DANGER = "border-0 bg-like-soft text-like-text hover:bg-[color-mix(in_oklch,var(--color-like-soft)_88%,var(--color-like))]";
 export const dangerAnswer = `${ANSWER} ${DANGER}`;
 export const dangerButton = `pressable focus-ring h-9 gap-1.5 px-3.5 ${DANGER} disabled:cursor-progress disabled:opacity-60`;

@@ -1,3 +1,4 @@
+import { Button } from "@ui-sdk/react/button";
 import { ExternalLink, Globe, Play } from "lucide-react";
 
 import { authorHue } from "@/lib/author-hues";
@@ -37,15 +38,14 @@ function Words({ text, keyword, mentions }: { text: string; keyword: string; men
     if (!mentions.known(handle)) continue;
     if (match.index > at) parts.push(<Marked key={`t${at}`} text={text.slice(at, match.index)} keyword={keyword} />);
     parts.push(
-      <button
+      <Button
         key={`m${match.index}`}
-        type="button"
         title={`Show posts by @${handle}`}
         onClick={() => mentions.select(handle)}
-        className="focus-ring cursor-pointer rounded-[4px] border-0 bg-transparent p-0 font-medium text-primary-text decoration-current/40 underline-offset-2 hover:underline"
+        className="focus-ring inline-block h-auto cursor-pointer rounded-[4px] border-0 bg-transparent p-0 text-[length:inherit] font-medium text-primary-text decoration-current/40 underline-offset-2 select-auto after:content-none hover:underline"
       >
         <Marked text={match[0]} keyword={keyword} />
-      </button>,
+      </Button>,
     );
     at = match.index + match[0].length;
   }
@@ -205,15 +205,14 @@ export function Quoted({
       <div className="flex items-center gap-2 text-[13px]">
         <AuthorAvatar handle={handle || name} name={name} url={quoted.authorAvatarUrl} size="sm" ring={false} />
         {handle && mentions?.known(handle) ? (
-          <button
-            type="button"
+          <Button
             title={`Show posts by ${name}`}
             onClick={() => mentions.select(handle)}
-            className="focus-ring relative min-w-0 cursor-pointer rounded-[4px] border-0 bg-transparent p-0 text-left font-semibold decoration-current/40 underline-offset-2 after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] hover:underline"
+            className="focus-ring relative h-auto min-w-0 cursor-pointer rounded-[4px] border-0 bg-transparent p-0 text-left text-[length:inherit] font-semibold decoration-current/40 underline-offset-2 select-auto after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] hover:underline"
             style={{ color: authorHue(handle).fg }}
           >
             <span className="block truncate">{name}</span>
-          </button>
+          </Button>
         ) : (
           <span className="truncate font-semibold text-ink">{name}</span>
         )}

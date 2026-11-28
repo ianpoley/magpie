@@ -9,6 +9,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@ui-sdk/react/alert-dialog";
+import { Button } from "@ui-sdk/react/button";
 import { createDialogController, Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@ui-sdk/react/dialog";
 import { CircleCheck } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -110,9 +111,9 @@ function ConnectForm({ sync, onDone }: { sync: SyncController; onDone: () => voi
         <DialogClose type="button" className={`${quietAnswer} ml-auto`}>
           Cancel
         </DialogClose>
-        <button type="submit" disabled={checking || authToken === "" || ct0 === ""} className={primaryAnswer}>
+        <Button type="submit" disabled={checking || authToken === "" || ct0 === ""} className={`${primaryAnswer} whitespace-normal`}>
           {checking ? "Checking with X…" : replacing ? "Replace" : "Connect"}
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -148,6 +149,7 @@ function DisconnectButton({ sync, onDone }: { sync: SyncController; onDone: () =
               ) : null}
               <div className="flex justify-end gap-2">
                 <AlertDialogClose className={quietAnswer}>Cancel</AlertDialogClose>
+                {/* eslint-disable-next-line no-restricted-syntax */}
                 <button {...props} className={dangerAnswer}>
                   {state.pending ? "Disconnecting…" : "Disconnect"}
                 </button>

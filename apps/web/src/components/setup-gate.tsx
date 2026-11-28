@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { ArrowLeft, Check, CircleCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition, type FormEvent, type RefObject } from "react";
@@ -202,13 +203,13 @@ function XStep({
         <div className="flex items-center gap-3 rounded-inner bg-success-soft px-3 py-2.5">
           <CircleCheck className="size-4 shrink-0 text-success" aria-hidden="true" />
           <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">{handle ? `Connected as @${handle}` : "Connected"}</p>
-          <button type="button" onClick={onChange} className="focus-ring pressable h-8 shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-3 text-[13px] font-semibold text-primary-text hover:bg-surface">
+          <Button onClick={onChange} className="focus-ring pressable h-8 shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-3 text-[13px] font-semibold text-primary-text hover:bg-surface">
             Use other cookies
-          </button>
+          </Button>
         </div>
-        <button type="button" onClick={onContinue} className={`${primaryAnswer} h-10 self-end px-5`}>
+        <Button onClick={onContinue} className={`${primaryAnswer} h-10 self-end px-5`}>
           Continue
-        </button>
+        </Button>
       </>
     );
   }
@@ -242,9 +243,9 @@ function XStep({
       <p className="text-[12px] leading-snug text-pretty text-ink-muted">
         They&rsquo;re checked with X, then kept {kept}. X&rsquo;s terms don&rsquo;t allow this, and X could limit your account.
       </p>
-      <button type="submit" disabled={busy || authToken === "" || ct0 === ""} className={`${primaryAnswer} h-10 self-end px-5`}>
+      <Button type="submit" disabled={busy || authToken === "" || ct0 === ""} className={`${primaryAnswer} h-10 self-end px-5`}>
         {checking ? "Checking with X…" : opening ? "Opening Magpie…" : "Connect X"}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -296,13 +297,13 @@ function JevStep({
       <FormError failure={failure} />
       <p className="text-[12px] leading-snug text-ink-muted">Magpie checks it with Jev, then keeps it {kept}.</p>
       <div className="flex items-center gap-2">
-        <button type="button" onClick={onBack} disabled={busy} className={`${quietAnswer} inline-flex items-center gap-1.5`}>
+        <Button onClick={onBack} disabled={busy} className={`${quietAnswer} inline-flex items-center gap-1.5 disabled:opacity-100`}>
           <ArrowLeft className="size-3.5" aria-hidden="true" />
           Back
-        </button>
-        <button type="submit" disabled={busy || key === ""} className={`${primaryAnswer} ml-auto h-10 px-5`}>
+        </Button>
+        <Button type="submit" disabled={busy || key === ""} className={`${primaryAnswer} ml-auto h-10 px-5 whitespace-normal`}>
           {checking ? "Checking with Jev…" : opening ? "Opening Magpie…" : "Save and start syncing"}
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -329,9 +330,9 @@ function FocusStep({ heading, onSaved, opening }: { heading: RefObject<HTMLHeadi
       </p>
       <FocusChoice mode={mode} focus={focus} onModeChange={setMode} onFocusChange={setFocus} disabled={busy} />
       {failure ? <FormAlert message={failure.message} /> : null}
-      <button type="submit" disabled={busy || focusIncomplete(mode, focus)} className={`${primaryAnswer} h-10 self-end px-5`}>
+      <Button type="submit" disabled={busy || focusIncomplete(mode, focus)} className={`${primaryAnswer} h-10 self-end px-5`}>
         {saving ? "Saving…" : opening ? "Opening Magpie…" : "Open Magpie"}
-      </button>
+      </Button>
     </form>
   );
 }

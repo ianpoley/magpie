@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { ExternalLink, LoaderCircle, Play } from "lucide-react";
 import { useState } from "react";
 
@@ -60,13 +61,12 @@ export function MediaPlayer({ item, postId }: { item: Media; postId: string }) {
           </span>
         </a>
       ) : (
-        <button
-          type="button"
+        <Button
           data-media-play
-          onClick={play}
+          onClick={() => void play()}
           disabled={playback.status === "loading"}
           aria-label={`Play ${kind}`}
-          className="focus-ring group absolute inset-0 flex cursor-pointer items-center justify-center rounded-inner border-0 bg-transparent p-0 disabled:cursor-progress"
+          className="focus-ring group absolute inset-0 flex h-auto cursor-pointer items-center justify-center rounded-inner border-0 bg-transparent p-0 disabled:cursor-progress disabled:opacity-100"
         >
           <span className="pressable flex size-14 items-center justify-center rounded-full bg-scrim text-surface transition-transform duration-150 ease-out group-hover:scale-105 motion-reduce:transition-none">
             {playback.status === "loading" ? (
@@ -75,7 +75,7 @@ export function MediaPlayer({ item, postId }: { item: Media; postId: string }) {
               <Play className="size-6 translate-x-0.5 fill-current" aria-hidden="true" />
             )}
           </span>
-        </button>
+        </Button>
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { createDialogController, Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@ui-sdk/react/dialog";
 import { toast } from "@ui-sdk/react/toast";
 import { Menu as MenuIcon, Sparkles, X } from "lucide-react";
@@ -312,7 +313,7 @@ export function CorpusScreen({
   };
   const { asked, writing, answerNews } = session;
   const deckButton = (
-    <button type="button" onClick={session.openAnswer} className={SIDE_BUTTON}>
+    <Button onClick={session.openAnswer} className={SIDE_BUTTON}>
       <span className="relative flex">
         <Sparkles className="size-3.5" aria-hidden="true" />
         {answerNews ? (
@@ -324,7 +325,7 @@ export function CorpusScreen({
       </span>
       <span className="@max-[17rem]:sr-only">{asked ? "Answer" : "Ask"}</span>
       {answerNews ? <span className="sr-only">. {answerNews}</span> : null}
-    </button>
+    </Button>
   );
   const answerCard = {
     ask: asked,

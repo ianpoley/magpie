@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { Input, InputClear, InputGroup } from "@ui-sdk/react/input";
 import { Menu, MenuContent, MenuItemIndicator, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "@ui-sdk/react/menu";
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
@@ -407,9 +408,9 @@ export function PageHeader(h: PageHeaderProps) {
               Media
             </Toggle>
             <Tip label="Surprise me">
-              <button type="button" onClick={h.onSurprise} disabled={!h.canSurprise} aria-label="Surprise me: open a random post" className={`${TOOL} w-9 justify-center px-0 pointer-coarse:w-11 disabled:cursor-default disabled:opacity-50 [&>svg]:size-4 [&>svg]:text-ink`}>
+              <Button onClick={h.onSurprise} disabled={!h.canSurprise} aria-label="Surprise me: open a random post" className={`${TOOL} w-9 justify-center px-0 pointer-coarse:w-11 disabled:cursor-default disabled:opacity-50 [&>svg]:size-4 [&>svg]:text-ink`}>
                 <Shuffle aria-hidden="true" />
-              </button>
+              </Button>
             </Tip>
           </div>
         </div>
@@ -441,19 +442,19 @@ export function PageHeader(h: PageHeaderProps) {
                   <ul aria-label="Active filters" className="flex min-w-0 flex-wrap items-center gap-1.5">
                     {filterPills.map(({ key, icon: Icon, kind, label, onRemove }) => (
                       <li key={key} className="flex min-w-0">
-                        <button type="button" onClick={onRemove} aria-label={`Remove ${kind} ${label}`} className={CHIP}>
+                        <Button onClick={onRemove} aria-label={`Remove ${kind} ${label}`} className={CHIP}>
                           <Icon className="size-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
                           <span className="truncate">{label}</span>
                           <X className="size-3.5 shrink-0 opacity-60 group-hover:opacity-100" aria-hidden="true" />
-                        </button>
+                        </Button>
                       </li>
                     ))}
                   </ul>
                 ) : null}
                 {filterPills.length > 1 ? (
-                  <button type="button" onClick={h.onClearPills} className="focus-ring pressable relative h-7 shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-2 text-[13px] font-semibold text-ink-muted before:absolute before:inset-x-0 before:-inset-y-2 hover:text-ink">
+                  <Button onClick={h.onClearPills} className="focus-ring pressable relative h-7 shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-2 text-[13px] font-semibold text-ink-muted before:absolute before:inset-x-0 before:-inset-y-2 hover:text-ink">
                     Clear all
-                  </button>
+                  </Button>
                 ) : null}
               </div>
             ) : null}

@@ -163,3 +163,24 @@ The answer card's surface: dusk plum to rose, with the sidebar's sunrise glow. I
 #### 0016.21 `.deck`
 
 The shuffle's values are the `--deck-*` properties: 350ms, a 12px peek, a 0.96 back card and 42% travel. The duration is the user's: the prototype ran at 460ms and they asked for 350ms. The other three are the prototype's starting values, which the user saw and did not change in writing. `z-index` is stepped inside the keyframes, at the moment the travelling card is clear of the other. The front card holds full size until then: when both cards were smaller at once, the page showed round them as a light edge. `--shadow-cited` is the ring on a post a source chip points at.
+
+### `apps/web/src/components/connect-x-dialog.tsx`
+
+#### 0016.24 `Button`
+
+Since 2026-11-28 every button in the web app is a UI SDK `Button` from `@ui-sdk/react/button`, by the owner's decision. Until then 51 were raw `<button>` elements and 13 were `Button`s. A `Button` adds these things to a raw button:
+
+- It renders `type="button"` unless it gets another `type`, so only a `Button` with `type="submit"` submits its form.
+- When `onClick` returns a Promise, the button is pending until the Promise settles. It gets `data-pending`, `aria-busy` and `aria-disabled`, ignores presses, and says "Loading" to screen readers after one second. A handler that must not hold the button, such as a clipboard copy, is called as `() => void copy()`.
+- An error that `onClick` throws goes to the button's `error` state and does not reach React.
+- `focusableWhenDisabled` keeps a disabled button in the tab order.
+- It has `data-slot="button"`, and `data-disabled` when it is disabled. So `web.css` gives it the default button look: a 2rem height, a 1px border, 12px side padding, 14px medium text, the surface background, a centered `inline-flex` row, `nowrap`, `user-select: none`, 0.5 opacity when disabled, and a 44px tap area on a touch screen. Utilities win over these defaults. Where a raw button had the browser's value, its class gives that value back, for example `h-auto`, `border-0`, `text-[length:inherit]`, `font-[weight:inherit]`, `text-inherit`, `inline-block`, `justify-start`, `whitespace-normal`, `select-auto` or `disabled:opacity-100`. A button inside running text also takes `after:content-none`, so its tap area does not cover the lines above and below it.
+
+One `<button>` stays raw: the Disconnect button in `DisconnectButton`. It is the element on which the render function of an `AlertDialogClose` spreads its props, so it is already a UI SDK part that has the pending state of the close. A `Button` there would only replace its `data-slot` and wrap its click a second time. A trigger that must render a `Button` takes `render={<Button />}`.
+
+`web.css` is in the `components` layer, so a Tailwind utility on a `Button` always wins over its default. A default shows only where a `Button` has no utility for that property. Three such places showed after the move and are fixed: the rows of the edit-topics popover took the medium weight (now `font-normal`); Restore in the Removed dialog matched the rule for an icon-only button, because that rule counts the icon and not the text beside it (now `w-auto`); and `primaryAnswer` took the white surface under its gradient (now `bg-transparent`). The branch and the commit before the move then ran side by side on a scratch install. Every button on 14 screens and dialogs (the main list, a post window with and without a video, the edit-topics popover, the four settings sections, an Ask answer, the remove dialogs and the three steps of setup) had the same position, size, content box, colours, border, radius, shadow, outline and font.
+
+`web.css` also sets, for a `Button` with no utility for the property: the `--ui-muted` background on hover, a 1rem size for an icon in it, its focus ring, `cursor: not-allowed` when it is disabled, a 0.375rem gap and the radius of `--ui-radius`. Every `Button` in the app sets its own background, focus ring, radius, colour and disabled look, so none of these shows. On a touch screen (`pointer: coarse`) `web.css` gives each button a 44px tap area through `::after`. Where buttons sit close together that area would cover the edge of the next one, so the author rows in the sidebar, the topic chips and the rows and buttons of the edit-topics popover turn it off with `after:content-none`, as the raw buttons had none.
+
+The web app's lint fails on a raw `<button>` (`no-restricted-syntax` in `apps/web/eslint.config.mjs`). The one exception carries an `eslint-disable-next-line` directive.
+
