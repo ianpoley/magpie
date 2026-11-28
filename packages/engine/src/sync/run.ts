@@ -164,22 +164,29 @@ async function xStages(run: OpenRun, files: SyncFiles, deps: SyncDeps): Promise<
   return { auth, upstream };
 }
 
-const exportFile = (files: SyncFiles, collection: Collection): string =>
+type MarkdownFiles = Pick<Paths, 'dataDir' | 'markdownDir' | 'bookmarksExport' | 'likesExport'>;
+
+const exportFile = (files: MarkdownFiles, collection: Collection): string =>
   collection === 'bookmarks' ? files.bookmarksExport : files.likesExport;
+
+export async function buildMarkdownFiles(files: MarkdownFiles): Promise<{ built: string[]; errors: string[] }> {
+  const built: string[] = [];
+  const errors: string[] = [];
+  for (const { collection, label } of COLLECTIONS) {
+    const json = exportFile(files, collection);
+    if (!existsSync(json)) continue;
+    const out = join(files.markdownDir, collection);
+    const jsonl = join(files.dataDir, `${collection}.normalized.jsonl`);
+    const error = await buildMarkdown([json, out, label, jsonl]);
+    if (error === null) built.push(collection);
+    else errors.push(`${collection}: ${error}`);
+  }
+  return { built, errors };
+}
 
 function markdownStage(run: OpenRun, files: SyncFiles): Promise<void> {
   return run.stage('markdown', async () => {
-    const built: string[] = [];
-    const errors: string[] = [];
-    for (const { collection, label } of COLLECTIONS) {
-      const json = exportFile(files, collection);
-      if (!existsSync(json)) continue;
-      const out = join(files.markdownDir, collection);
-      const jsonl = join(files.dataDir, `${collection}.normalized.jsonl`);
-      const error = await buildMarkdown([json, out, label, jsonl]);
-      if (error === null) built.push(collection);
-      else errors.push(`${collection}: ${error}`);
-    }
+    const { built, errors } = await buildMarkdownFiles(files);
     if (built.length + errors.length === 0) return skipped('There is no export to build from.');
     const outcome = errors.length === 0 ? 'ok' : built.length === 0 ? 'failed' : 'warning';
     return { outcome, counts: { built: built.join(', ') }, message: errors.join('; ') };
