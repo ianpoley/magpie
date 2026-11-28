@@ -197,24 +197,9 @@ Returns `locked`, having touched nothing, while another live run holds the lock.
 
 #### 0003.26 `runCategorize`
 
-The categorize stages alone, under the same run lock. The upstream X sync is read from the sync status file the legacy sync script writes.
+The categorize stages alone, under the same run lock. The upstream X sync is the result of the run before it (0003.56).
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/sync/run.ts#L98-L101)
-
-#### 0003.27 `readSyncStatus`
-
-```text
-How the X sync that ran before this went, as the legacy sync script records
-it: one entry per collection with the exit status of its `birdclaw sync`
-and when it ran:
-
-  { "bookmarks": { "exit": 0, "at": "<ISO time>" }, "likes": { "exit": 0, "at": "<ISO time>" } }
-
-Any nonzero exit means failed. It is ok only when both collections report
-zero. A missing or unreadable file, or a missing collection, means unknown.
-```
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/packages/engine/src/sync/run.ts#L220-L229)
 
 ### `packages/engine/src/sync/scheduler.ts`
 
@@ -425,4 +410,6 @@ The browser streams the MP4 straight from X; nothing is downloaded or proxied. X
 
 #### 0003.56 `previousUpstream`
 
-Nothing writes `data/sync-status.json` any more; only the retired nightly job did. Without it, a categorize-only run takes the X sync result of the run before it, so an X failure stays on the sync panel until a sync clears it instead of being hidden by a later `bun run categorize`.
+A categorize-only run takes the X sync result of the run before it, so an X failure stays on the sync panel until a sync clears it instead of being hidden by a later `bun run categorize`.
+
+Until 2026-11-28 a categorize run first read `data/sync-status.json`, which only the retired nightly job wrote. The owner chose to delete that reader, with its path in `paths()` and its test. An install that still had an old file from the nightly job now takes the result of the run before.

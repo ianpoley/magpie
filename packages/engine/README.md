@@ -49,7 +49,7 @@ bun run categorize                    # categorize only
 node bin/categorize.mjs --help        # --limit-posts N, --skip-links, --skip-evolve
 ```
 
-A lock in `state/` stops a manual run, a scheduled run and Sync now from overlapping. Each run's per-stage outcome is stored in the `runs` and `run_stages` tables and shown in the screen's sync status. `data/sync-status.json` records whether the X sync itself succeeded.
+A lock in `state/` stops a manual run, a scheduled run and Sync now from overlapping. Each run's per-stage outcome is stored in the `runs` and `run_stages` tables and shown in the screen's sync status. A categorize run records the X sync result of the run before it.
 
 **Tests:** `bun run test` from the repo root (`node --test`; Jev, Claude, X and HTTP are faked).
 
@@ -59,7 +59,6 @@ A lock in `state/` stops a manual run, a scheduled run and Sync now from overlap
 data/
   bookmarks.json              # raw birdclaw --json export
   likes.json
-  sync-status.json            # exit status + time of the last bookmarks and likes sync
   bookmarks.normalized.jsonl  # one flat record per line: {type,id,handle,name,created,url,text}
   likes.normalized.jsonl
 markdown/
