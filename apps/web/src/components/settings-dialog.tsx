@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { createDialogController, Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@ui-sdk/react/dialog";
 import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { Radio, RadioGroup, RadioIndicator } from "@ui-sdk/react/radio";
@@ -83,10 +84,10 @@ function CopyCommand({ command }: { command: string }) {
   const [copied, copy] = useCopied(command);
   return (
     <>
-      <button type="button" onClick={copy} className={`${softButton} bg-surface pointer-coarse:h-10`}>
+      <Button onClick={() => void copy()} className={`${softButton} border-0 bg-surface pointer-coarse:h-10`}>
         {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
         {copied ? "Copied" : "Copy command"}
-      </button>
+      </Button>
       <span className="sr-only" role="status">
         {copied ? `${command} copied` : ""}
       </span>
@@ -173,9 +174,9 @@ function CategoriesSection({ saved: initial, onDirty }: { saved: { mode: FocusMo
           <p role="status" className="mr-auto min-w-0 text-[13px] leading-snug text-pretty text-ink-muted">
             {note}
           </p>
-          <button type="submit" aria-keyshortcuts="Meta+Enter Control+Enter" disabled={saving || !changed || focusIncomplete(mode, focus)} className={`${primaryAnswer} h-10 px-5`}>
+          <Button type="submit" aria-keyshortcuts="Meta+Enter Control+Enter" disabled={saving || !changed || focusIncomplete(mode, focus)} className={`${primaryAnswer} h-10 px-5`}>
             {saving ? "Saving…" : "Save"}
-          </button>
+          </Button>
         </div>
       </form>
       <ResortDialog open={resorting} onOpenChange={setResorting} onApplied={(outcome) => setNote(outcomeNote(outcome))} />
@@ -319,9 +320,9 @@ function JevSection({ stored, kept, onDirty }: { stored: boolean; kept: string; 
             {formError}
           </p>
         ) : null}
-        <button type="submit" disabled={checking || key === ""} className={`${primaryAnswer} h-10 self-end px-5`}>
+        <Button type="submit" disabled={checking || key === ""} className={`${primaryAnswer} h-10 self-end px-5`}>
           {checking ? "Checking with Jev…" : "Replace key"}
-        </button>
+        </Button>
       </form>
     </div>
   );

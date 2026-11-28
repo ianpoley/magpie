@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@ui-sdk/react/button";
 import { DialogTrigger } from "@ui-sdk/react/dialog";
 import { Input, InputClear, InputGroup } from "@ui-sdk/react/input";
 import { ScrollArea, ScrollAreaContent, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport } from "@ui-sdk/react/scroll-area";
@@ -209,16 +210,15 @@ export function Sidebar({
                     const active = filter.author?.toLowerCase() === author.handle.toLowerCase();
                     return (
                       <li key={author.handle}>
-                        <button
-                          type="button"
+                        <Button
                           aria-pressed={active}
                           onClick={() => onToggleAuthor(author.handle)}
                           className={`${SIDE_ROW} ${active ? "bg-side-wash font-semibold" : "bg-transparent font-medium hover:bg-side-hover"}`}
                         >
                           <AuthorAvatar handle={author.handle} name={author.name} url={author.avatarUrl} size="sm" ring={false} />
-                          <span className="min-w-0 truncate">{author.name}</span>
+                          <span className="min-w-0 truncate after:content-none">{author.name}</span>
                           <span className={`ml-auto shrink-0 text-[12px] font-medium tabular-nums ${active ? "text-side-ink" : "text-side-muted"}`}>{formatCount(author.count)}</span>
-                        </button>
+                        </Button>
                       </li>
                     );
                   })}
