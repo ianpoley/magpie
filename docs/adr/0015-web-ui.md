@@ -143,6 +143,16 @@ Reads each key the way the server does (first value wins), so a URL with a repea
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L187-L188)
 
+### `apps/web/src/components/use-action-form.ts`
+
+#### 0015.133 `useActionForm`
+
+A form that calls a server action and shows its refusal in place uses this hook. It holds the failure and the pending state, clears the failure at each submit, runs the action in a transition, and gives a thrown error the form's own fallback. The three steps of the setup gate, the Connect X dialog and three sections of the settings window use it. Each had its own copy of these twelve lines.
+
+Each form keeps its words. It gives the hook the function that turns a refusal into what the form shows (the whole refusal, three of its fields, or the message alone) and the failure to show when the call throws. The third argument of `run` undoes an optimistic change: the Answers section shows the new model at once and puts the old one back on a refusal.
+
+A change that reports through a toast and has no place for an error still uses `runAction`.
+
 ### `apps/web/src/components/use-ask-session.ts`
 
 #### 0015.132 `useAskSession`

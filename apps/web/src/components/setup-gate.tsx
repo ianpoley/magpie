@@ -14,11 +14,13 @@ import { FormAlert } from "./form-alert";
 import { MagpieMark } from "./magpie";
 import { SecretField } from "./secret-field";
 import { primaryAnswer, quietAnswer } from "./styles";
+import { useActionForm, type Refusal } from "./use-action-form";
 
 type Step = "x" | "jev" | "focus";
 type Failure = { code: ActionErrorCode | "failed"; message: string; field?: FormField };
 
 const FAILED: Failure = { code: "failed", message: "That did not work. Try again." };
+const asRefused = (refusal: Refusal): Failure => refusal;
 const STEP_IN = "animate-[post-rise-in_200ms_cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none";
 const isTouch = () => "ontouchstart" in window;
 
@@ -188,8 +190,7 @@ function XStep({
 }) {
   const [authToken, setAuthToken] = useState("");
   const [ct0, setCt0] = useState("");
-  const [failure, setFailure] = useState<Failure | null>(null);
-  const [checking, startChecking] = useTransition();
+  const { failure, pending: checking, run } = useActionForm(asRefused, FAILED);
   const tools = useDevTools();
 
   if (connected) {
@@ -214,16 +215,10 @@ function XStep({
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setFailure(null);
-    startChecking(async () => {
-      try {
-        const result = await connectX(authToken, ct0);
-        if (!result.ok) return setFailure(result);
-        onConnected(result.handle, result.sync);
-      } catch {
-        setFailure(FAILED);
-      }
-    });
+    run(
+      () => connectX(authToken, ct0),
+      (result) => onConnected(result.handle, result.sync),
+    );
   };
 
   const busy = checking || opening;
@@ -268,21 +263,11 @@ function JevStep({
   opening: boolean;
 }) {
   const [key, setKey] = useState("");
-  const [failure, setFailure] = useState<Failure | null>(null);
-  const [checking, startChecking] = useTransition();
+  const { failure, pending: checking, run } = useActionForm(asRefused, FAILED);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setFailure(null);
-    startChecking(async () => {
-      try {
-        const result = await saveJevKey(key);
-        if (!result.ok) return setFailure(result);
-        onSaved();
-      } catch {
-        setFailure(FAILED);
-      }
-    });
+    run(() => saveJevKey(key), onSaved);
   };
 
   const busy = checking || opening;
@@ -326,21 +311,11 @@ function JevStep({
 function FocusStep({ heading, onSaved, opening }: { heading: RefObject<HTMLHeadingElement | null>; onSaved: () => void; opening: boolean }) {
   const [mode, setMode] = useState<FocusMode>("all");
   const [focus, setFocus] = useState("");
-  const [failure, setFailure] = useState<Failure | null>(null);
-  const [saving, startSaving] = useTransition();
+  const { failure, pending: saving, run } = useActionForm(asRefused, FAILED);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    setFailure(null);
-    startSaving(async () => {
-      try {
-        const result = await saveFocus(mode, focus);
-        if (!result.ok) return setFailure(result);
-        onSaved();
-      } catch {
-        setFailure(FAILED);
-      }
-    });
+    run(() => saveFocus(mode, focus), onSaved);
   };
 
   const busy = saving || opening;
