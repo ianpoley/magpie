@@ -205,6 +205,10 @@ The screen keeps what joins an Ask to the rest of the page. A pin selects the ne
 
 The page shows the setup screen while X is not connected. Once the sync state says so, after Disconnect or a read that finds the cookies gone, the page is refreshed at once, so the swap happens then and not at some later refresh.
 
+#### 0015.135 `selectTopic`
+
+`selectTopic` reads the area of a topic in its body when the caller gives none. The lookup was the default value of the parameter, with an optional chain. The React Compiler cannot reorder that expression, and it gave up on the whole `CorpusScreen`, so the screen ran with no automatic memoization. No lint rule reports a component that the compiler skips. To check one, run `babel-plugin-react-compiler` on the file with a logger and look for a `CompileError` event.
+
 #### 0015.21 `shownSelection`
 
 Toggles start from the selection on screen: an area chosen with one of its own topics shows as the topic alone, and must not come back when the topic goes.
