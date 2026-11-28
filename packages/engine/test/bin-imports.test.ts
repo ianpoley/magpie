@@ -19,7 +19,7 @@ async function exportsOf(specifier: string): Promise<Record<string, unknown>> {
 const takenNames = (list: string): string[] =>
   list
     .split(',')
-    .map((part) => part.split(':')[0].split('=')[0].trim())
+    .map((part) => part.split(':')[0].split('=')[0].split(/\s+as\s+/)[0].trim())
     .filter(Boolean);
 
 test('every name a bin script takes from src is exported there', async () => {

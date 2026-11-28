@@ -14,7 +14,7 @@ const CITED_ID = /(?<![0-9A-Za-z.])(0\d{3})\.(\d+)(?![0-9A-Za-z]|\.\d)/g;
 const BACKTICKED = /`([^`]+)`/g;
 const CODE_NAME = /^[A-Za-z_$][\w$]*/;
 const LOOKS_LIKE_CODE = /[a-z][A-Z]|_|^[A-Z0-9]+$/;
-const ONE_NAME = /^(?:[A-Za-z_$][\w$]*\.)*([A-Za-z_$][\w$]*)(?:\(\))?$/;
+const ONE_NAME = /^(?:[A-Za-z_$][\w$]*(?:\(\))?\.)*[A-Za-z_$][\w$]*(?:\(\))?$/;
 
 const read = (path) => readFileSync(join(root, path), "utf8");
 const isFile = (path) => existsSync(join(root, path)) && statSync(join(root, path)).isFile();
@@ -69,11 +69,12 @@ for (const file of adrFiles) {
     if (prefix !== adrNumber(file)) problems.push(`${file} holds entry ${id}, which belongs to ADR ${prefix}.`);
     if (entries.has(id)) problems.push(`Entry ${id} appears twice (${[...new Set([entries.get(id), file])].join(" and ")}). Give the later one the next free number.`);
     entries.set(id, file);
-    const oneName = ONE_NAME.exec(title ?? "")?.[1];
-    const name = oneName ?? CODE_NAME.exec(title ?? "")?.[0];
-    if (!name || !(oneName || LOOKS_LIKE_CODE.test(name)) || sectionFiles.length === 0) continue;
-    const named = new RegExp(`(?<![\\w$])${name.replaceAll("$", "\\$")}(?![\\w$])`);
-    if (!sectionFiles.some((path) => named.test(read(path)))) {
+    const first = CODE_NAME.exec(title ?? "")?.[0];
+    const names = ONE_NAME.test(title ?? "") ? title.replaceAll("()", "").split(".") : first && LOOKS_LIKE_CODE.test(first) ? [first] : [];
+    if (names.length === 0 || sectionFiles.length === 0) continue;
+    const texts = sectionFiles.map(read);
+    const name = names.find((part) => !texts.some((text) => new RegExp(`(?<![\\w$])${part.replaceAll("$", "\\$")}(?![\\w$])`).test(text)));
+    if (name !== undefined) {
       const where = sectionFiles.length > 2 ? `none of the ${sectionFiles.length} files of its section` : `${sectionFiles.join(" and ")} does not`;
       problems.push(`${file}: entry ${id} is about \`${name}\`, but ${where} contain${sectionFiles.length > 2 ? "s" : ""} that name. Move the entry under the file that does, rename it, or delete it.`);
     }
