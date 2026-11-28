@@ -208,7 +208,7 @@ function ReleasePopover({ update, onPulled, onDismiss }: { update: ReleaseUpdate
       <PopoverTrigger className={sideFooterRow}>
         <CircleArrowUp className="size-4 shrink-0 text-side-ink" aria-hidden="true" />
         <span className="min-w-0 truncate font-semibold">Update to {update.latest}</span>
-        <span className="ml-auto size-2 shrink-0 rounded-full bg-primary-fill shadow-[0_0_0_3px_color-mix(in_oklch,var(--color-primary)_28%,transparent)]" aria-hidden="true" />
+        <span className="ml-auto size-2 shrink-0 rounded-full bg-primary-fill shadow-notice-dot" aria-hidden="true" />
       </PopoverTrigger>
       <PopoverContent side="right" align="end" sideOffset={12} collisionPadding={12} className={POPOVER_CONTENT}>
         <div>
@@ -251,7 +251,7 @@ function CommandPopover({ update }: { update: CommandUpdate }) {
       <PopoverTrigger className={sideFooterRow}>
         <Icon className="size-4 shrink-0 text-side-ink" aria-hidden="true" />
         <span className="min-w-0 truncate font-semibold">{copy.row}</span>
-        <span className="ml-auto size-2 shrink-0 rounded-full bg-primary-fill shadow-[0_0_0_3px_color-mix(in_oklch,var(--color-primary)_28%,transparent)]" aria-hidden="true" />
+        <span className="ml-auto size-2 shrink-0 rounded-full bg-primary-fill shadow-notice-dot" aria-hidden="true" />
       </PopoverTrigger>
       <PopoverContent side="right" align="end" sideOffset={12} collisionPadding={12} className={POPOVER_CONTENT}>
         <div>
