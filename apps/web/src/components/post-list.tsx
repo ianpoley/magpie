@@ -13,6 +13,7 @@ import { PostCard, type PostCardProps, type PostDialogController, postCardOpen, 
 import type { PostLayout } from "./post-layout";
 import { PostListRow } from "./post-list-row";
 import type { PostTopicsController } from "./post-topics-editor";
+import { prefersReducedMotion } from "./reduced-motion";
 
 const PAGE = 60;
 const WINDOW = 6 * PAGE;
@@ -249,7 +250,7 @@ export function PostList({
   useEffect(() => {
     const batch = motion.batch;
     if (!batch) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = prefersReducedMotion();
     window.setTimeout(() => {
       setMotion((current) => ({
         ...current,
