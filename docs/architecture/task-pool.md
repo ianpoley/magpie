@@ -31,6 +31,7 @@ The owner ticks tasks and decisions in the ledger. `progress.md` gives the link 
 | answer-reader | `readAnswerPosts` in `lib/answer.ts`, with tests, replaces the read loop inside the `/api/answer` route. This is the tested half of `server-edge` |
 | app-fetch | `appFetch` sets the header the request guard needs, and `asRecord` replaces six inline object checks. These are parts of `ndjson-client` and `web-small-dupes` |
 | env-one-reader | `bin/magpie.mjs` reads `MAGPIE_BUN` through `setting()`, and the lint fails on a direct read of a `MAGPIE_` variable outside `config.ts` (ADR 0019.12) |
+| ask-session-hook | `useAskSession` holds the Ask, the Find and the answer that follows. The corpus screen is 652 lines. Checked against the base commit on a scratch install with stub Jev and Claude: the same screen states and the same prompts (ADR 0015.132) |
 
 ## Queued: not done in this run
 
@@ -43,7 +44,6 @@ Each task says why the run stopped short of it. None is unsafe to do later.
 | bin-logic | `bin/sync.mjs`, `bin/categorize.mjs` and `bin/worker.mjs` repeat the dependency wiring. `bin/magpie.mjs` holds the backend label text three times, the app URL, the health rule and an `endsWith('-web')` test. | `src` owns `runDeps`, `serviceHealth`, `appUrl` and the labels. `bin` only parses, prints and exits. | `test/service.test.ts` covers part of it. The rest is CLI output on a real install. |
 | engine-package-scripts | `packages/engine/package.json` has `sync` and `categorize` scripts that no doc or root script uses and that skip the node chooser. | Delete them, or point them at `with-node.mjs`. | Deleting them changes what `bun run sync` does inside `packages/engine`: bun then falls through to `/bin/sync`. The run deleted them, a review caught it, and they are back. It is the owner's call. |
 | env-file-name | `src/secrets.ts` is the parser for env-style files. It reads `secrets.env` and the user-edited `settings.env`, and it sits beside the `secrets/` directory. | Rename it `env-file.ts`. | A rename only. Low value next to the churn. |
-| ask-session-hook | The corpus screen still holds the Ask session inline: the two runners, the deck, the cited posts and `endAsk`. | `useAskSession`. | An Ask spends Jev and Claude usage, so the change cannot be exercised here. |
 | action-result-mapper | In `app/actions.ts`, `InvalidInput` is mapped to a result twice, once with the field and once without. `withStore` builds results by hand though `refused()` exists. | One mapper. | The two mappers differ, and making them one changes a result that a form reads. It needs a decision on which is right. |
 | action-form | Four forms repeat one state machine, and three files map failures to text. | `useActionForm` beside `runAction`. | Visible copy changes. It needs a design pass. |
 | style-roles | Dialog body text is the same class string in 5 places, inline error text in 5, the notice card in 2. Three "soft button" strings are near matches. `color-mix()` tints with no token appear on 27 lines. | Role constants in `styles.ts` for exact matches. Tokens for the repeated tints. | Near matches change pixels. It needs a design pass. |
