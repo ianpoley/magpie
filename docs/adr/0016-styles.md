@@ -138,7 +138,7 @@ Popups mounted inside the sidebar read the page's colors, not the ink that sits 
 
 #### 0016.22 `alertBody`
 
-A class string that plays one role in several components has a name here: `alertBody` for the text under the title of an alert dialog (five sites), `inlineError` for the red line under a form (four sites), `textLink` for a link inside a sentence (three sites). A component uses the name, so a change to the role is one edit.
+A class string that plays one role in several components has a name here. `alertBody` is the text under the title of an alert dialog (five sites). `inlineError` is the red line under a form (four sites). `textLink` is a link inside a sentence (three sites). A component uses the name, so a change to the role is one edit.
 
 Only strings that were the same character for character got a name. Two strings that look alike but differ, such as the three soft buttons, stay apart until a design pass says that they are one role. A string that repeats by chance in unlike places, such as the small muted text of a field hint and of the update notice, has no name.
 

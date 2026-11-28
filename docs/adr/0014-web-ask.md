@@ -91,7 +91,7 @@ Runs one search at a time against `send` and holds what the screen shows. Only t
 
 #### 0014.11 `createChatRunner`
 
-An Ask ends in a written answer, and the answer is a conversation. A Find topic runs the same Jev pass and stops there: the conversation starts only when the run was an Ask (`chatWanted` in `CorpusScreen`). Jev runs first and Claude second, so every source is a card in the list beside the answer. The client sends every match under the filters that are on when judging finishes, confident first and then possible, each strongest first, and the route reads as many as fit (0014.17).
+An Ask ends in a written answer, and the answer is a conversation. A Find topic runs the same Jev pass and stops there: the conversation starts only when the run was an Ask (`chatWanted` in `useAskSession`, ADR 0015.132). Jev runs first and Claude second, so every source is a card in the list beside the answer. The client sends every match under the filters that are on when judging finishes, confident first and then possible, each strongest first, and the route reads as many as fit (0014.17).
 
 The posts are fixed when the first answer is asked for. The one exception is a conversation that ended as too few posts: it starts again when the confident count changes, so widening a filter can still produce an answer. A follow-up sends the same posts and the conversation so far, and runs no new search. A Jev pass costs about two seconds and $0.02, so cost no longer rules a new search out; what does is the list beside the card, which would reshuffle under the reader, the reason Threaded lost in `/proto/ask-brief`. A follow-up on another subject can come back thin, and the card's hint says so.
 
