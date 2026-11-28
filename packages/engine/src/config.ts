@@ -115,7 +115,6 @@ export type Paths = {
   logsDir: string;
   bookmarksExport: string;
   likesExport: string;
-  syncStatus: string;
   stateDir: string;
   store: string;
   lock: string;
@@ -173,7 +172,6 @@ export function paths(env: Record<string, string | undefined> = process.env): Pa
     logsDir: join(repoRoot, 'logs'),
     bookmarksExport: join(dataDir, 'bookmarks.json'),
     likesExport: join(dataDir, 'likes.json'),
-    syncStatus: join(dataDir, 'sync-status.json'),
     stateDir,
     store,
     lock: join(stateDir, 'run.lock'),
