@@ -34,7 +34,7 @@ The rounds are not named by commit hash, because a rebase merge gives each commi
 | # | What changed | Guard | Review |
 |---|---|---|---|
 | 1 | One file, `eslint-rules/boundaries.mjs`, holds every import boundary. The web-only `no-restricted-imports` block is deleted. `lint:comments` is renamed `lint:repo`. | `magpie/import-boundaries`; ADR 0019 | No blocker. Fixed after review: a static import inside `lib/engine.ts` was not flagged; a bare `@magpie/*` import passed; files in sub-directories of the skill and the MCP server were in no zone. |
-| 2 | `bun run lint:docs` fails on a stale path, a reused entry number or an unlisted ADR file. Five duplicate entry numbers renumbered, two stale entries removed. | `docs/check.mjs`; ADR 0019.8 | No blocker. Fixed after review: the check now also fails on a cited entry that does not exist and on an entry whose code name is not in its file. That found eleven more drifted entries. |
+| 2 | `bun run lint:docs` fails on a stale path, a reused entry number or an unlisted ADR file. Five duplicate entry numbers renumbered, two stale entries removed. | `docs/check.mjs`; ADR 0019.8 | No blocker. Fixed after review: the check now also fails on a cited entry that does not exist and on an entry whose code name is not in its file. That found eleven more drifted entries, and later versions of the check found three more. |
 | 3 | The last code comment is ADR 0001.11. `eslint-suppressions.json` is deleted. | `magpie/no-comments` with no exception | No blocker. Wording fixed. |
 | 4 | A parity test binds the skill's copy of the search-text rules to the engine's. | `packages/skill/test/content-parity.test.mjs` | No blocker. Fixed after review: four one-sided changes passed the test, so four seeds were added and the two deliberate differences are stated in ADR 0012.11. |
 | 5 | `src/json-file.ts` is the one writer of the engine's JSON state files. | The engine layer order | No blocker. A side-by-side run of old and new code on 18 inputs found the same results apart from indentation and the draft file name. |
@@ -58,7 +58,7 @@ One run of the whole test suite showed one failure that nine later runs did not 
 
 ## State at the end of the run
 
-The branch holds 37 commits on `main` at `e38abbf`. None is pushed and there is no pull request. `bun run lint`, `bun run typecheck`, `bun run test` (598 tests) and `bun run build` pass at the tip. The run stopped because each task that is left needs a real install to verify, spends Jev or Claude usage, or changes what the owner sees. `task-pool.md` gives the reason for each, and the eight decisions that wait for the owner.
+The branch sits on `main` at `e38abbf`. None is pushed and there is no pull request. `bun run lint`, `bun run typecheck`, `bun run test` (598 tests) and `bun run build` pass at the tip. The run stopped because each task that is left needs a real install to verify, spends Jev or Claude usage, or changes what the owner sees. `task-pool.md` gives the reason for each, and the eight decisions that wait for the owner.
 
 ## How to continue
 
