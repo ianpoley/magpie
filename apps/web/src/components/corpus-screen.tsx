@@ -4,11 +4,9 @@ import { createDialogController, Dialog, DialogBackdrop, DialogClose, DialogCont
 import { Toast, ToastAction, ToastRegion, ToastTitle, toast } from "@ui-sdk/react/toast";
 import { CircleAlert, CircleCheck, Menu as MenuIcon, Sparkles, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { pinQuery, purgeRemoved, removePost, restorePost } from "@/app/actions";
-import { createChatRunner, type AnswerRequest } from "@/lib/answer";
-import { cleanQuery, createAskRunner, rankAsk } from "@/lib/ask";
 import {
   applyFilter,
   DEFAULT_FILTER,
@@ -25,7 +23,6 @@ import {
 import { linkedQuery, withView, type LinkedFilter, type LinkedView } from "@/lib/filter-url";
 import { formatCount, plural } from "@/lib/format";
 import { debugSnapshot, debugSyncState, homeDebugFlags } from "@/lib/home-debug-flags";
-import { appFetch } from "@/lib/request-guard";
 import { resourcesFor } from "@/lib/resources";
 import { similarPosts } from "@/lib/similar";
 import type { FilterState, Post, SettingsState, Snapshot, SyncState } from "@/lib/types";
@@ -40,7 +37,7 @@ import { areaNode } from "./category-tree";
 import { emptyAsk, emptyPosts, solidButton } from "./corpus-empty";
 import { EmptyState } from "./empty-state";
 import { Flock } from "./flock";
-import { PageHeader, SEARCH_INPUT_ID, type SearchMode } from "./page-header";
+import { PageHeader, SEARCH_INPUT_ID } from "./page-header";
 import { postCardOpen } from "./post-card";
 import { PostDialog } from "./post-dialog";
 import { saveLayout, type PostLayout } from "./post-layout";
@@ -50,7 +47,7 @@ import { ConfirmRemove, createConfirmRemoveController, createRemovedPostsControl
 import { ResourcesView } from "./resources-view";
 import { runAction } from "./run-action";
 import { Sidebar, type SidebarProps } from "./sidebar";
-import { SidebarDeck, type DeckFront, type DeckState } from "./sidebar-deck";
+import { SidebarDeck } from "./sidebar-deck";
 import { useSettledKeyword } from "./settled-keyword";
 import { SidebarResizer } from "./sidebar-resizer";
 import { useSyncStatus } from "./sync-status";
@@ -58,6 +55,7 @@ import { joinQuery, useDebugFlagActive, useDebugFlagQuery, useDebugFlagValue } f
 import { iconButton } from "./styles";
 import { TipProvider } from "./tip";
 import { useAddressSync } from "./use-address-sync";
+import { useAskSession } from "./use-ask-session";
 
 const RESOURCE_KINDS = [
   { value: "repo", label: "Repos", none: "No repos here" },
@@ -71,12 +69,6 @@ const RESOURCE_ROWS = 100;
 const SIMILAR_POSTS = 4;
 const REFRESH_GAP_MS = 2000;
 const DEBUG_FLAG_SETS = [homeDebugFlags, updateDebugFlags];
-
-const postAsk = (query: string, signal: AbortSignal): Promise<Response> =>
-  appFetch("/api/ask", { method: "POST", body: JSON.stringify({ query }), signal });
-
-const postAnswer = (request: AnswerRequest, signal: AbortSignal): Promise<Response> =>
-  appFetch("/api/answer", { method: "POST", body: JSON.stringify(request), signal });
 
 const SIDE_BUTTON =
   "focus-ring-side pressable flex h-8 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-side-hover px-3 text-[13px] font-semibold text-side-ink hover:bg-side-wash";
@@ -154,26 +146,7 @@ export function CorpusScreen({
   const [sidebarPanel] = useState(() => createDialogController());
   const [categoryEdits] = useState(createCategoryEdits);
   const [topicsEditor] = useState(createPostTopicsController);
-  const [mode, setMode] = useState<SearchMode>("search");
-  const [askDraft, setAskDraft] = useState("");
   const [edited, setEdited] = useState<{ view: string; ids: string[] }>({ view: "", ids: [] });
-  const [askRunner] = useState(() => createAskRunner(postAsk));
-  const ask = useSyncExternalStore(askRunner.subscribe, askRunner.getState, () => null);
-  const [chatRunner] = useState(() => createChatRunner(postAnswer));
-  const chat = useSyncExternalStore(chatRunner.subscribe, chatRunner.getState, () => null);
-  const [chatWanted, setChatWanted] = useState(false);
-  const [deck, setDeck] = useState<DeckState>({ front: "filters" });
-  const [cited, setCited] = useState<string[]>([]);
-  const swapDeck = (front: DeckFront) => setDeck({ front });
-  const endAsk = (front: DeckFront) => {
-    askRunner.clear();
-    chatRunner.clear();
-    setAskDraft("");
-    setMode("search");
-    setCited([]);
-    setChatWanted(false);
-    setDeck((current) => (current.front === front ? current : { front }));
-  };
 
   useEffect(() => {
     let last = Date.now();
@@ -238,14 +211,16 @@ export function CorpusScreen({
       return current.ids.includes(postId) ? current : { view: listView, ids: [...current.ids, postId] };
     });
   const browsed = applyFilter(snapshot, { ...filter, keyword }, now, held);
-  const result = ask ? rankAsk(snapshot, browsed.state, ask.scores, ask.bands ?? { confident: 1, unsure: 1 }, now) : browsed;
+  const session = useAskSession(snapshot, browsed.state, now, () => setFilter((current) => ({ ...current, keyword: "" })));
+  const { ask } = session;
+  const result = session.ranked ?? browsed;
   const applied = result.state;
 
   const shownQuery = joinQuery(withView(linkedQuery(browsed.state), view), useDebugFlagQuery(DEBUG_FLAG_SETS));
   const heldSelection = withView(linkedQuery({ ...filter, keyword: "" }), view);
   const appliedSelection = withView(linkedQuery({ ...browsed.state, keyword: "" }), view);
   useAddressSync({ query: shownQuery, heldSelection, appliedSelection }, (addressed, addressedView) => {
-    if (askRunner.getState() !== null) endAsk("filters");
+    session.leaveIfAsking();
     setFilter((current) => ({ ...current, ...addressed }));
     setView(addressedView);
   });
@@ -279,17 +254,8 @@ export function CorpusScreen({
 
   const shownSelection = (current: FilterState): FilterState => ({ ...current, topicIds: applied.topicIds, areaIds: applied.areaIds });
 
-  const leaveAsk = () => endAsk("filters");
-  const focusAnswerField = () =>
-    window.requestAnimationFrame(() =>
-      [...document.querySelectorAll<HTMLInputElement>("[data-card=answer]:not([inert]) [data-answer-field]")].find((field) => field.checkVisibility())?.focus({ preventScroll: true }),
-    );
-  const newChat = () => {
-    endAsk("answer");
-    focusAnswerField();
-  };
   const selectTopic = (topicId: number, areaId: number | null | undefined = topicsById.get(topicId)?.areaId) => {
-    if (ask) leaveAsk();
+    if (ask) session.leave();
     if (areaId != null) setExpanded((open) => (open.includes(areaNode(areaId)) ? open : [...open, areaNode(areaId)]));
     setFilter((current) => selectTopicOnly(current, topicId));
     setView("posts");
@@ -299,26 +265,13 @@ export function CorpusScreen({
     setView("posts");
   };
   const showAuthor = (author: string) => {
-    if (ask) leaveAsk();
+    if (ask) session.leave();
     setFilter((current) => ({ ...current, author, keyword: "", topicIds: [], areaIds: [], unfiled: false }));
     setView("posts");
   };
   const clearCategories = () => setFilter((current) => ({ ...current, topicIds: [], areaIds: [], unfiled: false }));
   const clearPills = () => setFilter((current) => ({ ...current, topicIds: [], areaIds: [], unfiled: false, author: null, keyword: "" }));
   const clearAll = () => setFilter((current) => ({ ...DEFAULT_FILTER, sort: current.sort, revealHidden: current.revealHidden }));
-  const startRun = (query: string, chatToo: boolean) => {
-    emitMagpie("ask");
-    if (!chatToo || chatRunner.getState()?.root !== cleanQuery(query)) chatRunner.clear();
-    setCited([]);
-    if (chatToo) swapDeck("answer");
-    setChatWanted(chatToo);
-    setFilter((current) => ({ ...current, keyword: "" }));
-    setAskDraft(query);
-    setMode(chatToo ? "ask" : "find");
-    askRunner.ask(query);
-  };
-  const startAsk = (query: string) => startRun(query, true);
-  const startFind = (query: string) => startRun(query, false);
   const pin = async () => {
     if (!ask) return;
     const pinned = await runAction(pinQuery(ask.query, ask.scores));
@@ -387,15 +340,15 @@ export function CorpusScreen({
     onCollection: (collection) => setFilter((current) => ({ ...current, collection })),
     onExpandedChange: setExpanded,
     onToggleTopic: (topicId) => {
-      if (ask) leaveAsk();
+      if (ask) session.leave();
       setFilter((current) => toggleTopic(shownSelection(current), topicId));
     },
     onToggleArea: (areaId) => {
-      if (ask) leaveAsk();
+      if (ask) session.leave();
       setFilter((current) => toggleArea(shownSelection(current), areaId));
     },
     onToggleUnfiled: () => {
-      if (ask) leaveAsk();
+      if (ask) session.leave();
       setFilter((current) => toggleUnfiled(current));
     },
     onToggleAuthor: (handle) => setFilter((current) => toggleAuthor(current, handle)),
@@ -403,13 +356,6 @@ export function CorpusScreen({
   };
 
   const contentColumn = useRef<HTMLDivElement>(null);
-
-  const rankedKey = ask ? result.posts.map((post) => post.id).join(",") : "";
-  const confidentCount = ask ? (result.unsureStart ?? result.posts.length) : 0;
-  const judged = ask?.status === "done" ? ask.query : null;
-  useEffect(() => {
-    if (judged !== null && chatWanted) chatRunner.start(judged, rankedKey === "" ? [] : rankedKey.split(","), confidentCount);
-  }, [judged, rankedKey, confidentCount, chatRunner, chatWanted]);
 
   const pendingCite = useRef<string | null>(null);
   const showCited = (postId: string) => {
@@ -422,7 +368,7 @@ export function CorpusScreen({
     card.focus({ preventScroll: true });
   };
   const cite = (postId: string) => {
-    setCited([postId]);
+    session.markCited(postId);
     if (!sidebarPanel.isOpen()) {
       showCited(postId);
       return;
@@ -430,27 +376,9 @@ export function CorpusScreen({
     pendingCite.current = postId;
     sidebarPanel.close();
   };
-  const asked = chatWanted ? ask : null;
-  const writing = asked?.status === "running" || (asked !== null && (chat?.turns.some((turn) => turn.status === "writing") ?? false));
-  const finishedTurns = chat?.turns.filter((turn) => turn.status !== "writing").length ?? 0;
-  const [seenTurns, setSeenTurns] = useState(0);
-  if ((deck.front === "answer" || finishedTurns < seenTurns) && seenTurns !== finishedTurns) setSeenTurns(finishedTurns);
-  const answerNews = writing
-    ? "The answer is on its way"
-    : finishedTurns > seenTurns
-      ? chat?.turns.at(-1)?.status === "done"
-        ? "The answer is ready"
-        : "No answer was written"
-      : null;
+  const { asked, writing, answerNews } = session;
   const deckButton = (
-    <button
-      type="button"
-      onClick={() => {
-        swapDeck("answer");
-        if (!asked) focusAnswerField();
-      }}
-      className={SIDE_BUTTON}
-    >
+    <button type="button" onClick={session.openAnswer} className={SIDE_BUTTON}>
       <span className="relative flex">
         <Sparkles className="size-3.5" aria-hidden="true" />
         {answerNews ? (
@@ -466,18 +394,18 @@ export function CorpusScreen({
   );
   const answerCard = {
     ask: asked,
-    chat,
+    chat: session.chat,
     snapshot,
     postsById,
     listed: new Set(result.posts.map((post) => post.id)),
-    cited,
-    onAsk: startAsk,
-    onFollowUp: chatRunner.followUp,
-    onRetryAnswer: chatRunner.retry,
-    onRetryAsk: () => ask && askRunner.ask(ask.query),
+    cited: session.cited,
+    onAsk: session.startAsk,
+    onFollowUp: session.followUp,
+    onRetryAnswer: session.retryAnswer,
+    onRetryAsk: session.retryAsk,
     onCite: cite,
-    onNew: newChat,
-    onFilters: () => swapDeck("filters"),
+    onNew: session.newChat,
+    onFilters: () => session.swapDeck("filters"),
     onAnswerSettings: () => void settingsDialog.open({ payload: "answers" }),
   };
   const { eyebrow, title, detail } = heading(snapshot, applied, authorName);
@@ -491,7 +419,7 @@ export function CorpusScreen({
     <TipProvider>
       <div className="flex min-h-dvh">
         <aside id="sidebar" className="w-sidebar sticky top-0 z-10 hidden h-dvh shrink-0 lg:block">
-          <SidebarDeck deck={deck} onSwap={swapDeck} filters={<Sidebar {...sidebar} headerAction={deckButton} />} answer={<AnswerCard {...answerCard} />} />
+          <SidebarDeck deck={session.deck} onSwap={session.swapDeck} filters={<Sidebar {...sidebar} headerAction={deckButton} />} answer={<AnswerCard {...answerCard} />} />
           <SidebarResizer controls="sidebar" />
         </aside>
 
@@ -509,24 +437,22 @@ export function CorpusScreen({
               detail={detail}
               onSurprise={surprise}
               canSurprise={result.posts.length > 0}
-              mode={mode}
+              mode={session.mode}
               keyword={filter.keyword}
-              askDraft={askDraft}
+              askDraft={session.draft}
               ask={ask}
-              intent={chatWanted ? "ask" : "find"}
+              intent={session.intent}
               timeRange={applied.timeRange}
               sort={applied.sort}
               mediaOnly={applied.mediaOnly}
               onKeyword={(next) => setFilter((current) => ({ ...current, keyword: next }))}
-              onAskDraft={setAskDraft}
-              onRun={asked ? startAsk : startFind}
-              onLeaveAsk={leaveAsk}
+              onAskDraft={session.setDraft}
+              onRun={asked ? session.startAsk : session.startFind}
+              onLeaveAsk={session.leave}
               onPin={pin}
-              onRetry={() => {
-                if (ask) askRunner.ask(ask.query);
-              }}
+              onRetry={session.retryAsk}
               onShowAnswer={() => {
-                swapDeck("answer");
+                session.swapDeck("answer");
                 void sidebarPanel.open();
               }}
               onTimeRange={(timeRange) => setFilter((current) => ({ ...current, timeRange }))}
@@ -560,10 +486,10 @@ export function CorpusScreen({
             <div ref={contentColumn} className="flex flex-col gap-5 px-4 pt-3 sm:px-8">
 
               {ask && result.posts.length === 0 ? (
-                emptyAsk(ask, ask.scores.some((score) => score.probability >= (ask.bands?.unsure ?? 1)), () => askRunner.ask(ask.query), clearAll)
+                emptyAsk(ask, ask.scores.some((score) => score.probability >= (ask.bands?.unsure ?? 1)), session.retryAsk, clearAll)
               ) : view === "posts" ? (
                 result.posts.length === 0 ? (
-                  emptyPosts(snapshot, sync.state, result, clearAll, clearCategories, startFind)
+                  emptyPosts(snapshot, sync.state, result, clearAll, clearCategories, session.startFind)
                 ) : (
                   <PostList
                     key={listKey}
@@ -571,7 +497,7 @@ export function CorpusScreen({
                     unsureStart={result.unsureStart}
                     filter={applied}
                     layout={layout}
-                    cited={cited}
+                    cited={session.cited}
                     ranked={ask !== null}
                     arriving={ask?.status === "running"}
                     topicsById={topicsById}
@@ -585,7 +511,7 @@ export function CorpusScreen({
                 )
               ) : groups.length === 0 ? (
                 result.posts.length === 0 ? (
-                  emptyPosts(snapshot, sync.state, result, clearAll, clearCategories, startFind)
+                  emptyPosts(snapshot, sync.state, result, clearAll, clearCategories, session.startFind)
                 ) : shownKind && allGroups.length > 0 ? (
                   <EmptyState title={shownKind.none} action={solidButton("Show all kinds", () => setResourceKind("all"))}>
                     These posts link to other kinds of resources.
@@ -625,8 +551,8 @@ export function CorpusScreen({
         >
           <DialogTitle className="sr-only">Filters and answer</DialogTitle>
           <SidebarDeck
-            deck={deck}
-            onSwap={swapDeck}
+            deck={session.deck}
+            onSwap={session.swapDeck}
             filters={
               <Sidebar
                 {...sidebar}

@@ -143,6 +143,18 @@ Reads each key the way the server does (first value wins), so a URL with a repea
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L187-L188)
 
+### `apps/web/src/components/use-ask-session.ts`
+
+#### 0015.132 `useAskSession`
+
+One hook holds an Ask, a Find and the answer that follows: the two runners, the draft, the mode of the search field, the deck's front card, the cited post and the news dot on the Ask button. The corpus screen gives it the snapshot, the browsed filter and a way to clear the keyword. It gets back the ranked posts and the commands (`startAsk`, `startFind`, `leave`, `newChat`, `openAnswer`).
+
+The hook ranks the scores itself, because the answer must read the posts in the order the list shows them. The effect that starts the answer waits for the last score, then sends the ranked ids and the count of confident ones.
+
+`leaveIfAsking` reads the runner, not the last render. Back and Forward call it from a listener that can hold an old render.
+
+The screen keeps what joins an Ask to the rest of the page: a pin (it selects the new topic), a click on a citation (it scrolls the list or opens the post), and the choice to leave an Ask when the owner picks a category.
+
 ### `apps/web/src/components/corpus-screen.tsx`
 
 #### 0015.17 `CorpusScreen linked`

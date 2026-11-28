@@ -75,7 +75,7 @@ A file imports from its own layer and the ones below it. `src/lib` holds no Reac
 | Sidebar width | localStorage `magpie:sidebar-width` (`apps/web/src/components/sidebar-width.ts`) | The resizer | The resizer and a script in the page head |
 | The dismissed update | localStorage `magpie:update-dismissed` (`apps/web/src/components/update-notice.tsx`) | The update notice | The update notice |
 | The list position to restore | sessionStorage `magpie-list-top` (`apps/web/src/components/post-list.tsx`) | The post list | The post list |
-| An Ask and its answer | Two runners, `createAskRunner` in `apps/web/src/lib/ask.ts` and `createChatRunner` in `apps/web/src/lib/answer.ts`, held by the corpus screen | The corpus screen | The page header, the list and the answer card |
+| An Ask and its answer | `useAskSession` in `apps/web/src/components/use-ask-session.ts`. It holds the two runners, `createAskRunner` in `apps/web/src/lib/ask.ts` and `createChatRunner` in `apps/web/src/lib/answer.ts`, the deck's front card and the cited post | The hook's commands, called by the corpus screen | The page header, the list and the answer card |
 | Reactions of the flock and the mark | The `magpie` DOM event (`apps/web/src/components/magpie-events.ts`) | The corpus screen | The flock and the logo |
 | A request to show one post in the list | The `magpie-reveal-post` DOM event (`apps/web/src/components/post-card.tsx`) | The post window | The post list |
 
