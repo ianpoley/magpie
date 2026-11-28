@@ -4,6 +4,7 @@ import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { SCHEDULE, SECRETS, SERVICE, mainCheckout, paths, secretSettings, setting, xTools } from '../config.ts';
+import { inRange } from '../node-range.ts';
 import { SECRET_NAMES, createSecretStore, osBackend, probe } from '../secrets/store.ts';
 import type { BackendName } from '../secrets/store.ts';
 import { readWorkerStatus } from '../sync/state.ts';
@@ -68,39 +69,6 @@ function nodeRange(): string {
   const range = manifest.engines?.node;
   if (!range) throw new Error('package.json declares no engines.node range.');
   return range;
-}
-
-const versionParts = (text: string) => text.replace(/^v/, '').split('.').map(Number);
-
-export function inRange(version: string, range: string): boolean {
-  const have = versionParts(version);
-  const compare = (want: number[]) => {
-    for (let i = 0; i < 3; i++) {
-      const diff = (have[i] ?? 0) - (want[i] ?? 0);
-      if (diff !== 0) return Math.sign(diff);
-    }
-    return 0;
-  };
-  return range
-    .trim()
-    .split(/\s+/)
-    .every((comparator) => {
-      const match = /^(>=|<=|>|<|=)?(\d+(?:\.\d+){0,2})$/.exec(comparator);
-      if (!match) throw new Error(`The Node range "${range}" uses syntax this check does not read.`);
-      const order = compare(versionParts(match[2]));
-      switch (match[1]) {
-        case '>=':
-          return order >= 0;
-        case '<=':
-          return order <= 0;
-        case '>':
-          return order > 0;
-        case '<':
-          return order < 0;
-        default:
-          return order === 0;
-      }
-    });
 }
 
 export type SetupCheck = { name: string; level: 'ok' | 'warn' | 'fail'; detail: string };

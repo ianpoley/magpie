@@ -27,7 +27,7 @@ A module imports from its own layer and the layers before it. A new top-level fi
 
 | Layer | Modules | What it is |
 |---|---|---|
-| 1 | `util.ts`, `config.ts`, `terminal.ts`, `lock.ts`, `json-file.ts`, `env-file.ts` | Paths, constants, the run lock, the JSON state-file reader and writer, the env-file parser |
+| 1 | `util.ts`, `config.ts`, `terminal.ts`, `lock.ts`, `json-file.ts`, `env-file.ts`, `node-range.ts` | Paths, constants, the run lock, the JSON state-file reader and writer, the env-file parser, the Node range check |
 | 2 | `store/`, `secrets/`, `x/` | The SQLite store and the owner's edits to it, the secret store, the Birdclaw and bird adapter |
 | 3 | `links/`, `jev/`, `claude/`, `ingest.ts` | Link resolution, scoring with Jev, the headless Claude CLI, ingest of the export |
 | 4 | `evolve/` | Growing the category list: propose, apply, undo |

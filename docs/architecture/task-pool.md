@@ -32,7 +32,7 @@ The owner ticks tasks and decisions in the ledger. `progress.md` gives the link 
 | app-fetch | `appFetch` sets the header the request guard needs, and `asRecord` replaces six inline object checks. These are parts of `ndjson-client` and `web-small-dupes` |
 | env-one-reader | `bin/magpie.mjs` reads `MAGPIE_BUN` through `setting()`, and the lint fails on a direct read of a `MAGPIE_` variable outside `config.ts` (ADR 0019.12) |
 | ask-session-hook | `useAskSession` holds the Ask, the Find and the answer that follows. The corpus screen is 652 lines. Checked against the base commit on a scratch install with stub Jev and Claude: the same screen states and the same prompts (ADR 0015.132) |
-| node-range | The two `inRange` checks stay two, because the copy in `bin/setup.mjs` runs before a Node that reads TypeScript is chosen. A test now gives both the same inputs and fails when they differ (ADR 0010.21) |
+| node-range | `src/node-range.ts` is the one check of a Node version against a range. `bin/setup.mjs` and the service installer both import it (ADR 0010.21) |
 | update-hooks | `gitHooksDir` in `release/update.ts` is the one lookup of the hooks directory. The checkout record of the hook runner and the build-behind test of the service status stay apart, for the reasons in ADR 0009.34 |
 | bin-logic | `appUrl` and `webRunning` in `service/index.ts` replace three copies of the address and two of the test (ADR 0009.33). The three backend sentences and the two-line dependency wiring stay in `bin`: see Discarded |
 | action-result-mapper | Every refused result of a server action is built by `refused`, and `invalidInput` is the one mapper of a bad input. No `prepare` step throws an input error with a field, so each result is the same object as before |
