@@ -1,5 +1,5 @@
 import { X_URL } from "./post-links.ts";
-import type { Post, Range } from "./types.ts";
+import type { LinkedPage, Post, Range } from "./types.ts";
 
 const escape = (word: string): string => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -13,6 +13,18 @@ export function highlightRanges(text: string, query: string, phrase = false): Ra
   if (terms.length === 0) return [];
   const pattern = new RegExp(terms.map(escape).join("|"), "gi");
   return Array.from(text.matchAll(pattern), (match): Range => [match.index, match.index + match[0].length]);
+}
+
+export const hasHit = (text: string | null | undefined, query: string, phrase = false): boolean => !!text && highlightRanges(text, query, phrase).length > 0;
+
+export const descriptionTerms = (page: LinkedPage, query: string): string =>
+  keywordTerms(query)
+    .filter((term) => !hasHit(page.title, term, true) && hasHit(page.description, term, true))
+    .map((term) => (term.includes(" ") ? `"${term}"` : term))
+    .join(" ");
+
+export function pageForKeyword(pages: LinkedPage[], query: string): LinkedPage | null {
+  return pages.find((page) => hasHit(page.title, query) || hasHit(page.description, query)) ?? pages[0] ?? null;
 }
 
 export function aroundHit(text: string, query: string, after: number, lead = 48): string {

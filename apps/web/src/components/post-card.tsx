@@ -10,7 +10,7 @@ import { authorHue } from "@/lib/author-hues";
 import { formatLikes, formatPostDate } from "@/lib/format";
 import { leadMedia, mediaKind, mediaNoun } from "@/lib/media";
 import { withoutTrailingUrl } from "@/lib/post-links";
-import { aroundHit, highlightRanges } from "@/lib/search";
+import { aroundHit, descriptionTerms, highlightRanges, pageForKeyword } from "@/lib/search";
 import type { Chip, Collection, Media, Post, Topic } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
@@ -228,8 +228,8 @@ export function MediaTrigger({ post, dialog, item, index, className, children }:
 export function PostCard(props: PostCardProps) {
   const { post, keyword, dialog } = props;
   const date = formatPostDate(post.createdAt, props.bandYear);
-  const page = post.linkedPages[0] ?? null;
-  const text = withoutTrailingUrl(post.text, page?.url ?? null).replace(/\n\s*\n+/g, "\n");
+  const page = pageForKeyword(post.linkedPages, keyword);
+  const text = withoutTrailingUrl(post.text, post.linkedPages[0]?.url ?? null).replace(/\n\s*\n+/g, "\n");
   const textId = `post-text-${post.id}`;
   const lead = leadMedia(post);
   const minis = lead ? lead.media.slice(1, 4) : [];
@@ -302,7 +302,13 @@ export function PostCard(props: PostCardProps) {
                   <span className="min-w-0 truncate font-semibold text-ink">
                     <Marked text={page.title} keyword={keyword} />
                   </span>
-                  {page.host ? <span className="shrink-0 text-ink-muted">{page.host}</span> : null}
+                  {page.description && descriptionTerms(page, keyword) ? (
+                    <span className="min-w-0 truncate text-ink-muted">
+                      <Marked text={aroundHit(page.description.replace(/\s+/g, " "), descriptionTerms(page, keyword), 12, 12)} keyword={keyword} />
+                    </span>
+                  ) : page.host ? (
+                    <span className="shrink-0 text-ink-muted">{page.host}</span>
+                  ) : null}
                   {post.linkedPages.length > 1 ? <span className="shrink-0 text-[12px] text-ink-muted tabular-nums">+{post.linkedPages.length - 1}</span> : null}
                 </p>
               ) : null}

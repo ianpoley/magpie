@@ -4,7 +4,7 @@ import { ExternalLink, Globe, Play } from "lucide-react";
 import { authorHue } from "@/lib/author-hues";
 import { mediaKind } from "@/lib/media";
 import { displayUrl, trimUrl, URL_PATTERN } from "@/lib/post-links";
-import { highlightRanges } from "@/lib/search";
+import { aroundHit, descriptionTerms, highlightRanges } from "@/lib/search";
 import type { LinkedPage, Media, QuotedPost } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
@@ -110,6 +110,11 @@ export function LinkedPages({ pages, keyword }: { pages: LinkedPage[]; keyword: 
               <span className="block truncate text-[13px] leading-snug font-semibold text-ink">
                 <Marked text={page.title} keyword={keyword} />
               </span>
+              {page.description && descriptionTerms(page, keyword) ? (
+                <span className="line-clamp-2 text-[12px] leading-snug text-ink-muted">
+                  <Marked text={aroundHit(page.description.replace(/\s+/g, " "), descriptionTerms(page, keyword), 80)} keyword={keyword} />
+                </span>
+              ) : null}
               {page.host ? (
                 <span className="block truncate text-[12px] leading-snug text-ink-muted">
                   <Marked text={page.host} keyword={keyword} />

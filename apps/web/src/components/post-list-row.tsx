@@ -6,19 +6,17 @@ import { Globe, Images, Play, Quote } from "lucide-react";
 import { formatLikes, formatPostDate } from "@/lib/format";
 import { leadMedia, mediaKind, mediaNoun } from "@/lib/media";
 import { withoutTrailingUrl } from "@/lib/post-links";
-import { aroundHit, highlightRanges } from "@/lib/search";
+import { aroundHit, hasHit, pageForKeyword } from "@/lib/search";
 import type { Post } from "@/lib/types";
 
 import { AuthorAvatar } from "./author-avatar";
 import { Marked, PostText, Thumb } from "./post-body";
 import { AuthorButton, CollectionMarks, hasMarks, MediaTrigger, PostActions, type PostCardProps, TopicChips } from "./post-card";
 
-const hit = (text: string | null | undefined, keyword: string): boolean => !!text && highlightRanges(text, keyword).length > 0;
-
 function Carries({ post, keyword }: { post: Post; keyword: string }) {
-  const page = post.linkedPages[0];
-  const quoteHit = !!post.quoted && (hit(post.quoted.text, keyword) || hit(post.quoted.authorName, keyword) || hit(post.quoted.authorHandle, keyword));
-  const linkHit = post.linkedPages.some((linked) => hit(linked.title, keyword));
+  const page = pageForKeyword(post.linkedPages, keyword);
+  const quoteHit = !!post.quoted && (hasHit(post.quoted.text, keyword) || hasHit(post.quoted.authorName, keyword) || hasHit(post.quoted.authorHandle, keyword));
+  const linkHit = !!page && (hasHit(page.title, keyword) || hasHit(page.description, keyword));
   const marked = "rounded-[4px] bg-mark px-1 text-ink";
   if (post.media.length === 0 && !post.quoted && !page) return null;
   return (
@@ -73,7 +71,7 @@ export function PostListRow(props: PostCardProps) {
           <div className={`flex min-w-0 items-center gap-2 ${hasMarks(post, props.collection) ? (lead ? "max-sm:pr-14" : "pr-14") : ""}`}>
             <p className="flex min-w-0 items-baseline gap-1.5 text-[13px] leading-tight">
               <AuthorButton post={post} keyword={keyword} onSelectAuthor={props.onSelectAuthor} className="shrink text-[14px]" />
-              <span className={`min-w-0 shrink-[2] truncate text-ink-muted ${hit(post.authorHandle, keyword) ? "" : "max-sm:hidden"}`}>
+              <span className={`min-w-0 shrink-[2] truncate text-ink-muted ${hasHit(post.authorHandle, keyword) ? "" : "max-sm:hidden"}`}>
                 @<Marked text={post.authorHandle} keyword={keyword} />
               </span>
               {date ? <span className="shrink-0 text-ink-muted tabular-nums">· {date}</span> : null}
