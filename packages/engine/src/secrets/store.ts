@@ -5,6 +5,7 @@ import { readJsonObject, writeJson } from '../json-file.ts';
 import { readEnvFile } from '../env-file.ts';
 import { fileBackend, secretToolBackend, securityBackend } from './backends.ts';
 import type { SecretBackend, SecretFailure } from './backends.ts';
+import { API_KEY_FORMAT, COOKIE_FORMAT } from './formats.ts';
 
 export type { SecretFailure } from './backends.ts';
 
@@ -35,9 +36,7 @@ type SecretStoreOptions = {
   timeoutMs?: number;
 };
 
-const COOKIE = /^[A-Za-z0-9%._-]{1,512}$/;
 const SERVICE_NAME = /^[A-Za-z0-9._-]{1,128}$/;
-const API_KEY = /^[\x21\x23-\x26\x28-\x5b\x5d-\x7e]{1,512}$/;
 
 const invalid = (message: string): SecretFailure => ({ ok: false, reason: 'invalid', message });
 
@@ -46,8 +45,8 @@ const isSession = (value: unknown): value is XSession =>
   value !== null &&
   typeof (value as XSession).authToken === 'string' &&
   typeof (value as XSession).ct0 === 'string' &&
-  COOKIE.test((value as XSession).authToken) &&
-  COOKIE.test((value as XSession).ct0);
+  COOKIE_FORMAT.test((value as XSession).authToken) &&
+  COOKIE_FORMAT.test((value as XSession).ct0);
 
 function encode(name: SecretName, value: unknown): { ok: true; text: string } | SecretFailure {
   if (name === 'x-session') {
@@ -56,7 +55,7 @@ function encode(name: SecretName, value: unknown): { ok: true; text: string } | 
     }
     return { ok: true, text: JSON.stringify({ authToken: value.authToken, ct0: value.ct0 }) };
   }
-  if (typeof value !== 'string' || !API_KEY.test(value)) {
+  if (typeof value !== 'string' || !API_KEY_FORMAT.test(value)) {
     return invalid('The API key must be 1 to 512 printable characters with no spaces, quotes or backslashes.');
   }
   return { ok: true, text: value };

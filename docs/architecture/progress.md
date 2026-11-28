@@ -28,7 +28,7 @@ The goal is a codebase where each rule, definition and responsibility has one ho
 
 ## Rounds
 
-Each round is reviewed by a fresh agent that is given the commits and the constraints, not the author's conclusion. A round counts as done after its review finds no blocker and the fixes for what it did find are committed. Thirteen reviews covered the 24 rounds and the commits that fixed what the reviews found. None found a blocker, and each found something to fix or to state more exactly. The fixes for the eleventh review were read by the thirteenth. The fixes for the thirteenth are folded into the commits that they correct, and they have the checks but no further review: seven test lines that the reviewer wrote and tried against changed code, one condition in the docs check that was tried on ten headings, and wording. The same holds for the last docs commit, which changes only this file, the map, the task pool and two entries of ADR 0015.
+Each round is reviewed by a fresh agent that is given the commits and the constraints, not the author's conclusion. A round counts as done after its review finds no blocker and the fixes for what it did find are committed. Fourteen reviews covered the 25 rounds and the commits that fixed what the reviews found. None found a blocker, and each found something to fix or to state more exactly. The fixes for the eleventh review were read by the thirteenth. The fixes for the thirteenth and the fourteenth are folded into the commits that they correct, and they have the checks but no further review. They are test lines that a reviewer wrote or asked for, each tried against changed code, one condition in the docs check that was tried on ten headings, and wording. The same holds for the docs commit that closes round 24, which changes only this file, the map, the task pool and two entries of ADR 0015.
 
 The rounds are not named by commit hash, because a rebase merge gives each commit a new one. `git log --grep` on a round's words finds its commits.
 
@@ -58,6 +58,7 @@ The rounds are not named by commit hash, because a rebase merge gives each commi
 | 22 | `alertBody`, `inlineError` and `textLink` name three class strings that twelve sites repeated. | ADR 0016.22 | No blocker. Each constant is the old string, character for character, and Tailwind sees the same classes. |
 | 23 | `prefersReducedMotion` and `savePreferenceCookie` hold two browser idioms. `src/secrets.ts` is now `src/env-file.ts`. | The engine layer order; ADR 0008.8 | No blocker. The reviewer held the old modules of the web server and the worker, swapped in the new files and imported all 53 modules: no failure. Fixed after review: ADR 0019.11 still named `secrets.ts`, and one decision had dropped out of the task pool. |
 | 24 | The window listeners, the toast skin and the heading text leave the corpus screen as the same text. The screen is 567 lines. | The compiler; a zone keeps React out of `lib`; ADR 0015.134 | No blocker and nothing to fix in the code. Each moved block is the old text. Two wording points in the ADR are corrected. |
+| 25 | Four rules that had a second copy have one home: the text keys of an export record, the cookie and key formats, and the result limit and clip length. A contract test binds the two lists of tracking parameters, and ADR 0019.13 lists each rule that still has a copy. | `apps/web/test/post-links.test.ts`; the engine layer order; ADR 0019.13 and 0008.22 | No blocker, and each moved value is the same: the lists, the two patterns with their flags, and the text that the MCP server shows. Fixed after review: the contract test read a list of names written in the test, so a new name in the web list passed. The web list is now exported and the test reads it. ADR 0019.13 now also names the one copy that no test binds. |
 
 ## Checked on a scratch install
 
@@ -91,13 +92,13 @@ One run of the whole test suite showed one failure that nine later runs did not 
 
 When no task was left in the pool, a fresh agent scanned the engine, the web app and the code between them. It had the lists of what was done, what waits for the owner and what was discarded. It found no change of high value, and no refactor of medium value that keeps behaviour the same. Its verdict: this kind of work has reached diminishing returns.
 
-It found three things of medium value. Two are decisions and are in the task pool (`tracking-params`, and two more readers for `quoted-text-keys`). The third was four state files that the map did not list, and the map has them now. It also named three slices of the corpus screen, which became round 24, and four copies of low value, which are in the Discarded list with the reason for each.
+It found three things of medium value. Two are decisions and are in the task pool (`tracking-params`, and two more readers for `quoted-text-keys`). The third was four state files that the map did not list, and the map has them now. It also named three slices of the corpus screen, which became round 24, and four copies of low value. Round 25 gave two of those one home, and the other two are in the Discarded list with the reason for each.
 
 ## State at the end of the run
 
-The branch sits on `main` at `e38abbf`. No commit is pushed and there is no pull request. `bun run lint`, `bun run typecheck`, `bun run test` (600 tests) and `bun run build` pass at the tip.
+The branch sits on `main` at `e38abbf`. No commit is pushed and there is no pull request. `bun run lint`, `bun run typecheck`, `bun run test` (601 tests) and `bun run build` pass at the tip.
 
-No task is queued. Twelve decisions wait for the owner in `task-pool.md`. The run did not make them, because each changes what the app does or shows.
+No task is queued. Eleven decisions wait for the owner in `task-pool.md`. The run did not make them, because each changes what the app does or shows.
 
 Two things were not checked, and cannot be from a worktree:
 

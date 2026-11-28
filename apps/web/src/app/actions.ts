@@ -14,6 +14,7 @@ import {
   engineFocus,
   engineJev,
   engineResort,
+  engineSecretFormats,
   engineSecrets,
   engineStore,
   engineSyncState,
@@ -209,10 +210,8 @@ export async function pinQuery(query: string, scores: { postId: string; probabil
 }
 
 
-const COOKIE = /^[A-Za-z0-9%._-]{1,512}$/;
-
-function cookie(value: unknown, name: "auth_token" | "ct0"): string {
-  if (typeof value !== "string" || !COOKIE.test(value)) {
+function cookie(value: unknown, name: "auth_token" | "ct0", format: RegExp): string {
+  if (typeof value !== "string" || !format.test(value)) {
     throw new InvalidInput(`${name} must be 1 to 512 letters, digits or the characters % . _ - with no spaces or line breaks.`, name);
   }
   return value;
@@ -235,7 +234,8 @@ async function guarded<T extends object>(what: string, work: () => Promise<Actio
 
 export async function connectX(authToken: string, ct0: string): Promise<ActionResult<{ handle: string | null; sync: SyncState }>> {
   return guarded("connect X", async () => {
-    const session = { authToken: cookie(authToken, "auth_token"), ct0: cookie(ct0, "ct0") };
+    const { COOKIE_FORMAT } = await engineSecretFormats();
+    const session = { authToken: cookie(authToken, "auth_token", COOKIE_FORMAT), ct0: cookie(ct0, "ct0", COOKIE_FORMAT) };
     const [{ createBirdclaw }, { createSecretStore }, state, { paths }] = await Promise.all([
       engineBirdclaw(),
       engineSecrets(),
@@ -273,11 +273,10 @@ export async function playableMedia(post: string): Promise<ActionResult<{ media:
   });
 }
 
-const API_KEY = /^[\x21\x23-\x26\x28-\x5b\x5d-\x7e]{1,512}$/;
-
 export async function saveJevKey(key: string): Promise<ActionResult<{ sync: SyncState }>> {
   return guarded("save the Jev key", async () => {
-    if (typeof key !== "string" || !API_KEY.test(key)) {
+    const { API_KEY_FORMAT } = await engineSecretFormats();
+    if (typeof key !== "string" || !API_KEY_FORMAT.test(key)) {
       throw new InvalidInput("The key is 1 to 512 characters with no spaces, quotes or backslashes. Copy it again.", "jev");
     }
     const [{ checkJevKey }, { createSecretStore }, state, { paths }] = await Promise.all([engineJev(), engineSecrets(), engineSyncState(), engineConfig()]);

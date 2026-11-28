@@ -7,6 +7,8 @@ export const CLONE_ROOT = join(dirname(realpathSync(fileURLToPath(import.meta.ur
 const KNOWN_SCHEMA_VERSION = 8;
 const BASELINE_SCHEMA_VERSION = 8;
 const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
+export const DEFAULT_LIMIT = 12;
+export const CLIP_AT = 400;
 
 export class CorpusError extends Error {}
 
@@ -222,7 +224,7 @@ const startOf = since => {
 };
 const writtenAt = created => Date.parse(created) || 0;
 
-export function topicPosts(db, name, { limit = 12, offset = 0, since = null, sort = 'strength', includeHidden = false } = {}) {
+export function topicPosts(db, name, { limit = DEFAULT_LIMIT, offset = 0, since = null, sort = 'strength', includeHidden = false } = {}) {
   const from = startOf(since);
   const { label, hiddenOnly, best } = resolveCategory(db, name, includeHidden);
   const posts = new Map(db.prepare(
@@ -248,7 +250,7 @@ export function topicPosts(db, name, { limit = 12, offset = 0, since = null, sor
   return { label, hiddenOnly, total: ranked.length, confident, posts: top };
 }
 
-export function topicResources(db, name, { limit = 12, offset = 0, since = null, includeHidden = false } = {}) {
+export function topicResources(db, name, { limit = DEFAULT_LIMIT, offset = 0, since = null, includeHidden = false } = {}) {
   const from = startOf(since);
   const { label, hiddenOnly, best } = resolveCategory(db, name, includeHidden);
   const byResource = new Map();
@@ -361,7 +363,7 @@ function sharedText(db) {
   return new Map([...parts].map(([id, values]) => [id, values.join('\n')]));
 }
 
-export function searchPosts(paths, db, terms, { source = 'all', limit = 12, offset = 0, author = null, since = null, id = null, includeHidden = false } = {}) {
+export function searchPosts(paths, db, terms, { source = 'all', limit = DEFAULT_LIMIT, offset = 0, author = null, since = null, id = null, includeHidden = false } = {}) {
   let records = exportedPosts(paths.dir, source);
   if (db) {
     const dropped = removedPostIds(db);
