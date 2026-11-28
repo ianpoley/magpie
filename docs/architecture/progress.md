@@ -9,7 +9,8 @@ The goal is a codebase where each rule, definition and responsibility has one ho
 
 - Commit prefixes are `refactor:`, `chore:`, `docs:` or `test:` only. `feat:` and `fix:` publish a release.
 - Each commit passes `bun run lint`, `bun run typecheck` and `bun run test` by itself. A batch that touches `apps/web/src/lib/engine.ts`, engine module paths, `packages/mcp` or `packages/skill` also passes `bun run build`.
-- This worktree shares the real store, config and keychain of the main checkout. Never run sync, categorize, setup, service or secrets commands here. Anything that writes uses a scratch `MAGPIE_ROOT`, `MAGPIE_CONFIG_DIR` and `MAGPIE_SECRET_BACKEND=file`.
+- This worktree shares the real store, config and keychain of the main checkout. Never run sync, categorize, setup, service or secrets commands here. Anything that writes uses a scratch `MAGPIE_ROOT`, `MAGPIE_CONFIG_DIR` and `MAGPIE_SECRET_BACKEND=file`. "Checked on a scratch install" below gives the whole recipe.
+- Its git hooks directory is the main checkout's. Never install or remove the update hooks from here, and never press Update now or call `/api/update`: it pulls in this worktree whatever `MAGPIE_ROOT` says.
 - Frozen contracts: the SQL in `BASELINE` and `MEMBERSHIP_VIEWS`, env var names, CLI exit codes (ADR 0011), config and state file names and shapes, MCP tool names and result shapes, and the skill's golden output.
 - An ADR entry changes in the same commit as its code. After a move or rename, search `docs/`, the READMEs, `DESIGN.md` and `.claude/skills` for the old path.
 - A product decision, a large architecture change or a breaking migration goes to the ledger as a decision. The run does not make it.
@@ -27,7 +28,7 @@ The goal is a codebase where each rule, definition and responsibility has one ho
 
 ## Rounds
 
-Each round is reviewed by a fresh agent that is given the commits and the constraints, not the author's conclusion. A round counts as done after its review finds no blocker and the fixes for what it did find are committed. Seven reviews covered the sixteen rounds and the commits that fixed what the reviews found. None found a blocker, and each found something to fix. The last one read the final fix commits, and its two findings are fixed in the commit after it, which has the checks but no review of its own.
+Each round is reviewed by a fresh agent that is given the commits and the constraints, not the author's conclusion. A round counts as done after its review finds no blocker and the fixes for what it did find are committed. Thirteen reviews covered the 24 rounds and the commits that fixed what the reviews found. None found a blocker, and each found something to fix or to state more exactly. The fixes for the eleventh review were read by the thirteenth. The fixes for the thirteenth are folded into the commits that they correct, and they have the checks but no further review: seven test lines that the reviewer wrote and tried against changed code, one condition in the docs check that was tried on ten headings, and wording. The same holds for the last docs commit, which changes only this file, the map, the task pool and two entries of ADR 0015.
 
 The rounds are not named by commit hash, because a rebase merge gives each commit a new one. `git log --grep` on a round's words finds its commits.
 
@@ -49,19 +50,67 @@ The rounds are not named by commit hash, because a rebase merge gives each commi
 | 14 | `readAnswerPosts` moves from the `/api/answer` route into `lib/answer.ts`. | Two tests on a scratch store; ADR 0014.22 | No blocker. The reader is the old loop. Three changes to it passed the tests, so the test now lands on the budget exactly, tells stop from skip and seeds two links. |
 | 15 | `appFetch` and `asRecord` replace eleven inline copies. | The compiler; ADR 0014.21 | No blocker. All five fetches send the same request, and `asRecord` gives the same result at all six sites. |
 | 16 | `MAGPIE_` variables are read only through `setting()` in `config.ts`. | `no-restricted-syntax` in `bun run lint:repo`; ADR 0019.12 | No blocker. The lint missed a destructured read and a name built with a template or `+`. It now catches them, and ADR 0019.12 says what the rule does not stop. |
+| 17 | `useAskSession` holds the Ask, the Find and the answer that follows. The corpus screen is 652 lines. | The compiler; ADR 0015.132 | No blocker. Every state, the order of the calls in each handler and the effect match the old code. Fixed after review: ADR 0014.11 still named the corpus screen as the home of the Ask state. |
+| 18 | `src/node-range.ts` is the one check of a Node version against a range. `bin/setup.mjs` and the service installer each had a copy. | A table test in `packages/engine/test/setup-preflight.test.ts`; the engine layer order; ADR 0010.21 | No blocker, and the review changed the result. The round first kept two checks, and gave as the reason that setup cannot import TypeScript. That was false: Bun runs setup. The two are now one module. Three changes to the old copies had passed the tests, so the test has those cases. A second review of the one module ran 329,412 pairs of version and readable range through old and new: no difference. It found that setup's old copy accepted more odd shapes of a range than the record said, and ADR 0010.21 now lists them. |
+| 19 | `gitHooksDir`, `appUrl` and `webRunning` each have one home in the engine. `bin/magpie.mjs` loses its copies. | `packages/engine/test/bin-imports.test.ts`; ADR 0009.33 and 0009.34 | No blocker. No late-loaded module needs a new export. One difference is in ADR 0009.34: the lookup gives up after ten seconds, and the old copy had no limit. |
+| 20 | One function builds every refused result of a server action. | The compiler | No blocker. Only two actions throw an input error with a field, and both use the other wrapper. Every refusal keeps the same keys in the same order. |
+| 21 | `useActionForm` holds the submit state that seven forms repeated. | The compiler; ADR 0015.133 | No blocker. All seven sites match their old handlers. Fixed after review: the hook returned the value of the success callback. |
+| 22 | `alertBody`, `inlineError` and `textLink` name three class strings that twelve sites repeated. | ADR 0016.22 | No blocker. Each constant is the old string, character for character, and Tailwind sees the same classes. |
+| 23 | `prefersReducedMotion` and `savePreferenceCookie` hold two browser idioms. `src/secrets.ts` is now `src/env-file.ts`. | The engine layer order; ADR 0008.8 | No blocker. The reviewer held the old modules of the web server and the worker, swapped in the new files and imported all 53 modules: no failure. Fixed after review: ADR 0019.11 still named `secrets.ts`, and one decision had dropped out of the task pool. |
+| 24 | The window listeners, the toast skin and the heading text leave the corpus screen as the same text. The screen is 567 lines. | The compiler; a zone keeps React out of `lib`; ADR 0015.134 | No blocker and nothing to fix in the code. Each moved block is the old text. Two wording points in the ADR are corrected. |
+
+## Checked on a scratch install
+
+Rounds 17 to 23 were checked against the base commit on a scratch install. No real post, cookie or key was written, and no Jev or Claude usage was spent. The first pass of this run stopped before these rounds, because it said that they needed the real install. That was wrong: `apps/web/test/fixtures/sync-env.ts` and `packages/engine/test/claude-cli.test.ts` already show how to stub every outside service.
+
+The recipe, for the next agent:
+
+1. Copy the store with `VACUUM INTO` from a read-only open of `state/corpus.sqlite`. Do not `cp` a database that has a write-ahead log.
+2. Set `MAGPIE_ROOT`, `MAGPIE_STORE`, `MAGPIE_DATA_DIR` and `MAGPIE_CONFIG_DIR` to scratch paths, `MAGPIE_SECRET_BACKEND=file`, and `TYPESAFE_API_KEY` to the empty string.
+3. Point `MAGPIE_BIRD_BIN` and `MAGPIE_BIRDCLAW_BIN` at the shell stub in `sync-env.ts`. It accepts a token that starts with `good`.
+4. Point `TYPESAFE_BASE_URL` at a local server. It answers `GET /v1/models` and `POST /v1/systemone`. The request body is zstd-compressed JSON. Answer each question id with `{ noul: <0 to 1> }`, or `{ choice, probabilities }` for a choice. A number made from a hash of the id gives the same answer on every run.
+5. Point `MAGPIE_CLAUDE_BIN` at a script that reads stdin and prints one `system` line and one `result` line with `structured_output`, as the stub in `claude-cli.test.ts` does. Build the output from the `--json-schema` argument.
+6. Before the first click, print `paths()` and stop unless every path is under scratch.
+7. Start `bun run dev -- -p <port>` with that environment, one server for the branch and one for a worktree of the base commit. The setup gate must show, and after Connect X the handle must be the stub's `@owner`.
+
+What the two servers showed:
+
+- `/api/ask` gave the same 16 records for 2,380 posts (the order of the score records differs from run to run, because requests run in parallel). `/api/answer` gave the same bytes and the same headers for four requests: an answer, a follow-up and two refusals. The Claude stub got the same prompts: the hashes match.
+- Find, pin, ask, follow-up, new chat, Escape and Back gave the same seven screen states.
+- The three steps of setup, three sections of the settings window and the Connect X dialog showed the same text. That holds for a refusal, a bad field and a success.
+- `service status`, `doctor`, `help`, `sync --help` and four refused commands of `bin/magpie.mjs` printed the same text with the same exit code.
+- Old and new range checks gave the same answer on 726 pairs of version and readable range.
 
 ## Seen in the browser
 
-On 2026-11-27 the branch and the base commit `e38abbf` ran side by side as dev servers on the same real data, read-only. The empty state of a search with no match, the first-sync screen (through the debug flags) and a filtered list read from the address are the same on both. A repeated URL key takes the first value. A selection adds a history entry, typing replaces it, and Back and Forward restore both. Ten requests that the routes refuse return the same status, headers and body on both. Ask and Answer were not run to the end, because each run spends Jev and Claude usage.
+On 2026-11-27 the branch and the base commit `e38abbf` ran side by side as dev servers on the same real data, read-only. The empty state of a search with no match, the first-sync screen (through the debug flags) and a filtered list read from the address are the same on both. A repeated URL key takes the first value. A selection adds a history entry, typing replaces it, and Back and Forward restore both. Ten requests that the routes refuse return the same status, headers and body on both. Ask and Answer were not run in that pass. "Checked on a scratch install" above covers them.
 
 One run of the whole test suite showed one failure that nine later runs did not repeat. A reviewer later saw it twice and named it: `a timed-out sync also stops the processes Birdclaw started` in `packages/engine/test/birdclaw.test.ts`. Its stub had 300 ms to write a pid file, which is too short when the suites run in parallel. The test now gives it one second. That makes the failure rarer and does not remove it: a reviewer ran the test 96 times in parallel and it still failed once. The fault was there before this run.
 
+## The last scan
+
+When no task was left in the pool, a fresh agent scanned the engine, the web app and the code between them. It had the lists of what was done, what waits for the owner and what was discarded. It found no change of high value, and no refactor of medium value that keeps behaviour the same. Its verdict: this kind of work has reached diminishing returns.
+
+It found three things of medium value. Two are decisions and are in the task pool (`tracking-params`, and two more readers for `quoted-text-keys`). The third was four state files that the map did not list, and the map has them now. It also named three slices of the corpus screen, which became round 24, and four copies of low value, which are in the Discarded list with the reason for each.
+
 ## State at the end of the run
 
-The branch sits on `main` at `e38abbf`. No commit is pushed and there is no pull request. `bun run lint`, `bun run typecheck`, `bun run test` (598 tests) and `bun run build` pass at the tip. The run stopped because each task that is left needs a real install to verify, spends Jev or Claude usage, or changes what the owner sees. `task-pool.md` gives the reason for each, and the eight decisions that wait for the owner.
+The branch sits on `main` at `e38abbf`. No commit is pushed and there is no pull request. `bun run lint`, `bun run typecheck`, `bun run test` (600 tests) and `bun run build` pass at the tip.
+
+No task is queued. Twelve decisions wait for the owner in `task-pool.md`. The run did not make them, because each changes what the app does or shows.
+
+Two things were not checked, and cannot be from a worktree:
+
+- **A real install of the services.** The service labels are the same for every clone, so an install from here replaces the owner's running services. The status command, run with a scratch environment, still listed the owner's real `magpie-web` service.
+- **A real pull that applies an update.** The git hooks directory of this worktree is the main checkout's, and `/api/update` pulls in the code root whatever `MAGPIE_ROOT` says.
+
+The tests cover both paths with stubs (`packages/engine/test/service.test.ts`, `packages/engine/test/apply-update.test.ts`).
+
+The real install was not written during the run. The files in `~/.config/magpie` and the git hooks have their old dates. The store changed once, at 00:30 UTC on 2026-11-28, and `state/worker.json` says that this was the installed worker's own scheduled sync.
 
 ## How to continue
 
-1. Read `task-pool.md` and take the first queued task.
-2. Read the ledger's `picks` collection with `ArtifactData` `list`. A ticked task goes first, and a ticked decision is approved.
+1. Read the ledger's `picks` collection with `ArtifactData` `list`. A ticked decision is approved: do it, and say in the commit that the tick was the go-ahead.
+2. Read the Decisions table in `task-pool.md`. Nothing is queued, so new work starts from a decision or from a new scan.
 3. Follow the loop: find the real callers, compare options, set the behavioural baseline, migrate every caller, delete what was replaced, get a review from a fresh agent, verify, add the guard, record it here and in the ledger.
+4. To check a change in the browser or through Ask, use the recipe in "Checked on a scratch install".

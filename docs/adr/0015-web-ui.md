@@ -143,6 +143,16 @@ Reads each key the way the server does (first value wins), so a URL with a repea
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L187-L188)
 
+#### 0015.20 `useAddressSync history replaceState/pushState`
+
+A selection the address already names is tidied in place, so Back still leaves it. A search alone rewrites the current entry, so Back does not step through every letter typed. The address counts as naming the selection when it matches either the selection as chosen or as shown, since a deleted topic, or an area chosen with one of its own topics, is dropped from what is shown and so from the address.
+
+[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L292-L293)
+
+#### 0015.113 `useAddressSync popstate`
+
+Back and Forward set the selection from the address. An open ask sets the category selection aside (0014.9), so following the address would change the URL but not the results; the ask is closed first, as picking a category in the sidebar does.
+
 ### `apps/web/src/components/screen-listeners.ts`
 
 #### 0015.18 `useRefreshOnFocus`
@@ -159,7 +169,7 @@ The `j` and `k` keys work only from the page itself or a card, so a focused menu
 
 #### 0015.134 `useScreenShortcuts` and its neighbours
 
-Three slices of the corpus screen that use none of its state have their own files: the window listeners here, the toast skin in `apps/web/src/components/toasts.tsx`, and the heading text of the list in `apps/web/src/lib/list-heading.ts`. Each moved as the same text. What the screen keeps is one job, the composition of the page: the filter, the view and the layout, the handlers that join a filter change to an Ask, the remove and restore flow, and the JSX.
+Three slices of the corpus screen that read none of its filter, view or Ask state have their own files (the shortcuts take the settings controller as an argument): the window listeners here, the toast skin in `apps/web/src/components/toasts.tsx`, and the heading text of the list in `apps/web/src/lib/list-heading.ts`. Each moved as the same text. What the screen keeps is one job, the composition of the page: the filter, the view and the layout, the handlers that join a filter change to an Ask, the remove and restore flow, and the JSX.
 
 ### `apps/web/src/components/use-action-form.ts`
 
@@ -190,16 +200,6 @@ The screen keeps what joins an Ask to the rest of the page. A pin selects the ne
 `linked` is the selection the page was opened with; later changes are read from the address bar.
 
 [Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L200)
-
-#### 0015.20 `CorpusScreen history replaceState/pushState`
-
-A selection the address already names is tidied in place, so Back still leaves it. A search alone rewrites the current entry, so Back does not step through every letter typed. The address counts as naming the selection when it matches either the selection as chosen or as shown, since a deleted topic, or an area chosen with one of its own topics, is dropped from what is shown and so from the address.
-
-[Original comment](https://github.com/ianpoley/magpie/blob/7ec16b34a3a0cf685ba340649b08c1b5a07292d1/apps/web/src/components/corpus-screen.tsx#L292-L293)
-
-#### 0015.113 `CorpusScreen popstate`
-
-Back and Forward set the selection from the address. An open ask sets the category selection aside (0014.9), so following the address would change the URL but not the results; the ask is closed first, as picking a category in the sidebar does.
 
 #### 0015.114 `CorpusScreen disconnected`
 
