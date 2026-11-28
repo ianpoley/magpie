@@ -39,12 +39,12 @@ function media(value: unknown): Media[] {
   });
 }
 
-function quoted(value: unknown): QuotedPost | null {
+function quoted(value: unknown, textKeys: readonly string[]): QuotedPost | null {
   if (!isObject(value)) return null;
   const author = isObject(value.author) ? value.author : {};
   return {
     id: text(value.id),
-    text: text(value.text) ?? "",
+    text: textKeys.map((key) => text(value[key])).find((found) => found !== null) ?? "",
     createdAt: text(value.createdAt),
     authorHandle: text(author.handle),
     authorName: text(author.displayName),
@@ -123,7 +123,7 @@ export function readRuns(db: DatabaseSync): { lastRun: Run | null; lastCompleteR
   return { lastRun, lastCompleteRunAt: complete ? text(complete.finished_at) : null };
 }
 
-function read(db: DatabaseSync, tracking: RegExp): Snapshot {
+function read(db: DatabaseSync, { tracking, textKeys }: SnapshotRules): Snapshot {
   const targets = linkTargets(db, tracking);
   const resolved = resolvedLinks(db, tracking);
   const readable = (postId: string, value: unknown, quotedId: string | null = null): string =>
@@ -142,7 +142,7 @@ function read(db: DatabaseSync, tracking: RegExp): Snapshot {
     .all();
   for (const row of postRows) {
     const createdAt = text(row.created_at);
-    const quotedPost = quoted(parse(row.quoted_json));
+    const quotedPost = quoted(parse(row.quoted_json), textKeys);
     if (quotedPost) quotedPost.text = expandLinks(quotedPost.text, quotedPost.id ?? "", resolved);
     const post: Post = {
       id: String(row.id),
@@ -271,7 +271,7 @@ function read(db: DatabaseSync, tracking: RegExp): Snapshot {
   const resourcePosts = new Map<number, string[]>();
   const linkRows = db
     .prepare(
-      `SELECT pl.post_id, l.title, l.final_url, l.host, l.resource_id
+      `SELECT pl.post_id, l.title, l.description, l.final_url, l.host, l.resource_id
        FROM post_links pl JOIN links l ON l.url = pl.link_url
        WHERE l.status = 'resolved' AND (l.title IS NOT NULL OR l.resource_id IS NOT NULL)
        ORDER BY pl.post_id, pl.position`,
@@ -283,7 +283,7 @@ function read(db: DatabaseSync, tracking: RegExp): Snapshot {
     const title = text(row.title);
     if (title !== null && !post.linkedPages.some((page) => page.title === title)) {
       const url = text(row.final_url);
-      post.linkedPages.push({ title, url: usableTarget(url) ? withoutTracking(url, tracking) : null, host: text(row.host) });
+      post.linkedPages.push({ title, url: usableTarget(url) ? withoutTracking(url, tracking) : null, host: text(row.host), description: text(row.description) });
     }
     if (row.resource_id !== null) {
       const resourceId = Number(row.resource_id);
@@ -315,11 +315,13 @@ function read(db: DatabaseSync, tracking: RegExp): Snapshot {
   };
 }
 
-export function readSnapshot(db: DatabaseSync, tracking: RegExp): Snapshot {
-  if (db.isTransaction) return read(db, tracking);
+export type SnapshotRules = { tracking: RegExp; textKeys: readonly string[] };
+
+export function readSnapshot(db: DatabaseSync, rules: SnapshotRules): Snapshot {
+  if (db.isTransaction) return read(db, rules);
   db.exec("BEGIN");
   try {
-    return read(db, tracking);
+    return read(db, rules);
   } finally {
     db.exec("COMMIT");
   }

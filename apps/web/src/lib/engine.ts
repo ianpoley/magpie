@@ -4,6 +4,7 @@ export const engineConfig = () => import(/* turbopackIgnore: true */ "@magpie/en
 export const engineJev = () => import(/* turbopackIgnore: true */ "@magpie/engine/src/jev/client.ts");
 export const engineQuestions = () => import(/* turbopackIgnore: true */ "@magpie/engine/src/jev/questions.ts");
 export const engineSecrets = () => import(/* turbopackIgnore: true */ "@magpie/engine/src/secrets/store.ts");
+export const engineRecordText = () => import(/* turbopackIgnore: true */ "@magpie/engine/src/record-text.ts");
 export const engineTracking = () => import(/* turbopackIgnore: true */ "@magpie/engine/src/links/tracking.ts");
 export const engineSecretFormats = () => import(/* turbopackIgnore: true */ "@magpie/engine/src/secrets/formats.ts");
 export const engineSyncState = () => import(/* turbopackIgnore: true */ "@magpie/engine/src/sync/state.ts");

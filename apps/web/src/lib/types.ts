@@ -16,7 +16,7 @@ export type Membership = { topicId: number; band: Band };
 
 export type Media = { type: string; url: string };
 
-export type LinkedPage = { url: string | null; title: string; host: string | null };
+export type LinkedPage = { url: string | null; title: string; host: string | null; description: string | null };
 
 export type QuotedPost = {
   id: string | null;
