@@ -66,7 +66,7 @@ function counts(json: unknown): Record<string, number> {
   return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, number] => finite(entry[1]) !== null));
 }
 
-function linkTargets(db: DatabaseSync): Map<string, Map<string, string>> {
+function linkTargets(db: DatabaseSync, tracking: RegExp): Map<string, Map<string, string>> {
   const byPost = new Map<string, Map<string, string>>();
   const rows = db
     .prepare(`SELECT pl.post_id, l.url, l.final_url FROM post_links pl JOIN links l ON l.url = pl.link_url WHERE l.final_url IS NOT NULL`)
@@ -77,18 +77,18 @@ function linkTargets(db: DatabaseSync): Map<string, Map<string, string>> {
     const postId = String(row.post_id);
     let targets = byPost.get(postId);
     if (!targets) byPost.set(postId, (targets = new Map()));
-    targets.set(String(row.url), withoutTracking(target));
+    targets.set(String(row.url), withoutTracking(target, tracking));
   }
   return byPost;
 }
 
 const NO_TARGETS: ReadonlyMap<string, string> = new Map();
 
-function resolvedLinks(db: DatabaseSync): Map<string, string> {
+function resolvedLinks(db: DatabaseSync, tracking: RegExp): Map<string, string> {
   const resolved = new Map<string, string>();
   for (const row of db.prepare(`SELECT url, final_url FROM links WHERE final_url IS NOT NULL`).all()) {
     const target = text(row.final_url);
-    if (usableTarget(target)) resolved.set(String(row.url), withoutTracking(target));
+    if (usableTarget(target)) resolved.set(String(row.url), withoutTracking(target, tracking));
   }
   return resolved;
 }
@@ -123,9 +123,9 @@ export function readRuns(db: DatabaseSync): { lastRun: Run | null; lastCompleteR
   return { lastRun, lastCompleteRunAt: complete ? text(complete.finished_at) : null };
 }
 
-function read(db: DatabaseSync): Snapshot {
-  const targets = linkTargets(db);
-  const resolved = resolvedLinks(db);
+function read(db: DatabaseSync, tracking: RegExp): Snapshot {
+  const targets = linkTargets(db, tracking);
+  const resolved = resolvedLinks(db, tracking);
   const readable = (postId: string, value: unknown, quotedId: string | null = null): string =>
     expandLinks(String(value), postId, targets.get(postId) ?? NO_TARGETS, quotedId);
   const posts: Post[] = [];
@@ -283,7 +283,7 @@ function read(db: DatabaseSync): Snapshot {
     const title = text(row.title);
     if (title !== null && !post.linkedPages.some((page) => page.title === title)) {
       const url = text(row.final_url);
-      post.linkedPages.push({ title, url: usableTarget(url) ? withoutTracking(url) : null, host: text(row.host) });
+      post.linkedPages.push({ title, url: usableTarget(url) ? withoutTracking(url, tracking) : null, host: text(row.host) });
     }
     if (row.resource_id !== null) {
       const resourceId = Number(row.resource_id);
@@ -315,11 +315,11 @@ function read(db: DatabaseSync): Snapshot {
   };
 }
 
-export function readSnapshot(db: DatabaseSync): Snapshot {
-  if (db.isTransaction) return read(db);
+export function readSnapshot(db: DatabaseSync, tracking: RegExp): Snapshot {
+  if (db.isTransaction) return read(db, tracking);
   db.exec("BEGIN");
   try {
-    return read(db);
+    return read(db, tracking);
   } finally {
     db.exec("COMMIT");
   }
