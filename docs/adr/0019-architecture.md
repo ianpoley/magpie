@@ -164,3 +164,12 @@ One rule that two workspaces need does not always have one implementation. The s
 - **The default number of results and the length at which post text is cut.** `DEFAULT_LIMIT` and `CLIP_AT` in `packages/skill/corpus.mjs` are the one source for the skill's command and for the MCP server, which each had the two numbers.
 - **Not bound by a test: the test for a live worker.** The engine says that a worker is alive when the age of its heartbeat is at most the limit (`packages/engine/src/service/index.ts`). The web app says so when the age is under the limit (`apps/web/src/lib/sync-state.ts`). The two differ at one exact millisecond. The web copy is in a pure module with unit tests of its own. One home means a choice of one of the two operators, which changes that one millisecond.
 
+### `.github/workflows/checks.yml`
+
+#### 0019.14 The checks run on every pull request
+
+A workflow runs `bun run lint`, `bun run typecheck` and `bun run test` on each pull request. Before it, each rule in this record held only when someone ran the checks by hand. The owner approved it in the ledger of the 2026-11-27 run.
+
+It runs on macOS, because the tests only ever ran there. Some tests stub a shell tool, and the service code has a launchd half and a systemd half. It reads the Node version from `.node-version` and the Bun version from `packageManager` in `package.json`, so neither is written twice. It has read access only, takes no secret and does not keep the checkout's token, so a pull request from a fork is safe to run. It stops after 20 minutes.
+
+It does not run `bun run build`, which takes about a minute and holds no rule of this record. It does not change how a pull request merges: no branch rule requires the check.
