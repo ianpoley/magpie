@@ -27,7 +27,7 @@ The goal is a codebase where each rule, definition and responsibility has one ho
 
 ## Rounds
 
-Each round is reviewed by a fresh agent that is given the commits and the constraints, not the author's conclusion. A round counts as done after its review finds no blocker and the fixes for what it did find are committed. Six reviews covered the sixteen rounds and the fix commits. None found a blocker.
+Each round is reviewed by a fresh agent that is given the commits and the constraints, not the author's conclusion. A round counts as done after its review finds no blocker and the fixes for what it did find are committed. Seven reviews covered the sixteen rounds and the commits that fixed what the reviews found. None found a blocker, and each found something to fix. The last one read the final fix commits, and its two findings are fixed in the commit after it, which has the checks but no review of its own.
 
 The rounds are not named by commit hash, because a rebase merge gives each commit a new one. `git log --grep` on a round's words finds its commits.
 
@@ -55,6 +55,10 @@ The rounds are not named by commit hash, because a rebase merge gives each commi
 On 2026-11-27 the branch and the base commit `e38abbf` ran side by side as dev servers on the same real data, read-only. The empty state of a search with no match, the first-sync screen (through the debug flags) and a filtered list read from the address are the same on both. A repeated URL key takes the first value. A selection adds a history entry, typing replaces it, and Back and Forward restore both. Ten requests that the routes refuse return the same status, headers and body on both. Ask and Answer were not run to the end, because each run spends Jev and Claude usage.
 
 One run of the whole test suite showed one failure that nine later runs did not repeat. A reviewer later saw it twice and named it: `a timed-out sync also stops the processes Birdclaw started` in `packages/engine/test/birdclaw.test.ts`. Its stub had 300 ms to write a pid file, which is too short when the suites run in parallel. The test now gives it one second. That makes the failure rarer and does not remove it: a reviewer ran the test 96 times in parallel and it still failed once. The fault was there before this run.
+
+## State at the end of the run
+
+The branch holds 37 commits on `main` at `e38abbf`. None is pushed and there is no pull request. `bun run lint`, `bun run typecheck`, `bun run test` (598 tests) and `bun run build` pass at the tip. The run stopped because each task that is left needs a real install to verify, spends Jev or Claude usage, or changes what the owner sees. `task-pool.md` gives the reason for each, and the eight decisions that wait for the owner.
 
 ## How to continue
 
