@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,7 +10,7 @@ import type { OpenRun, PipelineDeps, PipelineOptions, PipelineResult, StageBody,
 import type { SecretStore, XSession } from '../secrets/store.ts';
 import { openStore } from '../store/db.ts';
 import type { Store } from '../store/db.ts';
-import { MESSAGE_MAX_CHARS, errorText, isRecord } from '../util.ts';
+import { MESSAGE_MAX_CHARS, errorText } from '../util.ts';
 import type { Collection, XAdapter } from '../x/birdclaw.ts';
 import { backfillMode, recordBackfill } from './backfill.ts';
 
@@ -25,7 +25,6 @@ export type SyncFiles = Pick<
   | 'markdownDir'
   | 'bookmarksExport'
   | 'likesExport'
-  | 'syncStatus'
   | 'schedulerState'
   | 'categoryFocus'
 >;
@@ -88,7 +87,7 @@ export function runCategorize(
 ): Promise<CategorizeResult> {
   return underLock(files, deps, async (run) => ({
     status: 'complete',
-    ...(await runPipeline(run, readSyncStatus(files.syncStatus) ?? previousUpstream(run), files, deps, options)),
+    ...(await runPipeline(run, previousUpstream(run), files, deps, options)),
   }));
 }
 
@@ -206,25 +205,3 @@ function previousUpstream(run: OpenRun): Upstream {
   return row ? { result: row.upstream_sync, detail: row.upstream_sync_detail } : { result: 'unknown', detail: null };
 }
 
-function readSyncStatus(path: string): Upstream | null {
-  let text: string;
-  try {
-    text = readFileSync(path, 'utf8');
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
-    return { result: 'unknown', detail: errorText(error).slice(0, MESSAGE_MAX_CHARS) };
-  }
-  let status: unknown;
-  try {
-    status = JSON.parse(text);
-  } catch {
-    return { result: 'unknown', detail: 'The sync status file is not JSON.' };
-  }
-  const exits = ['bookmarks', 'likes'].map((collection) => {
-    const entry = isRecord(status) ? status[collection] : undefined;
-    return isRecord(entry) && typeof entry.exit === 'number' ? entry.exit : null;
-  });
-  const detail = JSON.stringify(status).slice(0, MESSAGE_MAX_CHARS);
-  if (exits.some((exit) => exit !== null && exit !== 0)) return { result: 'failed', detail };
-  return { result: exits.every((exit) => exit === 0) ? 'ok' : 'unknown', detail };
-}
