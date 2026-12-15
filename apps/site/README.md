@@ -24,7 +24,8 @@ Use `chore:` or `docs:` for commits that change only the site. A `feat:` or `fix
 | `src/fragments.ts` | Parts made from the sample library at build time |
 | `src/style.css` | Styles, the sky and the scroll timelines |
 | `src/scenes.ts` | Which formation goes with which section, and the frame loop |
-| `src/flock/` | The bird sprites, formations, physics and drawing |
+| `src/flock/` | The bird sprites and formations, and the shaders that fly and draw them |
+| `src/layout.ts` | Where each section sits, measured once per layout instead of once per frame |
 | `src/main.ts`, `src/demo.ts`, `src/setup.ts`, `src/copy.ts` | Buttons, the gold bird and the search demo |
 | `sample/` | The invented library, and a server that runs the real app on it |
 
