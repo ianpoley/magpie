@@ -12,6 +12,8 @@ bun run build      # production build of the web app
 bun run lint
 bun run typecheck
 bun run test       # node --test across engine, skill and web
+bun run site       # marketing site on http://127.0.0.1:3200
+bun run site:build # marketing site into apps/site/dist
 ```
 
 The dev server uses port 3000 and the installed service uses 3030, so both can run at the same time. In a linked git worktree, the dev server shows your real corpus. Read [Things to know](usage.md#things-to-know) before you edit data there.
@@ -21,6 +23,7 @@ The dev server uses port 3000 and the installed service uses 3030, so both can r
 ```
 install.sh        # one-command installer: Bun, clone or update, then setup
 apps/web/         # @magpie/web: the Next.js corpus screen
+apps/site/        # @magpie/site: the marketing site, a static page with no framework
 packages/engine/  # @magpie/engine: sync, export, categorize, worker, service installer
 packages/skill/   # the magpie Claude skill (symlinked into ~/.claude/skills)
 docs/adr/         # decisions the code cannot state, one file per subsystem
@@ -54,4 +57,5 @@ A misspelled prefix such as `Feat:` or `feature:` makes no release. Merge PRs by
 | [packages/engine/SETUP.md](../packages/engine/SETUP.md) | Each setup step by hand, update and remove |
 | [apps/web/README.md](../apps/web/README.md) | Everything on the screen, code layout, checks |
 | [apps/web/AGENTS.md](../apps/web/AGENTS.md) and [DESIGN.md](../apps/web/DESIGN.md) | Framework, component and design-system rules |
+| [apps/site/README.md](../apps/site/README.md) | The marketing site: scenes, sample library, screenshots, deploy |
 | [CLAUDE.md](../CLAUDE.md) | Rules for tests and code comments |

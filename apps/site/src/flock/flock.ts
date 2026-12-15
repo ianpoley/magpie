@@ -147,7 +147,7 @@ export function createFlock(count: number, renderer: Renderer) {
     face[k + 1] += (fy - face[k + 1]) * blend;
     face[k + 2] += (fz - face[k + 2]) * blend;
     const wanted = [spot.size, spot.tint ? spot.r : look[c + 1], spot.tint ? spot.g : look[c + 2], spot.tint ? spot.b : look[c + 3], spot.tint];
-    for (let j = 0; j < 5; j++) look[c + j] += (wanted[j] - look[c + j]) * Math.min(1, blend * 0.6);
+    for (let j = 0; j < 5; j++) look[c + j] += (wanted[j] - look[c + j]) * (blend === 1 ? 1 : blend * 0.6);
     const folded = spot.perched > 0 && aloft < 0.15;
     const beat = Math.sin(seconds * (6 + nature[k] * 5) + aloft * 2 + nature[k + 1] * 40);
     const d = i * FLOATS_PER_BIRD;

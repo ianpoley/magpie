@@ -17,6 +17,7 @@
     <link rel="preload" href="asset:bricolage.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="asset:hanken.woff2" as="font" type="font/woff2" crossorigin />
     <!--site-style-->
+    <noscript><style>.nest, .views, .tries, .asks, .nest-post, .demo-note, .field, .tally, .command button { display: none !important } .results { height: auto } .lost { height: 100svh }</style></noscript>
     <!--site-script-->
   </head>
   <body>
@@ -52,7 +53,7 @@
         <div class="hero-bird" data-stage>
           <img class="still-bird" src="asset:mark.svg" alt="A pixel-art magpie holding a gold coin in its bill" width="702" height="442" />
         </div>
-        <p class="poke">This magpie is made of 1,600 smaller ones, one for each post in our sample library. <span class="if-mouse">Go on, poke it.</span><span class="if-touch">Go on, tap it.</span></p>
+        <p class="poke" data-shy>This magpie is made of 1,600 smaller ones, one for each post in our sample library. <span class="if-mouse">Go on, poke it.</span><span class="if-touch">Go on, tap it.</span></p>
       </section>
 
       <section id="lost" class="lost tall" data-scene="lost" data-night="0">
@@ -79,7 +80,7 @@
           <p>Claude reads what you saved and proposes areas and topics. Jev, from TypeSafe, scores each post against each topic. New topics appear as you save more. Rename, merge, hide or delete any of them.</p>
         </div>
         <div class="nests" data-stage><!--nests--></div>
-        <p class="nest-post" data-nest-post aria-live="polite">Pick a topic to see a post from it.</p>
+        <p class="nest-post" data-nest-post data-shy aria-live="polite">Pick a topic to see a post from it.</p>
       </section>
 
       <section id="search" class="search" data-scene="search" data-night="0">
@@ -99,7 +100,8 @@
             <!--tries-->
           </div>
           <p class="tally" data-tally aria-live="polite">30 sample posts</p>
-          <ul class="results" data-results><!--results--></ul>
+          <ul class="results" data-results tabindex="0" aria-label="Sample posts"><!--results--></ul>
+          <p class="demo-note">This demo uses invented posts and ready-made matches. In the app, Jev reads your real ones.</p>
         </div>
       </section>
 
@@ -107,17 +109,17 @@
         <div class="app-words" data-shy>
           <h2>Everything you saved, in one window.</h2>
         </div>
+        <div class="views" data-shy role="group" aria-label="Views of the app">
+          <button type="button" data-view="posts" aria-pressed="true"><strong>Posts</strong><span>Filter by topic, author, keyword, time or media.</span></button>
+          <button type="button" data-view="resources" aria-pressed="false"><strong>Resources</strong><span>The repos, packages, videos and pages your posts link to, most saved first.</span></button>
+          <button type="button" data-view="find" aria-pressed="false"><strong>Pinned topics</strong><span>Pin a search as a topic, and later syncs keep it up to date.</span></button>
+        </div>
         <div class="window" data-stage>
           <div class="shots">
             <picture data-shot="posts"><source media="(max-width: 639px)" srcset="asset:posts-phone.webp" width="780" height="1440" /><img src="asset:posts-1440.webp" srcset="asset:posts-960.webp 960w, asset:posts-1440.webp 1440w, asset:posts-2400.webp 2400w" sizes="(min-width: 1300px) 1200px, 94vw" width="1440" height="900" loading="lazy" decoding="async" alt="The Magpie app. Areas and authors sit in a dark sidebar, and saved posts are listed as cards with their topics." /></picture>
             <picture data-shot="resources" hidden><source media="(max-width: 639px)" srcset="asset:resources-phone.webp" width="780" height="1440" /><img src="asset:resources-1440.webp" srcset="asset:resources-960.webp 960w, asset:resources-1440.webp 1440w, asset:resources-2400.webp 2400w" sizes="(min-width: 1300px) 1200px, 94vw" width="1440" height="900" loading="lazy" decoding="async" alt="The Resources view, listing repos and pages from saved posts with the number of saves for each." /></picture>
             <picture data-shot="find" hidden><source media="(max-width: 639px)" srcset="asset:find-phone.webp" width="780" height="1440" /><img src="asset:find-1440.webp" srcset="asset:find-960.webp 960w, asset:find-1440.webp 1440w, asset:find-2400.webp 2400w" sizes="(min-width: 1300px) 1200px, 94vw" width="1440" height="900" loading="lazy" decoding="async" alt="A search for “make a page feel alive” with 155 posts that match by meaning and a Pin as topic button." /></picture>
           </div>
-        </div>
-        <div class="views" data-shy role="group" aria-label="Views of the app">
-          <button type="button" data-view="posts" aria-pressed="true"><strong>Posts</strong><span>Filter by topic, author, keyword, time or media.</span></button>
-          <button type="button" data-view="resources" aria-pressed="false"><strong>Resources</strong><span>The repos, packages, videos and pages your posts link to, most saved first.</span></button>
-          <button type="button" data-view="find" aria-pressed="false"><strong>Pinned topics</strong><span>Pin a search as a topic, and later syncs keep it up to date.</span></button>
         </div>
       </section>
 
@@ -158,7 +160,7 @@
         <div class="address" data-stage aria-hidden="true"></div>
         <div class="local-words" data-shy>
           <h2>It lives at 127.0.0.1</h2>
-          <p>You host it. There's no Magpie account and no cloud copy of your library. Some text does leave your machine, and here is all of it.</p>
+          <p>You host it. There's no Magpie account and no cloud copy of your library. Some things do leave your machine, and here is what and why.</p>
         </div>
         <div class="ledger" data-shy>
           <div>
@@ -175,8 +177,9 @@
             <ul>
               <li>Post text goes to Jev, to sort posts and to search by meaning</li>
               <li>Post text goes to Claude through your own login, to name topics and write answers</li>
+              <li>Your X cookies go to X to sync, and pictures load from X while you browse</li>
               <li>Magpie opens each page your posts link to once, to read its title</li>
-              <li>Avatars and pictures load from X while you browse</li>
+              <li>Magpie asks GitHub about linked repos and new versions</li>
             </ul>
           </div>
         </div>
@@ -185,7 +188,7 @@
       <div class="turn to-dawn" aria-hidden="true" data-scene="dawn"></div>
 
       <section id="features" class="features" data-scene="calm" data-night="0">
-        <h2>What it does</h2>
+        <h2 data-shy>What it does</h2>
         <div class="list" data-shy>
           <div><h3>Keeps</h3><ul>
             <li>Syncs your bookmarks and likes every 3 hours</li>
@@ -223,7 +226,7 @@
           </ul></div>
         </div>
 
-        <div id="needs" class="needs">
+        <div id="needs" class="needs" data-shy>
           <div>
             <h2>What you need</h2>
             <ul>
@@ -239,7 +242,7 @@
           </aside>
         </div>
 
-        <div class="questions">
+        <div class="questions" data-shy>
           <h2>Questions</h2>
           <details><summary>Does it use the X API?</summary><p>No. It reads your bookmarks and likes with your browser's session cookies, through a tool called Birdclaw. You don't need a developer account.</p></details>
           <details><summary>What does it cost to run?</summary><p>Magpie has no account and no paid plan. Jev charges a small amount for sorting and for each search by meaning. Claude's work counts against your own Claude plan.</p></details>

@@ -74,7 +74,7 @@ export function searchDemo() {
     const meaning = nearestMeaning(words);
     if (meaning < 0) {
       show([], []);
-      tally.textContent = "Nothing in this small sample is about that. Your own library will do better.";
+      tally.textContent = "Nothing in this small sample is about that. Your own library might be.";
       return;
     }
     const { matches } = MEANING[meaning];
