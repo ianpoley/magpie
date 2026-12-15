@@ -121,7 +121,7 @@ test("a term never matches across two fields", () => {
   assert.equal(matchesKeyword(split, "spring animation"), true);
 });
 
-test("a keyword picks the linked page that holds it, by title or description, else the first page", () => {
+test("a keyword picks the linked page that holds the most of its words, by title or description, else the first page", () => {
   const first = { title: "Release notes", url: null, host: null, description: "What shipped this week" };
   const second = { title: "Motion guide", url: null, host: null, description: "Covers easing curves" };
   assert.equal(pageForKeyword([first, second], "easing"), second);
@@ -129,6 +129,10 @@ test("a keyword picks the linked page that holds it, by title or description, el
   assert.equal(pageForKeyword([first, second], "absent"), first);
   assert.equal(pageForKeyword([first, second], ""), first);
   assert.equal(pageForKeyword([], "easing"), null);
+  const titled = { title: "Motion basics", url: null, host: null, description: null };
+  assert.equal(pageForKeyword([titled, second], "motion easing"), second);
+  assert.equal(pageForKeyword([titled, second], "motion"), titled);
+  assert.equal(pageForKeyword([titled, second], '"easing curves"'), second);
   assert.equal(descriptionTerms(second, "easing"), "easing");
   assert.equal(descriptionTerms(second, "motion easing"), "easing");
   assert.equal(descriptionTerms(second, "motion guide"), "");
