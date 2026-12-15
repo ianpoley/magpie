@@ -50,7 +50,8 @@ function topicNests() {
       mood.topic = index;
       const from = document.createElement("strong");
       from.textContent = `${AUTHORS[post.by].name}, in ${TOPICS[index].name}`;
-      line.replaceChildren(post.text.split("\n\n")[0], from);
+      line.replaceChildren(from, post.text.replaceAll("\n\n", " "));
+      line.classList.add("picked");
     });
   }
 }
@@ -84,11 +85,19 @@ function appViews() {
   const buttons = all<HTMLButtonElement>("[data-view]");
   const shots = all("[data-shot]");
   let layer = 1;
+  const nearby = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    for (const shot of shots) shot.querySelector("img")!.loading = "eager";
+    nearby.disconnect();
+  }, { rootMargin: "100% 0px" });
+  nearby.observe(one("#app"));
   for (const button of buttons) {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", async () => {
       const next = shots.find((shot) => shot.dataset.shot === button.dataset.view)!;
       if (button.getAttribute("aria-pressed") === "true") return;
       press(buttons, button);
+      await next.querySelector("img")!.decode().catch(() => undefined);
+      if (button.getAttribute("aria-pressed") !== "true") return;
       const old = shots.filter((shot) => shot !== next);
       next.hidden = false;
       next.style.zIndex = String(++layer);

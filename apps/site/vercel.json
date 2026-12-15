@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "cd ../.. && bun install --frozen-lockfile --filter '@magpie/site'",
+  "installCommand": "true",
   "buildCommand": "bun run build",
   "outputDirectory": "dist",
   "headers": [

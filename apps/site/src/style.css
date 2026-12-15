@@ -82,8 +82,9 @@ h1 { font-size: clamp(3.1rem, 6.4vw, 6.25rem); line-height: 0.93; }
 
 .lost { height: 210svh; background: linear-gradient(in oklab, var(--haze), var(--day) 60%, var(--day)); }
 .lost .pin { display: grid; place-items: center; text-align: center; padding-inline: var(--gutter); }
-.lost-words { padding: 2.5rem; }
-.lost h2 { font-size: clamp(2.6rem, 8.2vw, 8rem); line-height: 0.92; }
+.lost-words { padding: 2.5rem 1rem; }
+html:not(.flying) :is(.poke, [data-hunt-line]) { visibility: hidden; }
+.lost h2 { font-size: clamp(2rem, 8.2vw, 8rem); line-height: 0.92; }
 .lost h2 span { display: block; }
 .lost-words p { margin-top: 1.5rem; font-size: 1.25rem; color: var(--ink-soft); }
 .gold-hit { position: fixed !important; z-index: 5 !important; top: 0; left: 0; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; }
@@ -105,7 +106,8 @@ h1 { font-size: clamp(3.1rem, 6.4vw, 6.25rem); line-height: 0.93; }
 .nest-name { font-weight: 620; line-height: 1.25; }
 .nest-count { color: var(--ink-soft); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
 .area button[aria-pressed="true"] { background: oklch(1 0 0 / 0.55); }
-.nest-post { min-height: 5.5rem; max-width: 46rem; margin: 1.5rem auto 0; text-align: center; font-size: 1.15rem; }
+.nest-post { width: fit-content; max-width: min(46rem, 100%); margin: 1.5rem auto 0; padding: 0.9rem 1.4rem; text-align: center; border-radius: 20px; line-height: 1.5; }
+.nest-post.picked { position: sticky; bottom: 1.25rem; z-index: 3; background: #fff; box-shadow: 0 0 0 1px oklch(0.24 0.04 258 / 0.07), 0 24px 50px -28px oklch(0.4 0.1 250 / 0.8); }
 .nest-post strong { display: block; font-size: 0.95rem; color: var(--ink-soft); font-weight: 550; }
 
 .search { padding: 7rem var(--gutter) 10rem; background: linear-gradient(in oklab, var(--day), var(--haze)); }
@@ -121,24 +123,25 @@ h1 { font-size: clamp(3.1rem, 6.4vw, 6.25rem); line-height: 0.93; }
 .tries { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.9rem 0.6rem 0; font-size: 0.95rem; color: var(--ink-soft); }
 .tries button { min-height: 2.5rem; padding-inline: 0.9rem; border-radius: 99px; background: oklch(0.95 0.03 60); color: var(--ink); transition: background-color 150ms, scale 150ms var(--out); }
 .tally { margin: 1rem 0.6rem 0.4rem; font-weight: 600; min-height: 1.6em; }
-.results { height: 23rem; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.results { height: 21rem; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .results li { display: flex; gap: 0.85rem; padding: 0.9rem 0.6rem; border-top: 1px solid oklch(0.24 0.04 258 / 0.08); transition: opacity 220ms var(--out), transform 320ms var(--out); transition-delay: calc(var(--at, 0) * 30ms); }
 @starting-style { .results li { opacity: 0; transform: translateY(14px); } }
 .results img { flex: none; width: 36px; height: 36px; border-radius: 11px; }
 .who { font-size: 0.9rem; color: var(--ink-soft); overflow-wrap: anywhere; }
 .who strong { color: var(--ink); }
 .said { line-height: 1.5; }
+.demo-note { margin: 0.75rem 0.6rem 0.25rem; padding-top: 0.75rem; border-top: 1px solid oklch(0.24 0.04 258 / 0.08); font-size: 0.9rem; color: var(--ink-soft); }
 .results mark { background: oklch(0.92 0.14 105); color: inherit; border-radius: 3px; }
 
 .app { overflow-x: clip; padding: 6rem var(--gutter) 5rem; background: linear-gradient(in oklab, var(--haze), var(--morning) 55%, var(--dawn)); view-timeline: --app block; }
 .app-words { text-align: center; }
-.window { max-width: 75rem; margin: 5rem auto 0; perspective: 1600px; perspective-origin: 50% 0; }
+.window { max-width: 75rem; margin: 3.5rem auto 0; perspective: 1600px; perspective-origin: 50% 0; }
 .shots { display: grid; border-radius: clamp(10px, 1.6vw, 20px); overflow: hidden; background: oklch(0.955 0.02 60); box-shadow: 0 0 0 1px oklch(0.24 0.04 258 / 0.1), 0 60px 120px -60px oklch(0.3 0.08 262 / 0.75); transform-origin: 50% 0; }
 .shots picture { grid-area: 1 / 1; }
 .shots img { width: 100%; }
 .shots .arriving { animation: wipe 620ms var(--through); }
 @keyframes wipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
-.views { max-width: 75rem; margin: 1.5rem auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.views { max-width: 75rem; margin: 2.5rem auto 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
 .views button { display: block; text-align: left; padding: 1.1rem 1.25rem; border-radius: 18px; color: var(--ink-soft); line-height: 1.45; transition: background-color 180ms, scale 150ms var(--out); }
 .views strong { display: block; font: 700 1.35rem/1.2 var(--display); letter-spacing: -0.02em; color: var(--ink); margin-bottom: 0.25rem; }
 .views button[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 1px oklch(0.24 0.04 258 / 0.07), 0 16px 30px -22px oklch(0.5 0.1 50 / 0.8); }
@@ -236,7 +239,7 @@ kbd, .list code { font: 500 0.88em var(--mono); padding: 0.1em 0.4em; border-rad
   .hero, .install { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .hero { grid-template-rows: auto auto auto; row-gap: 2rem; padding-top: 6.5rem; }
   .hero-words { justify-self: start; max-width: 40rem; }
-  .hero-bird { justify-self: center; width: min(100%, 38rem); }
+  .hero-bird { justify-self: center; width: min(100%, 38rem); margin-top: 0; }
   .install-words { order: 0; }
   .home-bird { justify-self: center; width: min(100%, 34rem); }
   .topics-words { grid-template-columns: 1fr; }
@@ -273,10 +276,15 @@ kbd, .list code { font: 500 0.88em var(--mono); padding: 0.1em 0.4em; border-rad
   .needs, .questions { margin-top: 5rem; }
   .demo { margin-block: 5rem 3rem; padding: 0.75rem; border-radius: 24px; }
   .field { padding-left: 0.9rem; }
-  .window { margin-top: 4rem; margin-inline: auto; width: min(100%, 22rem); }
+  .views { grid-template-columns: repeat(3, 1fr); }
+  .views button { padding: 0.8rem 0.5rem; text-align: center; }
+  .views span { display: none; }
+  .views strong { font-size: 1.05rem; margin: 0; }
+  .window { margin-top: 3rem; margin-inline: auto; width: min(100%, 22rem); }
   .address { margin-bottom: 3rem; }
   .local { padding-top: 7rem; }
   .lost-words { padding: 1.5rem 0; }
+  .lost h2 { font-size: 10.8vw; }
 }
 
 @supports (animation-timeline: view()) {

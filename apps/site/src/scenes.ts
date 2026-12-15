@@ -33,8 +33,8 @@ function hunt(): Formation {
       crowd.place(bird, seconds, rect, spot);
       if (bird !== GOLD_BIRD) return;
       const t = seconds * 0.42;
-      spot.x = rect.width * (0.5 + 0.4 * Math.sin(t * 1.3 + 1));
-      spot.y = rect.height * (0.5 + 0.34 * Math.sin(t * 2.1));
+      spot.x = rect.width * (0.5 + 0.35 * Math.sin(t * 1.3 + 1));
+      spot.y = rect.height * (0.56 + 0.3 * Math.sin(t * 2.1));
       spot.z = 290;
       spot.size = 25;
       [spot.r, spot.g, spot.b] = gold;

@@ -28,7 +28,7 @@ type Line = ["you" | "does" | "says" | "item", string];
 const SESSIONS: Line[][] = [
   [
     ["you", "What have I saved about scroll animations?"],
-    ["does", 'magpie topic "Scroll Animations" --limit 8'],
+    ["does", 'query.mjs topic "Scroll Animations" --limit 8'],
     ["says", `You have ${sizeOf("scroll")} posts on this. Three ideas come up most:`],
     ["item", "Use animation-timeline: view(), with no library. @wren_writes_shaders"],
     ["item", "Pin the scene and leave the wheel alone. @kestrel_hovers_states"],
@@ -37,8 +37,8 @@ const SESSIONS: Line[][] = [
   ],
   [
     ["you", "Which libraries do my saved posts keep linking to?"],
-    ["does", 'magpie resources "Coding Agents"'],
-    ["does", 'magpie resources "Graphics"'],
+    ["does", 'query.mjs resources "Coding Agents"'],
+    ["does", 'query.mjs resources "Graphics"'],
     ["says", "Most saved first:"],
     ["item", "modelcontextprotocol/servers, in 14 posts"],
     ["item", "mrdoob/three.js, in 11 posts"],
@@ -46,7 +46,7 @@ const SESSIONS: Line[][] = [
   ],
   [
     ["you", "Use my bookmarks to plan a SQLite setup."],
-    ["does", 'magpie topic "SQLite" --limit 8'],
+    ["does", 'query.mjs topic "SQLite" --limit 8'],
     ["says", "From your saves, I'd do this:"],
     ["item", "Turn on WAL and set busy_timeout. @plover_plays_with_sql"],
     ["item", "Use FTS5 before adding a search service. @plover_plays_with_sql"],
