@@ -16,8 +16,9 @@ const browser = await chromium.launch({ channel: "chrome" });
 
 const webp = (from, to, width) => execFileSync("cwebp", ["-quiet", "-q", "82", ...(width ? ["-resize", String(width), "0"] : []), join(shots, from), "-o", join(assets, to)]);
 
-const hideSampleWarnings = (page) =>
+const hideDistractions = (page) =>
   page.evaluate(() => {
+    for (const sky of document.querySelectorAll(".flock-sky")) sky.style.visibility = "hidden";
     for (const element of document.querySelectorAll("p, div, button, li")) if (element.children.length < 3 && element.textContent.trim().startsWith("The keychain isn")) element.remove();
     for (const dot of document.querySelectorAll("[class*=bg-like]")) if (dot.getBoundingClientRect().width < 10 && dot.getBoundingClientRect().x < 440) dot.remove();
     document.activeElement?.blur();
@@ -31,7 +32,7 @@ async function openApp(options, sidebar) {
 }
 
 const snap = async (page, name, clip) => {
-  await hideSampleWarnings(page);
+  await hideDistractions(page);
   await page.waitForTimeout(500);
   await page.screenshot({ path: join(shots, name), clip });
 };
