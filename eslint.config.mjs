@@ -11,6 +11,7 @@ export default defineConfig([
     "**/.next-b/**",
     "**/out/**",
     "**/build/**",
+    "**/dist/**",
     "**/next-env.d.ts",
     ".claude/**",
     "data/**",
