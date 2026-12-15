@@ -24,7 +24,15 @@ export const descriptionTerms = (page: LinkedPage, query: string): string =>
     .join(" ");
 
 export function pageForKeyword(pages: LinkedPage[], query: string): LinkedPage | null {
-  return pages.find((page) => hasHit(page.title, query) || hasHit(page.description, query)) ?? pages[0] ?? null;
+  const terms = keywordTerms(query);
+  const covered = (page: LinkedPage): number => terms.filter((term) => hasHit(page.title, term, true) || hasHit(page.description, term, true)).length;
+  let best: LinkedPage | null = null;
+  let bestCount = -1;
+  for (const page of pages) {
+    const count = covered(page);
+    if (count > bestCount) [best, bestCount] = [page, count];
+  }
+  return best;
 }
 
 export function aroundHit(text: string, query: string, after: number, lead = 48): string {

@@ -203,7 +203,7 @@ Whether every word of the query, and every phrase in quotes, occurs somewhere in
 
 #### 0013.60 `pageForKeyword`
 
-A post that a search finds only through a linked page's description must show why. So while a keyword is set, a card and a list row show the linked page that holds it, by title or description, and not always the first. When a word of the query is in the description and not in the title, the card shows a short part of the description with the words marked, in place of the host, and the post window shows that part under the page's title. The text of the card still drops a trailing link by the first page, as the row and the post window do. Without a keyword, all three show the first page, as before.
+A post that a search finds only through a linked page's description must show why. So while a keyword is set, a card and a list row show the linked page that holds the most words of the query, by title or description, and not always the first. Of two pages that hold as many words, the earlier one wins. A query of two words can find a post through the title of one page and the description of another, and the page that holds only the first word would leave the second unmarked. When a word of the query is in the description and not in the title, the card shows a short part of the description with the words marked, in place of the host, and the post window shows that part under the page's title. The text of the card still drops a trailing link by the first page, as the row and the post window do. Without a keyword, all three show the first page, as before.
 
 ### `apps/web/src/lib/similar.ts`
 
