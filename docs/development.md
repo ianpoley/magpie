@@ -23,7 +23,7 @@ The dev server uses port 3000 and the installed service uses 3030, so both can r
 ```
 install.sh        # one-command installer: Bun, clone or update, then setup
 apps/web/         # @magpie/web: the Next.js corpus screen
-apps/site/        # @magpie/site: the marketing site, a static page with no framework
+apps/site/        # @magpie/site: the marketing site, two static pages with no framework
 packages/engine/  # @magpie/engine: sync, export, categorize, worker, service installer
 packages/skill/   # the magpie Claude skill (symlinked into ~/.claude/skills)
 docs/adr/         # decisions the code cannot state, one file per subsystem

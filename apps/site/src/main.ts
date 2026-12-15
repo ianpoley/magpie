@@ -48,7 +48,7 @@ function goldHunt() {
 
   const watch = new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting && !started) started = performance.now();
-    gold.hidden = !entry.isIntersecting || caught || !flock;
+    gold.hidden = !entry.isIntersecting || caught || document.documentElement.classList.contains("grounded");
   }, { threshold: 0.9 });
   watch.observe(one("#lost .pin"));
 
@@ -89,9 +89,11 @@ function appViews() {
       next.classList.add("arriving");
       const { left, top, width } = one(".shots").getBoundingClientRect();
       flock?.burst({ x: left + width / 2, y: top + 30, force: 1500, reach: width * 0.7 });
-      next.addEventListener("animationend", () => {
+      const coverOld = () => {
         if (button.getAttribute("aria-pressed") === "true") for (const shot of old) shot.hidden = true;
-      }, { once: true });
+      };
+      if (next.getAnimations().length === 0) coverOld();
+      else next.addEventListener("animationend", coverOld, { once: true });
     });
   }
 }

@@ -3,11 +3,11 @@ import { BIRDS, mood } from "./scenes.ts";
 
 const all = <T extends HTMLElement>(selector: string, root: ParentNode = document) => [...root.querySelectorAll<T>(selector)];
 
-export function wordsIn(text: string): string[] {
+function wordsIn(text: string): string[] {
   return text.toLowerCase().split(/[^\p{L}\p{N}@:-]+/u).filter(Boolean);
 }
 
-export function keywordMatches(words: string, texts: string[]): number[] {
+function keywordMatches(words: string, texts: string[]): number[] {
   const wanted = wordsIn(words);
   return texts.flatMap((text, index) => (wanted.every((word) => text.includes(word)) ? [index] : []));
 }
@@ -19,7 +19,7 @@ const HINTS: [string[], number][] = [
   [["sleep", "tired", "wake", "bedtime", "morning", "night"], 2],
 ];
 
-export function nearestMeaning(words: string): number {
+function nearestMeaning(words: string): number {
   const wanted = wordsIn(words).filter((word) => word.length > 2);
   const exact = wanted.flatMap((word) => STEMS.get(word) ?? []);
   if (exact.length > 0) return exact[0];
@@ -73,8 +73,10 @@ export function searchDemo() {
     if (!words) return input.focus();
     const meaning = nearestMeaning(words);
     if (meaning < 0) {
-      show([], []);
-      tally.textContent = "Nothing in this small sample is about that. Your own library might be.";
+      const order = keywordMatches(words, texts);
+      show(order, wordsIn(words));
+      const reach = "This demo can only search by meaning for a few things, like the examples above.";
+      tally.textContent = order.length === 0 ? reach : `${reach} ${order.length === 1 ? "This post has" : "These posts have"} your words.`;
       return;
     }
     const { matches } = MEANING[meaning];

@@ -1,9 +1,7 @@
 import type { Burst } from "./flock.ts";
+import { DAMP, EYE, GOLD_DEPTH, POINTER_PUSH, POINTER_REACH, STIFF } from "./physics.ts";
 
-const STIFF = 34;
-const DAMP = 8.6;
-const REACH = 92;
-const DEPTH = 1 + 290 / 1100;
+const DEPTH = 1 + GOLD_DEPTH / EYE;
 
 type Pointer = { x: number; y: number; vx: number; vy: number };
 
@@ -23,16 +21,16 @@ export function createGold() {
     bird,
     shove: ({ x, y, force, reach }: Burst) => shove({ x, y }, reach, force),
     fly(hunting: boolean, width: number, height: number, seconds: number, dt: number, pointer: Pointer, still: boolean) {
+      const t = seconds * 0.42;
+      const x = width * (0.5 + 0.35 * Math.sin(t * 1.3 + 1));
+      const y = height * (0.56 + 0.3 * Math.sin(t * 2.1));
+      if (!hunting || still) Object.assign(bird, { x, y, vx: 0, vy: 0 });
       if (!hunting) {
         bird.held = 0;
         return;
       }
-      const t = seconds * 0.42;
-      const x = width * (0.5 + 0.35 * Math.sin(t * 1.3 + 1));
-      const y = height * (0.56 + 0.3 * Math.sin(t * 2.1));
-      if (bird.held === 0 || still) Object.assign(bird, { x, y, vx: 0, vy: 0 });
       bird.held = still ? 1 : Math.min(1, bird.held + dt * 2);
-      shove(pointer, REACH, 5200 * dt);
+      shove(pointer, POINTER_REACH, POINTER_PUSH * dt);
       const damp = Math.exp(-DAMP * dt);
       bird.vx = (bird.vx + (x - bird.x) * STIFF * dt) * damp;
       bird.vy = (bird.vy + (y - bird.y) * STIFF * dt) * damp;

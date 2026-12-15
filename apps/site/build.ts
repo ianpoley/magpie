@@ -74,7 +74,7 @@ function head({ path, facts }: Page): string {
   ].join("\n    ");
 }
 
-export async function build(): Promise<void> {
+async function build(): Promise<void> {
   await rm(out, { recursive: true, force: true });
   await mkdir(out, { recursive: true });
   const urls = await assets();
@@ -106,7 +106,10 @@ export async function build(): Promise<void> {
       .replace("<!--site-script-->", `<script type="module" src="${base}/assets/${basename(bundled(page.script, ".js").path)}"></script>`)
       .replace(/\n\s+/g, "\n")
       .replace("<!--agent-prompt-->", () => prompt);
-    await Bun.write(join(out, page.path, "index.html"), linked(html));
+    const finished = linked(html);
+    const astray = [...finished.matchAll(/(?:href|src|srcset)="(\/[^"]*)"/g)].find(([, path]) => !path.startsWith(`${base}/`));
+    if (astray) throw new Error(`${page.source} links to ${astray[1]}, which is outside ${base}/`);
+    await Bun.write(join(out, page.path, "index.html"), finished);
   }
   await rm(style.path);
 

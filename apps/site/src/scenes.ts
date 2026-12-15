@@ -8,7 +8,7 @@ export const BIRDS = 1600;
 const SLOW_FRAME_MS = 40;
 const TAP_SLOP = 10;
 
-export const mood = { topic: -1, found: 0, hunting: false, goldX: 0, goldY: 0 };
+export const mood = { topic: -1, found: 0, goldX: 0, goldY: 0 };
 
 const AREA_INKS: Record<string, string> = { Food: "#c2542c", Travel: "#2d6fc0", "Work & Money": "#127d73", "Making Things": "#7a52c7", Health: "#c23a68" };
 
@@ -81,8 +81,9 @@ function formations(size: { width: number; height: number }, tilts: boolean) {
 
 function settleNests(flock: Flock) {
   const origin = stage("topics").getBoundingClientRect();
-  const largest = Math.max(...TOPICS.map((topic) => topic.size));
-  for (const button of document.querySelectorAll<HTMLElement>("[data-nest]")) {
+  const buttons = [...document.querySelectorAll<HTMLElement>("[data-nest]")];
+  const largest = Math.max(...buttons.map((button) => Number(button.dataset.size)));
+  for (const button of buttons) {
     const index = Number(button.dataset.nest);
     const rect = button.querySelector(".nest")!.getBoundingClientRect();
     const room = Math.min(rect.width, rect.height * 1.5) / 2;
@@ -91,6 +92,7 @@ function settleNests(flock: Flock) {
   }
 }
 
+type Turn = { top: number; bottom: number; to: number };
 type Scene = { formation: Formation; arrive: number; leave: number; top: number; night: number };
 
 function survey(all: Record<string, Formation>): Scene[] {
@@ -119,7 +121,7 @@ function momentAt(scenes: Scene[], at: number): Moment {
   return mix === 0 ? { from: from.formation, to: from.formation, mix: 0 } : { from: from.formation, to: to.formation, mix };
 }
 
-function nightAt(turns: { top: number; bottom: number; to: number }[], y: number): number {
+function nightAt(turns: Turn[], y: number): number {
   let night = 0;
   for (const turn of turns) {
     const through = Math.min(1, Math.max(0, (y - turn.top) / (turn.bottom - turn.top)));
@@ -144,7 +146,7 @@ export function launch() {
   let ratio = Math.min(devicePixelRatio, innerWidth < 640 ? 2 : 1.75);
   let scenes: Scene[] = [];
   let placedWords: Placed[] = [];
-  let turns: { top: number; bottom: number; to: number }[] = [];
+  let turns: Turn[] = [];
   let before = 0;
   let clock = 0;
   let slow = 0;
@@ -177,8 +179,7 @@ export function launch() {
   };
 
   const trackGold = (moment: Moment) => {
-    mood.hunting = moment.from === all.lost && moment.to === all.lost;
-    if (!mood.hunting || gold.hidden) return;
+    if (moment.from !== all.lost || moment.to !== all.lost) return;
     const [x, y] = flock.goldAt();
     mood.goldX = x;
     mood.goldY = y;
