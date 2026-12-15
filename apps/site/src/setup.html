@@ -97,8 +97,8 @@
         <dl>
           <div><dt>Update</dt><dd><code>git pull</code> rebuilds the app and restarts it in the background. The sidebar tells you when a new version is out.</dd></div>
           <div><dt>Something's wrong</dt><dd><code>bun run service:status</code> shows what is running and how the last sync went. Or run <code>bun run setup</code> again.</dd></div>
-          <div><dt>Back up</dt><dd>Copy <code>state/corpus.sqlite</code>. It holds your topics and edits, and X can't give those back.</dd></div>
-          <div><dt>Remove</dt><dd><code>bun run service:uninstall -- --purge-secrets</code> stops the services and deletes your cookies and key. Then delete the folder to delete your posts.</dd></div>
+          <div><dt>Back up</dt><dd><code>sqlite3 state/corpus.sqlite "VACUUM INTO 'corpus-backup.sqlite'"</code> makes a complete copy, even while Magpie runs. The file holds your topics and edits, and X can't give those back.</dd></div>
+          <div><dt>Remove</dt><dd><code>bun run service:uninstall -- --purge-secrets</code> stops the services and deletes your cookies and key. Then delete the folder. Birdclaw, the tool that does the syncing, keeps its own copy of your posts in <code>~/.birdclaw</code>, so delete that too unless you use Birdclaw for something else.</dd></div>
         </dl>
         <p>Every detail is in the <a href="https://github.com/ianpoley/magpie/blob/main/packages/engine/SETUP.md">full setup reference</a> and the <a href="https://github.com/ianpoley/magpie/blob/main/docs/usage.md">usage guide</a>. Stuck? <a href="https://github.com/ianpoley/magpie/issues">Open an issue</a>.</p>
       </section>

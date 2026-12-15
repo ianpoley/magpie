@@ -363,5 +363,6 @@ kbd, .list code { font: 500 0.88em var(--mono); padding: 0.1em 0.4em; border-rad
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; transition-delay: 0s !important; }
   .tall { height: auto; }
+  .lost { height: 210svh; }
   .lost .pin { height: 100svh; }
 }

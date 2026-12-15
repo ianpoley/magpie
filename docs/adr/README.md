@@ -24,4 +24,4 @@ Each entry has a heading with its number and the symbol it applies to, then the 
 | [0016](0016-styles.md) | Design tokens and styles | 21 |
 | [0017](0017-tests.md) | Tests and fixtures | 15 |
 | [0018](0018-mcp.md) | The MCP server | 9 |
-| [0020](0020-site.md) | The marketing site | 10 |
+| [0020](0020-site.md) | The marketing site | 12 |

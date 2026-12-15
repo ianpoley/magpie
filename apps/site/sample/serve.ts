@@ -7,6 +7,7 @@ import { zstdDecompressSync } from "node:zlib";
 
 import { avatar, picture } from "./art.ts";
 import { FIND_WORDS } from "./answer.ts";
+import { positionOf } from "./library.ts";
 import { postId, seed, topicsOf } from "./seed.ts";
 
 const HOUR = 3_600_000;
@@ -20,7 +21,7 @@ const config = join(scratch, "config");
 const bird = join(scratch, "bird");
 const claude = join(scratch, "claude");
 
-const RIPE_BANANAS = 29;
+const RIPE_BANANAS = positionOf("ripe-bananas");
 const likelihood = (topic: string, id: string): number => {
   const wanted = topic === FIND_WORDS ? "dinner" : "trips";
   const rank = Number(BigInt(id) - BigInt(postId(0)));

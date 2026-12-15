@@ -1,4 +1,4 @@
-export const LIBRARY_SIZE = 1600;
+export const LIBRARY_SIZE = 2347;
 
 export type Author = { name: string; handle: string; ink: string; sky: string };
 
@@ -38,6 +38,7 @@ export const TOPICS: Topic[] = [
 ];
 
 export type SamplePost = {
+  id?: string;
   by: keyof typeof AUTHORS;
   topics: string[];
   text: string;
@@ -49,44 +50,50 @@ export type SamplePost = {
 };
 
 export const POSTS: SamplePost[] = [
-  { by: "puffin", topics: ["dinner"], text: "Miso butter noodles for one: 1 tbsp butter, 1 tsp white miso, a splash of pasta water, black pepper. Stir off the heat or the miso turns grainy.", likes: 4120, art: "bowl", liked: true },
-  { by: "heron", topics: ["trips"], text: "Book the first night and the last night. Leave the middle open. Every trip I still talk about had a gap in it.", likes: 3310, art: "waves", liked: true },
+  { id: "miso-noodles", by: "puffin", topics: ["dinner"], text: "Miso butter noodles for one: 1 tbsp butter, 1 tsp white miso, a splash of pasta water, black pepper. Stir off the heat or the miso turns grainy.", likes: 4120, art: "bowl", liked: true },
+  { id: "open-middle", by: "heron", topics: ["trips"], text: "Book the first night and the last night. Leave the middle open. Every trip I still talk about had a gap in it.", likes: 3310, art: "waves", liked: true },
   { by: "plover", topics: ["money"], text: "Move money to savings the morning you get paid, not at the end of the month. You don't miss what you never saw.", likes: 2870, art: "bars" },
   { by: "jay", topics: ["design"], text: "Pick one loud color and let everything else be quiet. It works for a slide, a room and an outfit.", likes: 1980, art: "type", liked: true },
   { by: "kestrel", topics: ["hikes"], text: "Turn back at the time you picked, not at the top. The summit will still be there next month.", likes: 1640, art: "peaks" },
   { by: "starling", topics: ["ai"], text: "The prompt I paste before every refactor:\n\nList every caller of this function first. Show me the list. Change nothing until I say go.\n\nIt has saved me from three bad afternoons this month.", likes: 2240, liked: true },
-  { by: "heron", topics: ["trips", "packing"], text: "Take the early train, leave your bag at the station, and you get a whole extra day in the city.", likes: 1710, link: { url: "https://www.seat61.com/", title: "The Man in Seat 61" } },
+  { id: "early-train", by: "heron", topics: ["trips", "packing"], text: "Take the early train, leave your bag at the station, and you get a whole extra day in the city.", likes: 1710, link: { url: "https://www.seat61.com/", title: "The Man in Seat 61" } },
   { by: "robin", topics: ["running"], text: "Slow down. If you can't chat while you run, you're going too fast to get faster.", likes: 3050, liked: true },
   { by: "ibis", topics: ["jobs"], text: "Before an interview, write down five stories from your last job. Almost every question is asking for one of them.", likes: 5210, liked: true },
   { by: "puffin", topics: ["baking"], text: "No-knead bread is mostly waiting. Flour, water, salt, a pinch of yeast, twelve hours on the counter, then a very hot pot.", likes: 2390, art: "loaf" },
-  { by: "lark", topics: ["sleep"], text: "Same alarm every day, weekends too. It did more for my sleep than any gadget I bought.", likes: 2075, art: "moon", liked: true },
+  { id: "same-alarm", by: "lark", topics: ["sleep"], text: "Same alarm every day, weekends too. It did more for my sleep than any gadget I bought.", likes: 2075, art: "moon", liked: true },
   { by: "swift", topics: ["writing"], text: "Cut your first paragraph. The second one is usually where you started saying something.", likes: 2940, art: "type" },
   { by: "wren", topics: ["packing", "trips"], text: "Pack for one week, however long the trip is. Every city has a laundromat.", likes: 1885, art: "grid", liked: true },
-  { by: "plover", topics: ["dinner", "money"], text: "Cook twice as much rice as you need. Tomorrow it's fried rice in ten minutes, and you didn't order in.", likes: 1425, art: "bowl" },
+  { id: "double-rice", by: "plover", topics: ["dinner", "money"], text: "Cook twice as much rice as you need. Tomorrow it's fried rice in ten minutes, and you didn't order in.", likes: 1425, art: "bowl" },
   { by: "finch", topics: ["coffee"], text: "Weigh the beans and the water, 1 to 16. A kitchen scale fixed my coffee before any machine did.", likes: 1240 },
-  { by: "heron", topics: ["trips"], text: "Walk the neighborhood the evening you arrive, before you open a map. You'll know where breakfast is.", likes: 1560, art: "waves", liked: true },
+  { id: "evening-walk", by: "heron", topics: ["trips"], text: "Walk the neighborhood the evening you arrive, before you open a map. You'll know where breakfast is.", likes: 1560, art: "waves", liked: true },
   { by: "starling", topics: ["ai"], text: "Make the agent show you a screenshot before it says done. Half of my bugs were things it could have seen.", likes: 4480, art: "code", liked: true },
-  { by: "puffin", topics: ["dinner"], text: "Salt the onions at the start, not the end. They give up water sooner and you get brown instead of beige.", likes: 640, bookmarked: false, liked: true },
+  { id: "salt-onions", by: "puffin", topics: ["dinner"], text: "Salt the onions at the start, not the end. They give up water sooner and you get brown instead of beige.", likes: 640, bookmarked: false, liked: true },
   { by: "ibis", topics: ["ai"], text: "Give your assistant a source you already trust. Mine reads the things I saved, not the open web, and the answers got better overnight.", likes: 2630, link: { url: "https://modelcontextprotocol.io/", title: "Model Context Protocol" } },
-  { by: "kestrel", topics: ["trips"], text: "Ask the person at the front desk where they eat on their day off. Never ask where you should eat.", likes: 6140, liked: true },
+  { id: "front-desk", by: "kestrel", topics: ["trips"], text: "Ask the person at the front desk where they eat on their day off. Never ask where you should eat.", likes: 6140, liked: true },
   { by: "jay", topics: ["design"], text: "Limit yourself to three colors and one light source. Drawing gets easier the moment you take options away.", likes: 1190, art: "bird" },
   { by: "plover", topics: ["money"], text: "Write down every subscription you pay for. I found four I'd forgotten, and one for an app I deleted years ago.", likes: 2210, art: "bars", liked: true },
   { by: "wren", topics: ["trips"], text: "Put the plan in one shared note: addresses, booking numbers, the last train home. One note, and everyone has it.", likes: 1330 },
-  { by: "robin", topics: ["running", "sleep"], text: "Lay out your running clothes the night before. Morning you is tired and bad at decisions.", likes: 980 },
+  { id: "running-clothes", by: "robin", topics: ["running", "sleep"], text: "Lay out your running clothes the night before. Morning you is tired and bad at decisions.", likes: 980 },
   { by: "ibis", topics: ["jobs"], text: "Ask what the last person in this role went on to do. The pause tells you more than the answer.", likes: 3870, liked: true },
   { by: "swift", topics: ["writing", "jobs"], text: "The best cover letter I ever read was four sentences. What they'd noticed, what they'd do, why them, thanks.", likes: 1115 },
-  { by: "finch", topics: ["dinner"], text: "Sheet pan sausages, grapes and red onion in a hot oven. 25 minutes, one pan to wash, and it looks like you tried.", likes: 1270, art: "bowl", liked: true },
-  { by: "lark", topics: ["sleep"], text: "Can't drift off? Get up, sit somewhere dim, read something dull. Go back when your eyes do.", likes: 870, art: "moon" },
+  { id: "sheet-pan", by: "finch", topics: ["dinner"], text: "Sheet pan sausages, grapes and red onion in a hot oven. 25 minutes, one pan to wash, and it looks like you tried.", likes: 1270, art: "bowl", liked: true },
+  { id: "drift-off", by: "lark", topics: ["sleep"], text: "Can't drift off? Get up, sit somewhere dim, read something dull. Go back when your eyes do.", likes: 870, art: "moon" },
   { by: "kestrel", topics: ["packing", "hikes"], text: "Wear the boots on the plane. They're the heaviest thing you own and they never fit in the bag.", likes: 930, art: "peaks" },
-  { by: "puffin", topics: ["baking"], text: "Ripe bananas go in the freezer, peel off. Now banana bread is something you can decide on a Tuesday.", likes: 760, art: "loaf", liked: true },
+  { id: "ripe-bananas", by: "puffin", topics: ["baking"], text: "Ripe bananas go in the freezer, peel off. Now banana bread is something you can decide on a Tuesday.", likes: 760, art: "loaf", liked: true },
 ];
+
+export function positionOf(id: string): number {
+  const position = POSTS.findIndex((post) => post.id === id);
+  if (position < 0) throw new Error(`No sample post is named ${id}`);
+  return position;
+}
 
 export type MeaningQuery = { words: string; matches: number[] };
 
 export const MEANING: MeaningQuery[] = [
-  { words: "a quick weeknight dinner", matches: [26, 0, 13, 17] },
-  { words: "get to know a new city", matches: [15, 19, 6, 1] },
-  { words: "stop waking up exhausted", matches: [10, 27, 23] },
+  { words: "a quick weeknight dinner", matches: ["sheet-pan", "miso-noodles", "double-rice", "salt-onions"].map(positionOf) },
+  { words: "get to know a new city", matches: ["evening-walk", "front-desk", "early-train", "open-middle"].map(positionOf) },
+  { words: "stop waking up exhausted", matches: ["same-alarm", "drift-off", "running-clothes"].map(positionOf) },
 ];
 
 const FILLER: Record<string, string[]> = {

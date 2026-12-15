@@ -1,3 +1,8 @@
+import { KIND } from "./formations.ts";
+import { DAMP, EYE, GOLD_DEPTH, POINTER_PUSH, POINTER_REACH, STIFF } from "./physics.ts";
+
+const float = (value: number) => (Number.isInteger(value) ? `${value}.` : String(value));
+
 export const MAX_BURSTS = 4;
 export const MAX_WORDS = 12;
 export const MAX_NESTS = 16;
@@ -52,9 +57,7 @@ Spot swarm(vec4 nature, vec4 rect, vec4 shape, float rise) {
 
 Spot hunt(vec4 nature, vec4 rect, vec4 shape, float rise) {
   if (gl_VertexID > 0) return swarm(nature, rect, shape, rise);
-  float t = view.z * .42;
-  vec2 at = rect.zw * vec2(.5 + .35 * sin(t * 1.3 + 1.), .56 + .3 * sin(t * 2.1));
-  return Spot(vec3(at, 290.), 25., vec3(1., 0., 0.), 0., vec4(GOLD, .95));
+  return Spot(vec3(gold.xy, ${float(GOLD_DEPTH)}), 25., vec3(1., 0., 0.), 0., vec4(GOLD, .95));
 }
 
 Spot picture(vec4 rect, vec4 shape) {
@@ -104,11 +107,11 @@ Spot ledge(vec4 nature, vec4 rect, vec4 shape, vec4 more) {
 
 Spot spotIn(vec4 set[3], vec4 nature) {
   int kind = int(set[2].w);
-  if (kind == 1) return picture(set[0], set[1]);
-  if (kind == 2) return nested(nature, set[0]);
-  if (kind == 3) return ring(nature, set[0]);
-  if (kind == 4) return ledge(nature, set[0], set[1], set[2]);
-  if (kind == 5) return hunt(nature, set[0], set[1], set[2].x);
+  if (kind == ${KIND.picture}) return picture(set[0], set[1]);
+  if (kind == ${KIND.nests}) return nested(nature, set[0]);
+  if (kind == ${KIND.ring}) return ring(nature, set[0]);
+  if (kind == ${KIND.ledge}) return ledge(nature, set[0], set[1], set[2]);
+  if (kind == ${KIND.hunt}) return hunt(nature, set[0], set[1], set[2].x);
   return swarm(nature, set[0], set[1], set[2].x);
 }
 
@@ -129,7 +132,7 @@ vec2 aroundWords(vec2 at, float rank) {
 
 float seenBesideWords(vec3 at) {
   vec2 mid = view.xy * .5;
-  vec2 on = mid + (at.xy - mid) * (1. + at.z / 1100.);
+  vec2 on = mid + (at.xy - mid) * (1. + at.z / ${float(EYE)});
   float seen = 1.;
   for (int i = 0; i < int(counts.x); i++) {
     vec2 inside = min(on - words[i].xy, words[i].zw - on);
@@ -142,8 +145,8 @@ vec3 shoved(vec3 at, vec3 rank, float dt) {
   vec3 shove = vec3(0.);
   vec2 off = at.xy - pointer.xy;
   float near = length(off) + .01;
-  if (near < 92.) {
-    float force = (1. - near / 92.) * 5200. * dt;
+  if (near < ${float(POINTER_REACH)}) {
+    float force = (1. - near / ${float(POINTER_REACH)}) * ${float(POINTER_PUSH)} * dt;
     shove += vec3(off / near * force + pointer.zw * .05, (rank.x - .5) * force);
   }
   for (int i = 0; i < int(counts.y); i++) {
@@ -187,11 +190,11 @@ void main() {
   } else {
     place.y += flight.y;
     speed += shoved(place, rank, dt);
-    speed = (speed + (goal - place) * 34. * (.6 + rank.y * .9) * dt) * exp(-8.6 * (.75 + rank.z * .5) * dt);
+    speed = (speed + (goal - place) * ${float(STIFF)} * (.6 + rank.y * .9) * dt) * exp(-${float(DAMP)} * (.75 + rank.z * .5) * dt);
     place += speed * dt;
   }
   if (gl_VertexID == 0 && gold.z > 0.) {
-    place = mix(place, vec3(gold.xy, 290.), gold.z);
+    place = mix(place, vec3(gold.xy, ${float(GOLD_DEPTH)}), gold.z);
     speed *= 1. - gold.z;
   }
 
@@ -256,7 +259,7 @@ void main() {
   vec3 world = side == LEG ? f * p.x + r * p.z + vec3(0., p.y, 0.) : f * p.x + u * p.y + r * p.z;
   world *= place.w * mix(.8, 1., seen);
   vec3 wn = f * n.x + u * n.y + r * n.z;
-  float depth = 1. + place.z / 1100.;
+  float depth = 1. + place.z / ${float(EYE)};
   vec2 mid = view.xy * .5;
   vec2 at = mid + (place.xy - mid) * depth + vec2(world.x, -world.y) * depth;
   gl_Position = vec4(at.x / view.x * 2. - 1., 1. - at.y / view.y * 2., -(place.z + world.z) / 1200., 1.);
