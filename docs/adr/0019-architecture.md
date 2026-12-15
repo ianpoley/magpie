@@ -169,8 +169,8 @@ One rule that two workspaces need does not always have one implementation. The s
 
 #### 0019.14 The checks run on every pull request
 
-A workflow runs `bun run lint`, `bun run typecheck` and `bun run test` on each pull request. Before it, each rule in this record held only when someone ran the checks by hand. The owner approved it in the ledger of the 2026-11-27 run.
+A workflow runs `bun run lint`, `bun run typecheck`, `bun run test` and `bun run build` on each pull request. Before it, each rule in this record held only when someone ran the checks by hand. The owner approved it in the ledger of the 2026-11-27 run.
 
 It runs on macOS, because the tests only ever ran there. Some tests stub a shell tool, and the service code has a launchd half and a systemd half. It reads the Node version from `.node-version` and the Bun version from `packageManager` in `package.json`, so neither is written twice. It has read access only, takes no secret and does not keep the checkout's token, so a pull request from a fork is safe to run. It stops after 20 minutes.
 
-It does not run `bun run build`, which takes about a minute and holds no rule of this record. It does not change how a pull request merges: no branch rule requires the check.
+The build is there for the rule that the web app loads engine code only at run time (0019.5): a static import that the lint misses breaks the bundle, and no other check sees it. Until 2026-12-14 the workflow left the build out, because it takes about a minute. The workflow does not change how a pull request merges: no branch rule requires the check.
