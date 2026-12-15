@@ -13,6 +13,7 @@ const HOUR = 3_600_000;
 const here = import.meta.dirname;
 const repo = resolve(here, "../../..");
 const port = process.argv[2] ?? "3140";
+const fresh = process.argv.includes("--fresh");
 const scratch = mkdtempSync(join(tmpdir(), "magpie-sample-"));
 const state = join(scratch, "state");
 const config = join(scratch, "config");
@@ -81,9 +82,11 @@ if (outside.length > 0) throw new Error(`These paths are outside the sample: ${J
 const db = openStore(paths().store);
 seed(db, assetsUrl, Date.now());
 db.close();
-await createSecretStore().set("typesafe-api-key", "sample");
-writeFocus(paths().categoryFocus, { mode: "all", focus: "" });
-writeConnection(paths().xConnection, { handle: "your_handle", connectedAt: new Date().toISOString() });
+if (!fresh) {
+  await createSecretStore().set("typesafe-api-key", "sample");
+  writeFocus(paths().categoryFocus, { mode: "all", focus: "" });
+  writeConnection(paths().xConnection, { handle: "your_handle", connectedAt: new Date().toISOString() });
+}
 const beat = () =>
   writeFileSync(
     paths().workerStatus,

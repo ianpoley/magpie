@@ -7,6 +7,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT ?? "playwright-core");
 
 const APP = process.env.APP_URL ?? "http://127.0.0.1:3140/";
 const SITE = process.env.SITE_PREVIEW ?? "http://127.0.0.1:3200/";
+const FIRST_RUN = process.env.FIRST_RUN_URL ?? "http://127.0.0.1:3141/";
 const QUESTION = "How do I use scroll animation without annoying people?";
 const WORDS = "make a page feel alive";
 const assets = join(import.meta.dirname, "../src/assets");
@@ -68,6 +69,16 @@ async function cards() {
   webp("card.png", "answer-card.webp");
 }
 
+async function setupScreen() {
+  const page = await browser.newPage({ viewport: { width: 1180, height: 700 }, deviceScaleFactor: 2 });
+  await page.goto(FIRST_RUN, { waitUntil: "networkidle" });
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: join(shots, "setup.png") });
+  webp("setup.png", "setup-screen.webp", 1600);
+  await page.screenshot({ path: join(shots, "setup.png"), clip: { x: 570, y: 73, width: 470, height: 495 } });
+  webp("setup.png", "setup-screen-phone.webp");
+}
+
 const SHARE_STYLE = `.bar-links, .poke, .command, .fine { display: none !important }
   .bar { top: 36px } .bar nav { background: none; box-shadow: none; color: var(--ink); padding-left: 0 }
   .brand { font-size: 2.1rem } .brand img { width: 62px }
@@ -89,5 +100,6 @@ async function shareImage() {
 await views({ viewport: { width: 1440, height: 900 } }, (name) => [960, 1440, 2400].forEach((width) => webp("view.png", `${name}-${width}.webp`, width)));
 await views({ viewport: { width: 390, height: 720 }, isMobile: true, hasTouch: true }, (name) => webp("view.png", `${name}-phone.webp`));
 await cards();
+await setupScreen();
 await shareImage();
 await browser.close();

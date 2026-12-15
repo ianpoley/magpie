@@ -1,4 +1,5 @@
 import { AUTHORS, TOPICS } from "../sample/library.ts";
+import { copyButtons } from "./copy.ts";
 import { postsAbout, searchDemo } from "./demo.ts";
 import { launch, mood } from "./scenes.ts";
 
@@ -9,24 +10,6 @@ const flock = launch();
 
 function press(group: HTMLElement[], chosen: HTMLElement | null) {
   for (const button of group) button.setAttribute("aria-pressed", String(button === chosen));
-}
-
-function copyButtons() {
-  for (const button of all<HTMLButtonElement>("[data-copy]")) {
-    button.addEventListener("click", async () => {
-      const code = button.closest("[data-copy-from]")!.querySelector("code")!;
-      try {
-        await navigator.clipboard.writeText(code.textContent!);
-        button.textContent = "Copied";
-      } catch {
-        getSelection()?.selectAllChildren(code);
-        button.textContent = "Selected";
-      }
-      const { left, top, width, height } = button.getBoundingClientRect();
-      flock?.burst({ x: left + width / 2, y: top + height / 2, force: 2600, reach: 900 });
-      setTimeout(() => (button.textContent = "Copy"), 1800);
-    });
-  }
 }
 
 function topicNests() {
@@ -124,7 +107,10 @@ function agentSessions() {
   }
 }
 
-copyButtons();
+copyButtons((button) => {
+  const { left, top, width, height } = button.getBoundingClientRect();
+  flock?.burst({ x: left + width / 2, y: top + height / 2, force: 2600, reach: 900 });
+});
 topicNests();
 goldHunt();
 searchDemo();

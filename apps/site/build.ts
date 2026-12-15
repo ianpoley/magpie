@@ -31,26 +31,45 @@ async function assets(): Promise<Map<string, string>> {
   return urls;
 }
 
-function head(): string {
+type Page = { source: string; script: string; path: string; facts: Record<string, unknown> };
+
+const PAGES: Page[] = [
+  {
+    source: "index.html",
+    script: "main",
+    path: "/",
+    facts: {
+      "@type": "SoftwareApplication",
+      name: "Magpie",
+      description: "Archives your X bookmarks and likes on your own machine, sorts them into topics, and makes them searchable for you and your coding agents.",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "macOS, Linux",
+      license: "https://opensource.org/license/mit",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      sameAs: "https://github.com/ianpoley/magpie",
+    },
+  },
+  { source: "setup.html", script: "setup", path: "/setup/", facts: { "@type": "TechArticle", headline: "Set up Magpie on macOS or Linux" } },
+];
+
+async function agentPrompt(): Promise<string> {
+  const prompts = await Bun.file(join(here, "../../docs/agents.md")).text();
+  const prompt = prompts.split("## Set up Magpie on this machine")[1]?.match(/```text\n([\s\S]*?)\n```/)?.[1];
+  if (!prompt) throw new Error("docs/agents.md has no setup prompt for the setup page");
+  return Bun.escapeHTML(prompt);
+}
+
+function head({ path, facts }: Page): string {
   if (!siteUrl) return "";
-  const facts = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "Magpie",
-    url: `${siteUrl}/`,
-    description: "Archives your X bookmarks and likes on your own machine, sorts them into topics, and makes them searchable for you and your coding agents.",
-    applicationCategory: "DeveloperApplication",
-    operatingSystem: "macOS, Linux",
-    image: `${siteUrl}/og.png`,
-    sameAs: "https://github.com/ianpoley/magpie",
-  };
+  const address = `${siteUrl}${path}`;
+  const data = { "@context": "https://schema.org", ...facts, url: address, image: `${siteUrl}/og.png` };
   return [
-    `<link rel="canonical" href="${siteUrl}/" />`,
-    `<meta property="og:url" content="${siteUrl}/" />`,
+    `<link rel="canonical" href="${address}" />`,
+    `<meta property="og:url" content="${address}" />`,
     `<meta property="og:image" content="${siteUrl}/og.png" />`,
     `<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />`,
     `<meta property="og:image:alt" content="A pixel-art magpie made of hundreds of small magpies, next to the words: Find that post you saved on X." />`,
-    `<script type="application/ld+json">${JSON.stringify(facts)}</script>`,
+    `<script type="application/ld+json">${JSON.stringify(data)}</script>`,
   ].join("\n    ");
 }
 
@@ -65,25 +84,34 @@ export async function build(): Promise<void> {
       return url;
     });
 
-  const bundle = await Bun.build({ entrypoints: [join(here, "src/main.ts"), join(here, "src/style.css")], outdir: join(out, "assets"), minify: true, naming: "[name].[hash].[ext]", external: ["asset:*"] });
+  const bundle = await Bun.build({ entrypoints: ["main.ts", "setup.ts", "style.css"].map((name) => join(here, "src", name)), outdir: join(out, "assets"), minify: true, naming: "[name].[hash].[ext]", external: ["asset:*"] });
   if (!bundle.success) throw new AggregateError(bundle.logs, "The bundle failed");
-  const script = bundle.outputs.find((file) => file.path.endsWith(".js"))!;
-  const style = bundle.outputs.find((file) => file.path.endsWith(".css"))!;
-
-  let html = await Bun.file(join(here, "src/index.html")).text();
-  for (const [name, render] of Object.entries(FRAGMENTS)) html = html.replace(`<!--${name}-->`, () => render());
-  html = html
-    .replace("<!--site-head-->", head)
-    .replace("<!--site-style-->", `<style>${await style.text()}</style>`)
-    .replace("<!--site-script-->", `<script type="module" src="/assets/${basename(script.path)}"></script>`)
-    .replace(/\n\s+/g, "\n");
-  await Bun.write(join(out, "index.html"), linked(html));
+  const bundled = (name: string, type: string) => bundle.outputs.find((file) => basename(file.path).startsWith(`${name}.`) && file.path.endsWith(type))!;
+  const style = bundled("style", ".css");
+  const css = await style.text();
+  const prompt = await agentPrompt();
+  const parts: Record<string, string> = {
+    header: await Bun.file(join(here, "src/header.html")).text(),
+    footer: await Bun.file(join(here, "src/footer.html")).text(),
+    ...Object.fromEntries(Object.entries(FRAGMENTS).map(([name, render]) => [name, render()])),
+  };
+  for (const page of PAGES) {
+    let html = await Bun.file(join(here, "src", page.source)).text();
+    for (const [name, part] of Object.entries(parts)) html = html.replace(`<!--${name}-->`, () => part);
+    html = html
+      .replace("<!--site-head-->", () => head(page))
+      .replace("<!--site-style-->", () => `<style>${css}</style>`)
+      .replace("<!--site-script-->", `<script type="module" src="/assets/${basename(bundled(page.script, ".js").path)}"></script>`)
+      .replace(/\n\s+/g, "\n")
+      .replace("<!--agent-prompt-->", () => prompt);
+    await Bun.write(join(out, page.path, "index.html"), linked(html));
+  }
   await rm(style.path);
 
   for (const name of await readdir(join(here, "public"))) await Bun.write(join(out, name), Bun.file(join(here, "public", name)));
   const sitemap = siteUrl ? `Sitemap: ${siteUrl}/sitemap.xml\n` : "";
   await Bun.write(join(out, "robots.txt"), `User-agent: *\nAllow: /\n${sitemap}`);
-  if (siteUrl) await Bun.write(join(out, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${siteUrl}/</loc></url></urlset>\n`);
+  if (siteUrl) await Bun.write(join(out, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${PAGES.map(({ path }) => `<url><loc>${siteUrl}${path}</loc></url>`).join("")}</urlset>\n`);
   else console.warn("SITE_URL is not set, so this build has no canonical link, share image or sitemap.");
 }
 
@@ -95,7 +123,7 @@ if (process.argv.includes("--serve")) {
     port: Number(process.env.PORT ?? 3200),
     async fetch(request) {
       const path = new URL(request.url).pathname;
-      const file = Bun.file(join(out, path === "/" ? "index.html" : path));
+      const file = Bun.file(join(out, path.endsWith("/") ? `${path}index.html` : path));
       return (await file.exists()) ? new Response(file) : new Response("Not found", { status: 404 });
     },
   });

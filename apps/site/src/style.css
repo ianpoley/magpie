@@ -220,7 +220,7 @@ kbd, .list code { font: 500 0.88em var(--mono); padding: 0.1em 0.4em; border-rad
 .install-words { order: 2; max-width: 37rem; }
 .install-words > p { margin: 1.4rem 0 1.6rem; color: var(--ink-soft); }
 .install ol { counter-reset: step; margin: 1.6rem 0 2rem; }
-.install ol li { counter-increment: step; display: flex; gap: 0.9rem; padding-block: 0.35rem; }
+.install ol li { line-height: 1.45; counter-increment: step; display: flex; gap: 0.9rem; padding-block: 0.35rem; }
 .install ol li::before { content: counter(step); font: 700 1.1rem/1.5 var(--display); color: var(--clay); min-width: 1ch; }
 .ways { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
 .home-bird { aspect-ratio: 27 / 17; width: min(100%, 52rem); justify-self: end; }
@@ -228,6 +228,39 @@ kbd, .list code { font: 500 0.88em var(--mono); padding: 0.1em 0.4em; border-rad
 .foot { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; padding: 2rem var(--gutter) max(2rem, env(safe-area-inset-bottom)); background: oklch(0.25 0.045 260); color: var(--cream-soft); font-size: 0.95rem; }
 .foot nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
 .foot nav a { padding-block: 0.4rem; }
+
+.guide { background: linear-gradient(in oklab, var(--dawn), var(--morning) 60rem) no-repeat var(--morning); }
+.guide main { max-width: 54rem; margin-inline: auto; padding: 9rem var(--gutter) 6rem; }
+.guide h1 { font-size: clamp(3rem, 8vw, 5.5rem); }
+.guide h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1.05; }
+.guide .lede { margin-bottom: 0; }
+.guide code { font: 500 0.9em var(--mono); overflow-wrap: anywhere; }
+.guide :is(p, dd, .small-steps) > code { padding: 0.1em 0.35em; border-radius: 6px; background: oklch(1 0 0 / 0.75); }
+.guide-part { margin-top: 5rem; scroll-margin-top: 6rem; }
+.guide-part > p { margin-top: 1rem; }
+.guide dl { margin: 1.5rem 0 0; }
+.guide dl > div { display: grid; grid-template-columns: 14rem 1fr; gap: 0.25rem 2rem; padding-block: 0.9rem; border-top: 1px solid oklch(0.24 0.04 258 / 0.15); }
+.guide dt { font-weight: 650; }
+.guide dd { margin: 0; color: var(--ink-soft); }
+.warning { margin-top: 1.5rem; padding: 1.5rem 1.75rem; border-radius: 22px; background: oklch(0.93 0.05 35); }
+.warning p { margin-top: 0.5rem; }
+.steps { position: relative; margin-top: 6rem; padding-left: 5.5rem; counter-reset: guide; view-timeline: --steps block; }
+.steps::before { content: ""; position: absolute; inset: 0.5rem auto 0 1.5rem; width: 2px; background: oklch(0.24 0.04 258 / 0.16); }
+.steps::after { content: ""; position: absolute; left: -0.35rem; top: -2.45rem; width: 3.9rem; aspect-ratio: 27 / 17; background: url(asset:mark.svg) center / contain no-repeat; image-rendering: pixelated; }
+.steps > li { position: relative; counter-increment: guide; padding-bottom: 4rem; scroll-margin-top: 6rem; }
+.steps > li:last-child { padding-bottom: 0.5rem; }
+.steps > li::before { content: counter(guide); position: absolute; left: -5.5rem; top: -0.3rem; width: 3.1rem; height: 3.1rem; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--cream); font: 700 1.35rem/1 var(--display); }
+.steps p { margin-top: 1rem; }
+.steps .command { margin-top: 1.25rem; }
+.small-steps { margin-top: 0.75rem; padding-left: 1.4rem; list-style: decimal; }
+.small-steps li { padding-block: 0.25rem; }
+.small-steps li::marker { color: var(--clay); font-weight: 650; }
+.guide-shot img { width: 100%; margin-top: 1.5rem; border-radius: 16px; box-shadow: 0 0 0 1px oklch(0.24 0.04 258 / 0.1), 0 30px 60px -40px oklch(0.3 0.08 262 / 0.7); }
+.prompt { position: relative; margin-top: 1.5rem; border-radius: 20px; background: oklch(0.25 0.045 260); color: var(--cream); }
+.prompt pre { margin: 0; padding: 1.5rem; max-height: 24rem; overflow: auto; border-radius: 20px; font: 400 0.875rem/1.6 var(--mono); white-space: pre-wrap; scrollbar-width: thin; }
+.prompt code { font: inherit; }
+.prompt button { position: absolute; z-index: 1; top: 0.75rem; right: 1rem; min-width: 5.5rem; min-height: 2.75rem; border-radius: 11px; background: var(--gold); color: var(--ink); font-weight: 650; }
+.prompt :focus-visible, .command :focus-visible { outline-color: var(--gold); }
 
 @media (hover: hover) and (pointer: fine) {
   .bar-links a:not(.github):hover, .asks button[aria-pressed="false"]:hover { background: oklch(1 0 0 / 0.13); }
@@ -266,6 +299,13 @@ kbd, .list code { font: 500 0.88em var(--mono); padding: 0.1em 0.4em; border-rad
 }
 
 @media (max-width: 639px) {
+  .guide main { padding-top: 7rem; }
+  .guide dl > div { grid-template-columns: 1fr; }
+  .steps { padding-left: 3.25rem; }
+  .steps::before { left: 1.05rem; }
+  .steps::after { left: -0.2rem; top: -1.75rem; width: 2.6rem; }
+  .steps > li::before { left: -3.25rem; width: 2.2rem; height: 2.2rem; top: -0.1rem; font-size: 1.05rem; }
+  .prompt pre { padding-top: 4rem; }
   .wide-only { display: none !important; }
   .brand { font-size: 1.25rem; gap: 0.45rem; }
   .brand img { width: 34px; }
@@ -293,6 +333,8 @@ kbd, .list code { font: 500 0.88em var(--mono); padding: 0.1em 0.4em; border-rad
   @media (prefers-reduced-motion: no-preference) {
     .lost h2 { animation: gain linear both; animation-timeline: --pinned; animation-range: cover 10% cover 60%; }
     @keyframes gain { from { font-weight: 200; } to { font-weight: 800; } }
+    .steps::after { animation: descend linear both; animation-timeline: --steps; animation-range: entry 100% exit 0%; }
+    @keyframes descend { to { top: calc(100% - 3.5rem); } }
     .shots { animation: settle linear both; animation-timeline: --app; animation-range: entry 20% contain 25%; }
     @keyframes settle { from { transform: rotateX(34deg) scale(0.9); } to { transform: none; } }
     @media (min-width: 1024px) {
