@@ -56,7 +56,7 @@ function goldHunt() {
     caught = true;
     gold.hidden = true;
     const seconds = (performance.now() - started) / 1000;
-    one("[data-caught-time]").textContent = `Got it in ${seconds.toFixed(1)} seconds. Now find the other 1,599.`;
+    one("[data-caught-time]").textContent = `Got it in ${seconds.toFixed(1)} seconds. Your real ones hide better.`;
     flock?.burst({ x: mood.goldX, y: mood.goldY, force: 3200, reach: 700 });
     card.hidden = false;
     words.style.visibility = "hidden";

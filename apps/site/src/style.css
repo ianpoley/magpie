@@ -203,7 +203,7 @@ kbd, .list code { font: 500 0.88em var(--mono); padding: 0.1em 0.4em; border-rad
 .needs aside { padding: 1.75rem; border-radius: 22px; background: oklch(0.93 0.05 35); }
 .needs aside p { margin-top: 0.6rem; }
 .questions { margin-top: 7rem; display: grid; grid-template-columns: 1fr 2fr; column-gap: 4rem; }
-.questions h2 { grid-row: 1 / 9; }
+.questions h2 { grid-row: 1 / 10; }
 .questions details { border-top: 1px solid oklch(0.24 0.04 258 / 0.16); }
 .questions summary { display: flex; justify-content: space-between; gap: 1rem; padding-block: 1rem; font-weight: 620; font-size: 1.15rem; cursor: pointer; list-style: none; }
 .questions summary::-webkit-details-marker { display: none; }

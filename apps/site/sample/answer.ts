@@ -1,13 +1,12 @@
-export const ASK_QUESTION = "How do I use scroll animation without annoying people?";
-export const FIND_WORDS = "make a page feel alive";
+export const ASK_QUESTION = "How do I plan a trip without overplanning it?";
+export const FIND_WORDS = "a quick weeknight dinner";
 
 const CITED: Record<string, string> = {
-  pinned: "Pinned sections work",
-  timeline: "You can tie an animation",
-  fade: "Fade the edge",
-  land: "Small movement where",
-  type: "Scrubbed type",
-  neighbours: "Murmuration rules",
+  ends: "Book the first night",
+  walk: "Walk the neighborhood",
+  desk: "Ask the person at the front desk",
+  note: "Put the plan in one shared note",
+  train: "Take the early train",
 };
 
 export function writeAnswer(prompt: string): unknown {
@@ -17,14 +16,14 @@ export function writeAnswer(prompt: string): unknown {
     return line ? [JSON.parse(line).ref as string] : [];
   };
   return {
-    lead: "Let the scroll drive the motion one to one, keep it in CSS, and move small things. People leave when a page takes over the wheel.",
+    lead: "Book the two ends, leave the middle open, and ask people instead of lists. Keep the few things you can't miss in one note.",
     steps: [
-      { title: "Tie motion to scroll position", body: "Use animation-timeline: view() with an animation-range. Wren says it needs no observer and no library, and it runs off the main thread.", refs: ref("timeline") },
-      { title: "Pin the scene, never the wheel", body: "Kestrel pins a section and lets the scroll drive it one to one. Smoothing the scroll is what people notice and dislike.", refs: ref("pinned") },
-      { title: "Fade only where there is more", body: "Grow the edge mask as the list leaves the top and shrink it at the end. A list that fits gets no fade.", refs: ref("fade") },
-      { title: "Give the headline something to do", body: "Swift lets the weight of a headline follow the scroll. People slow down to play with it.", refs: ref("type") },
+      { title: "Book the first and last night", body: "Heron leaves everything between them open. The trips worth talking about had a gap in them.", refs: ref("ends") },
+      { title: "Walk before you open a map", body: "Go around the neighborhood the evening you arrive. You'll know where breakfast is.", refs: ref("walk") },
+      { title: "Ask where they eat", body: "Kestrel asks the person at the front desk where they go on their day off, not where you should go.", refs: ref("desk") },
+      { title: "Share one note", body: "Wren keeps addresses, booking numbers and the last train home in one place that everyone has.", refs: ref("note") },
     ],
-    pitfalls: [{ text: "A spinner where a small landing movement would do.", refs: ref("land") }],
-    followUps: ["Which browsers support view timelines?", "What did I save about reduced motion?"],
+    pitfalls: [{ text: "Carrying your bag around all day. Leave it at the station.", refs: ref("train") }],
+    followUps: ["What did I save about packing light?", "Which of these posts mention trains?"],
   };
 }

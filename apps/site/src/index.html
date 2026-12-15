@@ -4,12 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Magpie: search your X bookmarks and likes, self-hosted</title>
-    <meta name="description" content="Magpie keeps a copy of every post you bookmark or like on X, sorts them into topics, and makes them searchable for you and your coding agents. It runs on your own Mac or Linux machine." />
+    <meta name="description" content="Recipes, trip ideas, good advice: Magpie keeps a copy of every post you bookmark or like on X, sorts them into topics, and helps you find them again. It runs on your own Mac or Linux computer." />
     <meta name="theme-color" content="#ffead8" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Magpie" />
     <meta property="og:title" content="Find that post you saved on X" />
-    <meta property="og:description" content="Magpie archives your X bookmarks and likes on your own machine, sorts them into topics, and lets you and your coding agents search them." />
+    <meta property="og:description" content="Magpie keeps your X bookmarks and likes on your own computer, sorts them into topics, and helps you find them again." />
     <meta name="twitter:card" content="summary_large_image" />
     <!--site-head-->
     <link rel="icon" href="asset:mark.svg" type="image/svg+xml" />
@@ -30,7 +30,7 @@
       <section id="top" class="hero" data-scene="perch" data-night="0">
         <div class="hero-words" data-shy>
           <h1>Find that post you saved on X.</h1>
-          <p class="lede">Magpie keeps a copy of every post you bookmark or like, sorts them into topics, and gives you and your coding agents one place to search. It runs on your own machine.</p>
+          <p class="lede">The recipe, the travel tip, the advice you swore you'd use. Magpie keeps a copy of every post you bookmark or like, sorts them into topics, and helps you find them again. It runs on your own computer.</p>
           <div class="command" data-copy-from>
             <code>curl -fsSL https://raw.githubusercontent.com/ianpoley/magpie/main/install.sh | bash</code>
             <button type="button" data-copy>Copy</button>
@@ -40,21 +40,21 @@
         <div class="hero-bird" data-stage>
           <img class="still-bird" src="asset:mark.svg" alt="A pixel-art magpie holding a gold coin in its bill" width="702" height="442" />
         </div>
-        <p class="poke" data-shy>This magpie is made of 1,600 smaller ones, one for each post in our sample library. <span class="if-mouse">Go on, poke it.</span><span class="if-touch">Go on, tap it.</span></p>
+        <p class="poke" data-shy>This magpie is a whole flock of smaller ones. <span class="if-mouse">Go on, poke it.</span><span class="if-touch">Go on, tap it.</span></p>
       </section>
 
       <section id="lost" class="lost tall" data-scene="lost" data-night="0">
         <div class="pin">
           <div class="lost-words" data-shy>
-            <h2><span>1,600 saved posts.</span> <span>You need the gold one.</span></h2>
-            <p data-hunt-line>It's in there somewhere. Catch it.</p>
+            <h2><span>You saved it.</span> <span>Now go find it.</span></h2>
+            <p data-hunt-line>It's the gold one. Catch it.</p>
           </div>
-          <button type="button" class="gold-hit" data-gold hidden><span class="sr">Catch the gold magpie, the post you need</span></button>
+          <button type="button" class="gold-hit" data-gold hidden><span class="sr">Catch the gold magpie, the post you're looking for</span></button>
           <div class="caught" data-caught hidden>
             <p class="caught-time" data-caught-time></p>
             <blockquote>
-              <p>List every caller of this function first. Show me the list. Change nothing until I say go.</p>
-              <footer>The prompt you saved months ago</footer>
+              <p>Miso butter noodles for one: 1 tbsp butter, 1 tsp white miso, a splash of pasta water, black pepper.</p>
+              <footer>The recipe you saved months ago</footer>
             </blockquote>
             <a class="button" href="#topics">Stop hunting</a>
           </div>
@@ -64,7 +64,7 @@
       <section id="topics" class="topics" data-scene="topics" data-night="0">
         <div class="topics-words" data-shy>
           <h2>Magpie sorts them for you.</h2>
-          <p>Claude reads what you saved and proposes areas and topics. Jev, from TypeSafe, scores each post against each topic. New topics appear as you save more. Rename, merge, hide or delete any of them.</p>
+          <p>Dinners in one place, trips in another. Claude suggests topics from the posts you actually saved, and Jev, from TypeSafe, matches each post to them. New topics appear as you save more. Rename, merge, hide or delete any of them.</p>
         </div>
         <div class="nests" data-stage><!--nests--></div>
         <p class="nest-post" data-nest-post data-shy aria-live="polite">Pick a topic to see a post from it.</p>
@@ -79,7 +79,7 @@
           <form class="field" data-find role="search">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm5 12 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
             <label class="sr" for="words">Search 30 sample posts</label>
-            <input id="words" type="search" autocomplete="off" enterkeyhint="search" placeholder="Try sqlite, scroll or prompt" />
+            <input id="words" type="search" autocomplete="off" enterkeyhint="search" placeholder="Try noodles, train or interview" />
             <button type="submit">Find topic</button>
           </form>
           <div class="tries">
@@ -99,15 +99,15 @@
         </div>
         <div class="views" role="group" aria-label="Views of the app">
           <button type="button" data-view="posts" aria-pressed="true"><strong>Posts</strong><span>Filter by topic, author, keyword, time or media.</span></button>
-          <button type="button" data-view="resources" aria-pressed="false"><strong>Resources</strong><span>The repos, packages, videos and pages your posts link to, most saved first.</span></button>
+          <button type="button" data-view="resources" aria-pressed="false"><strong>Resources</strong><span>The sites, videos and code your posts link to, most saved first.</span></button>
           <button type="button" data-view="find" aria-pressed="false"><strong>Pinned topics</strong><span>Pin a search as a topic, and later syncs keep it up to date.</span></button>
         </div>
         </div>
         <div class="window" data-stage>
           <div class="shots">
             <picture data-shot="posts"><source media="(max-width: 639px)" srcset="asset:posts-phone.webp" width="780" height="1440" /><img src="asset:posts-1440.webp" srcset="asset:posts-960.webp 960w, asset:posts-1440.webp 1440w, asset:posts-2400.webp 2400w" sizes="(min-width: 1300px) 1200px, 94vw" width="1440" height="900" loading="lazy" decoding="async" alt="The Magpie app. Areas and authors sit in a dark sidebar, and saved posts are listed as cards with their topics." /></picture>
-            <picture data-shot="resources" hidden><source media="(max-width: 639px)" srcset="asset:resources-phone.webp" width="780" height="1440" /><img src="asset:resources-1440.webp" srcset="asset:resources-960.webp 960w, asset:resources-1440.webp 1440w, asset:resources-2400.webp 2400w" sizes="(min-width: 1300px) 1200px, 94vw" width="1440" height="900" loading="lazy" decoding="async" alt="The Resources view, listing repos and pages from saved posts with the number of saves for each." /></picture>
-            <picture data-shot="find" hidden><source media="(max-width: 639px)" srcset="asset:find-phone.webp" width="780" height="1440" /><img src="asset:find-1440.webp" srcset="asset:find-960.webp 960w, asset:find-1440.webp 1440w, asset:find-2400.webp 2400w" sizes="(min-width: 1300px) 1200px, 94vw" width="1440" height="900" loading="lazy" decoding="async" alt="A search for “make a page feel alive” with 155 posts that match by meaning and a Pin as topic button." /></picture>
+            <picture data-shot="resources" hidden><source media="(max-width: 639px)" srcset="asset:resources-phone.webp" width="780" height="1440" /><img src="asset:resources-1440.webp" srcset="asset:resources-960.webp 960w, asset:resources-1440.webp 1440w, asset:resources-2400.webp 2400w" sizes="(min-width: 1300px) 1200px, 94vw" width="1440" height="900" loading="lazy" decoding="async" alt="The Resources view, listing sites and repos from saved posts with the number of saves for each." /></picture>
+            <picture data-shot="find" hidden><source media="(max-width: 639px)" srcset="asset:find-phone.webp" width="780" height="1440" /><img src="asset:find-1440.webp" srcset="asset:find-960.webp 960w, asset:find-1440.webp 1440w, asset:find-2400.webp 2400w" sizes="(min-width: 1300px) 1200px, 94vw" width="1440" height="900" loading="lazy" decoding="async" alt="A search for “a quick weeknight dinner” with 179 posts that match by meaning and a Pin as topic button." /></picture>
           </div>
         </div>
       </section>
@@ -124,7 +124,7 @@
           <div class="question" data-stage aria-hidden="true"></div>
           <figure class="deck">
             <img class="deck-back" src="asset:filters-card.webp" alt="" width="744" height="1520" loading="lazy" decoding="async" />
-            <img class="deck-front" src="asset:answer-card.webp" alt="An answer in Magpie to “How do I use scroll animation without annoying people?” It gives numbered steps, and each step names the post it came from." width="744" height="1520" loading="lazy" decoding="async" />
+            <img class="deck-front" src="asset:answer-card.webp" alt="An answer in Magpie to “How do I plan a trip without overplanning it?” It gives numbered steps, and each step names the post it came from." width="744" height="1520" loading="lazy" decoding="async" />
           </figure>
         </div>
       </section>
@@ -132,12 +132,12 @@
       <section id="agents" class="agents tall" data-scene="agents" data-night="1">
         <div class="pin">
           <div class="agents-words" data-shy>
-            <h2>Your coding agent can read them too.</h2>
-            <p>The Magpie skill gives Claude Code your saved posts as a source, from any project. If Magpie runs on another computer, connect over MCP. Both only read, and both leave out the topics you hid.</p>
+            <h2>Claude can use them too.</h2>
+            <p>With the Magpie skill, Claude Code can search your saved posts from any folder. Ask it to plan a trip, pick dinner or start a project. If Magpie runs on another computer, connect over MCP. Both only read, and both leave out the topics you hid.</p>
             <div class="asks" role="group" aria-label="Example questions">
-              <button type="button" data-asks="0" aria-pressed="true">What have I saved about scroll animations?</button>
-              <button type="button" data-asks="1" aria-pressed="false">Which libraries do my saved posts keep linking to?</button>
-              <button type="button" data-asks="2" aria-pressed="false">Use my bookmarks to plan a SQLite setup.</button>
+              <button type="button" data-asks="0" aria-pressed="true">Plan three days in a new city from my saves.</button>
+              <button type="button" data-asks="1" aria-pressed="false">What should I cook this week?</button>
+              <button type="button" data-asks="2" aria-pressed="false">Use what I saved about AI agents to set rules for this repo.</button>
             </div>
           </div>
           <div class="prompt-mark" data-stage aria-hidden="true"></div>
@@ -195,15 +195,15 @@
             <li>Keyword search as you type</li>
             <li>Search by meaning, pinned as a topic if you like</li>
             <li>Filters for author, time range and media</li>
-            <li>Every repo, package, video and page you saved</li>
+            <li>Every site, video, repo and package you saved</li>
           </ul></div>
           <div><h3>Answers</h3><ul>
             <li>Written answers that cite your posts</li>
             <li>Follow-up questions in the same thread</li>
             <li>Your choice of Claude model and effort</li>
           </ul></div>
-          <div><h3>Feeds agents</h3><ul>
-            <li>A Claude Code skill that works in any project</li>
+          <div><h3>Works with Claude</h3><ul>
+            <li>A Claude Code skill that works in any folder</li>
             <li>An MCP server with four read-only tools</li>
             <li>Posts cited by handle and link</li>
           </ul></div>
@@ -233,6 +233,7 @@
 
         <div class="questions" data-shy>
           <h2>Questions</h2>
+          <details><summary>Is it only for developers?</summary><p>No. It sorts whatever you save, from recipes to running tips. Setup does take a terminal, two cookies and an API key, so it helps to be comfortable with that, or to know someone who is. After that it's a web app.</p></details>
           <details><summary>Does it use the X API?</summary><p>No. It reads your bookmarks and likes with your browser's session cookies, through a tool called Birdclaw. You don't need a developer account.</p></details>
           <details><summary>What does it cost to run?</summary><p>Magpie is free and open source under the MIT License. Jev charges a small amount for sorting and for each search by meaning. Claude's work counts against your own Claude plan.</p></details>
           <details><summary>Can I use it without Claude?</summary><p>Yes. Sync and search still work. Magpie won't create topics, and Ask lists the posts that match without a written answer.</p></details>

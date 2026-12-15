@@ -31,9 +31,13 @@ Use `chore:` or `docs:` for commits that change only the site. A `feat:` or `fix
 
 ## The idea
 
-The page is one day. The sky runs from dawn to night and back as you scroll, in the app's own colours. A flock of 1,600 pixel magpies, one for each post in the sample library, acts out each section: it's a mess you have to search, then it sorts itself into topics, circles a search, roosts on the app, and spells `?`, `>_` and `127.0.0.1`.
+The page is one day. The sky runs from dawn to night and back as you scroll, in the app's own colours. A flock of pixel magpies acts out each section: it's a mess you have to search, then it sorts itself into topics, circles a search, roosts on the app, and spells `?`, `>_` and `127.0.0.1`.
 
 To add a section with a formation, give it `data-scene`, `data-night` (1 on a dark sky) and an element with `data-stage` where the birds go. Then name the formation in `formations()` in `src/scenes.ts`. Put `data-shy` on its text.
+
+## Who it's for
+
+Anyone with a pile of X bookmarks, not only developers. Keep the sample library mixed (dinners, trips, money, sleep, with some AI and design), because the topics, the search demo, the Claude examples and the screenshots all come from it. Don't put a post count in the copy: it reads like one person's library.
 
 ## The setup guide
 
