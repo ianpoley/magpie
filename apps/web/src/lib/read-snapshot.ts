@@ -162,6 +162,7 @@ function read(db: DatabaseSync, { tracking, textKeys }: SnapshotRules): Snapshot
       bookmarked: row.bookmarked === 1,
       liked: row.liked === 1,
       linkedPages: [],
+      linkText: "",
       hidden: false,
       unfiled: false,
       pending: false,
@@ -273,17 +274,20 @@ function read(db: DatabaseSync, { tracking, textKeys }: SnapshotRules): Snapshot
     .prepare(
       `SELECT pl.post_id, l.title, l.description, l.final_url, l.host, l.resource_id
        FROM post_links pl JOIN links l ON l.url = pl.link_url
-       WHERE l.status = 'resolved' AND (l.title IS NOT NULL OR l.resource_id IS NOT NULL)
-       ORDER BY pl.post_id, pl.position`,
+       WHERE l.status = 'resolved'
+       ORDER BY pl.post_id, pl.position, pl.link_url`,
     )
     .all();
   for (const row of linkRows) {
     const post = postsById.get(String(row.post_id));
     if (!post) continue;
     const title = text(row.title);
+    const description = text(row.description);
+    const searched = [untitled(title, text(row.host)) ? null : title, description].filter((part) => part !== null);
+    if (searched.length > 0) post.linkText = [post.linkText, ...searched].filter(Boolean).join("\n");
     if (title !== null && !post.linkedPages.some((page) => page.title === title)) {
       const url = text(row.final_url);
-      post.linkedPages.push({ title, url: usableTarget(url) ? withoutTracking(url, tracking) : null, host: text(row.host), description: text(row.description) });
+      post.linkedPages.push({ title, url: usableTarget(url) ? withoutTracking(url, tracking) : null, host: text(row.host), description });
     }
     if (row.resource_id !== null) {
       const resourceId = Number(row.resource_id);
@@ -314,6 +318,8 @@ function read(db: DatabaseSync, { tracking, textKeys }: SnapshotRules): Snapshot
     lastCompleteRunAt,
   };
 }
+
+const untitled = (title: string | null, host: string | null): boolean => !title || title.trim().toLowerCase() === (host ?? "").toLowerCase();
 
 export type SnapshotRules = { tracking: RegExp; textKeys: readonly string[] };
 

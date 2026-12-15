@@ -47,6 +47,7 @@ export type Post = {
   bookmarked: boolean;
   liked: boolean;
   linkedPages: LinkedPage[];
+  linkText: string;
   hidden: boolean;
   unfiled: boolean;
   pending: boolean;
