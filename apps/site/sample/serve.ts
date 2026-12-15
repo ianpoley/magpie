@@ -20,12 +20,12 @@ const config = join(scratch, "config");
 const bird = join(scratch, "bird");
 const claude = join(scratch, "claude");
 
-const ABOUT: Record<string, string[]> = { [FIND_WORDS]: ["scroll"] };
+const RIPE_BANANAS = 29;
 const likelihood = (topic: string, id: string): number => {
-  const wanted = ABOUT[topic] ?? ["scroll"];
+  const wanted = topic === FIND_WORDS ? "dinner" : "trips";
   const rank = Number(BigInt(id) - BigInt(postId(0)));
-  if ([13, 29].includes(rank)) return 0.86;
-  return topicsOf.get(id)?.some((key) => wanted.includes(key)) ? 0.97 - Math.min(rank, 1600) / 8000 : 0.04;
+  if (wanted === "dinner" && rank === RIPE_BANANAS) return 0.86;
+  return topicsOf.get(id)?.includes(wanted) ? 0.97 - Math.min(rank, 1600) / 8000 : 0.04;
 };
 
 const assets = createServer(async (request, response) => {

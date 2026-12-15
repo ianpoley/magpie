@@ -10,7 +10,7 @@ const TAP_SLOP = 10;
 
 export const mood = { topic: -1, found: 0, hunting: false, goldX: 0, goldY: 0 };
 
-const AREA_INKS: Record<string, string> = { "Frontend & Design": "#c2542c", "Coding Agents": "#2d6fc0", "Data & Backend": "#127d73", Graphics: "#7a52c7", "Everything Else": "#c23a68" };
+const AREA_INKS: Record<string, string> = { Food: "#c2542c", Travel: "#2d6fc0", "Work & Money": "#127d73", "Making Things": "#7a52c7", Health: "#c23a68" };
 
 const find = (selector: string) => document.querySelector<HTMLElement>(selector)!;
 

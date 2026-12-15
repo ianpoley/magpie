@@ -8,8 +8,8 @@ const { chromium } = await import(process.env.PLAYWRIGHT ?? "playwright-core");
 const APP = process.env.APP_URL ?? "http://127.0.0.1:3140/";
 const SITE = process.env.SITE_PREVIEW ?? "http://127.0.0.1:3200/";
 const FIRST_RUN = process.env.FIRST_RUN_URL ?? "http://127.0.0.1:3141/";
-const QUESTION = "How do I use scroll animation without annoying people?";
-const WORDS = "make a page feel alive";
+const QUESTION = "How do I plan a trip without overplanning it?";
+const WORDS = "a quick weeknight dinner";
 const assets = join(import.meta.dirname, "../src/assets");
 const shots = mkdtempSync(join(tmpdir(), "magpie-shots-"));
 const browser = await chromium.launch({ channel: "chrome" });
@@ -91,7 +91,7 @@ async function shareImage() {
   await page.goto(SITE, { waitUntil: "networkidle" });
   await page.addStyleTag({ content: SHARE_STYLE });
   await page.evaluate(() => {
-    document.querySelector(".lede").textContent = "Your bookmarks and likes, sorted into topics and searchable. On your own machine.";
+    document.querySelector(".lede").textContent = "Your bookmarks and likes, sorted into topics you can search. On your own computer.";
     dispatchEvent(new Event("resize"));
   });
   await page.waitForTimeout(4000);

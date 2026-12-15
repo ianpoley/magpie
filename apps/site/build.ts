@@ -41,8 +41,8 @@ const PAGES: Page[] = [
     facts: {
       "@type": "SoftwareApplication",
       name: "Magpie",
-      description: "Archives your X bookmarks and likes on your own machine, sorts them into topics, and makes them searchable for you and your coding agents.",
-      applicationCategory: "DeveloperApplication",
+      description: "Keeps a copy of your X bookmarks and likes on your own computer, sorts them into topics, and helps you find them again.",
+      applicationCategory: "UtilitiesApplication",
       operatingSystem: "macOS, Linux",
       license: "https://opensource.org/license/mit",
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },

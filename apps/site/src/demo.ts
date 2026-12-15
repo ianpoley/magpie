@@ -14,13 +14,13 @@ export function keywordMatches(words: string, texts: string[]): number[] {
 
 const STEMS = new Map(MEANING.flatMap((query, index) => wordsIn(query.words).filter((word) => word.length > 4).map((word) => [word, index] as const)));
 const HINTS: [string[], number][] = [
-  [["scroll", "animation", "motion", "alive", "animate", "transition"], 0],
-  [["agent", "prompt", "break", "bug", "review", "refactor"], 1],
-  [["server", "host", "sqlite", "database", "postgres", "backup", "home"], 2],
+  [["cook", "dinner", "recipe", "food", "meal", "supper", "noodle", "pasta"], 0],
+  [["city", "travel", "trip", "vacation", "holiday", "hotel", "train"], 1],
+  [["sleep", "tired", "wake", "bedtime", "morning", "night"], 2],
 ];
 
 export function nearestMeaning(words: string): number {
-  const wanted = wordsIn(words);
+  const wanted = wordsIn(words).filter((word) => word.length > 2);
   const exact = wanted.flatMap((word) => STEMS.get(word) ?? []);
   if (exact.length > 0) return exact[0];
   return HINTS.find(([hints]) => wanted.some((word) => hints.some((hint) => word.startsWith(hint) || hint.startsWith(word))))?.[1] ?? -1;
