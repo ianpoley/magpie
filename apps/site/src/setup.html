@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Set up Magpie on macOS or Linux: install, connect X, first sync</title>
+    <meta name="description" content="How to set up Magpie, the self-hosted search for your X bookmarks and likes. What you need, the install command, connecting X, adding a Jev key, and using it from Claude Code." />
+    <meta name="theme-color" content="#ffead8" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Magpie" />
+    <meta property="og:title" content="Set up Magpie" />
+    <meta property="og:description" content="One command, two cookies and a key. What you need, and what happens at each step." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--site-head-->
+    <link rel="icon" href="asset:mark.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="asset:bricolage.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="asset:hanken.woff2" as="font" type="font/woff2" crossorigin />
+    <!--site-style-->
+    <noscript><style>.command button { display: none }</style></noscript>
+    <!--site-script-->
+  </head>
+  <body class="guide">
+    <a class="skip" href="#main">Skip to content</a>
+    <!--header-->
+    <main id="main">
+      <div class="guide-top">
+        <h1>Set up Magpie</h1>
+        <p class="lede">You run one command, copy two cookies and paste one key. After that, Magpie syncs by itself every 3 hours.</p>
+      </div>
+
+      <section id="ready" class="guide-part">
+        <h2>Have these ready</h2>
+        <dl>
+          <div><dt>A Mac or a Linux machine</dt><dd>It should be one where only you have a login, because the app has no sign-in. A laptop is fine: Magpie catches up when it wakes.</dd></div>
+          <div><dt>git and Node 26</dt><dd>On a Mac with Homebrew, <code>brew install node@26</code>. The installer adds Bun if it's missing. On Linux that step needs <code>unzip</code>.</dd></div>
+          <div><dt>A browser signed in to X</dt><dd>You copy two cookies from it in step 2.</dd></div>
+          <div><dt>A Jev API key</dt><dd>Get it from <a href="https://docs.typesafe.ai">TypeSafe</a>. Jev sorts your posts and runs search by meaning, and it charges for use.</dd></div>
+          <div><dt>Claude Code, if you want it</dt><dd>It creates your topics and writes answers, on your own Claude plan. Install it and log in first. Without it, sync and search still work.</dd></div>
+        </dl>
+        <aside class="warning">
+          <h3>Know this before you connect X</h3>
+          <p>Magpie syncs with your X session cookies. X's terms don't allow that, and X could limit or suspend your account. The cookies give full access to your account, so treat them like a password, and never paste them into an agent chat.</p>
+        </aside>
+      </section>
+
+      <ol class="steps">
+        <li id="install">
+          <h2>Run the installer</h2>
+          <p>Paste this into a terminal.</p>
+          <div class="command" data-copy-from><code>curl -fsSL https://raw.githubusercontent.com/ianpoley/magpie/main/install.sh | bash</code><button type="button" data-copy>Copy</button></div>
+          <p>It downloads Magpie into <code>~/magpie</code>, checks your machine, and asks before each step. Say yes to the background services. There are two: one syncs your posts, and the other runs the web app. Building them takes about a minute.</p>
+          <p>Want to read the script first? It's <a href="https://github.com/ianpoley/magpie/blob/main/install.sh">install.sh</a> in the repo.</p>
+        </li>
+        <li id="connect">
+          <h2>Connect X</h2>
+          <p>The installer opens <code>http://127.0.0.1:3030</code>, where the web app asks for two cookies. To find them:</p>
+          <ol class="small-steps">
+            <li>Open x.com in the browser where you're signed in.</li>
+            <li>Open the developer tools: <kbd>⌥⌘I</kbd> on a Mac, <kbd>F12</kbd> on Linux.</li>
+            <li>Go to Application, then Cookies, then https://x.com. In Firefox and Safari, look for Storage instead of Application.</li>
+            <li>Copy the values of <code>auth_token</code> and <code>ct0</code> into Magpie.</li>
+          </ol>
+          <picture class="guide-shot"><source media="(max-width: 639px)" srcset="asset:setup-screen-phone.webp" width="940" height="990" /><img src="asset:setup-screen.webp" width="1600" height="949" loading="lazy" decoding="async" alt="Magpie's setup screen at step 1 of 3, with fields for auth_token and ct0 and a Connect X button." /></picture>
+          <p>Magpie checks them with X, then keeps them in the macOS Keychain or the Linux Secret Service. If neither works, it uses a file that only you can read, and tells you.</p>
+        </li>
+        <li id="key">
+          <h2>Add your Jev key</h2>
+          <p>Paste it into the next screen, or into the terminal when setup asks. Magpie checks the key before it saves it.</p>
+        </li>
+        <li id="choose">
+          <h2>Choose what to show</h2>
+          <p>Show every topic, or describe what you save posts for and show only the topics that match. You can change this later in Settings.</p>
+        </li>
+        <li id="first-sync">
+          <h2>Let the first sync finish</h2>
+          <p>It fetches your history, opens the links in your posts to read their titles, and sorts everything into topics. Sorting takes several minutes the first time. X limits how fast likes can be read, so they can take a few syncs to arrive.</p>
+          <p>To check on it, run this in <code>~/magpie</code>:</p>
+          <div class="command" data-copy-from><code>bun run service:status</code><button type="button" data-copy>Copy</button></div>
+        </li>
+        <li id="claude">
+          <h2>Use it from Claude Code</h2>
+          <p>Setup offers to link the Magpie skill. To check it, start a new Claude Code session and type <code>/magpie</code>. Then ask in plain words, from any project: "What have I saved about scroll animations?"</p>
+          <p>If Magpie runs on another computer, such as a home server, Claude Code can reach it over MCP on a private network. The <a href="https://github.com/ianpoley/magpie/blob/main/docs/usage.md#mcp-server-use-your-corpus-from-another-machine">usage guide</a> shows how.</p>
+        </li>
+      </ol>
+
+      <section id="agent" class="guide-part">
+        <h2>Or have your agent do it</h2>
+        <p>Paste this prompt into Claude Code, or another coding agent. It runs the install and leaves the cookies and the key to you.</p>
+        <div class="prompt" data-copy-from><button type="button" data-copy>Copy</button><pre tabindex="0" aria-label="Setup prompt"><code><!--agent-prompt--></code></pre></div>
+      </section>
+
+      <section id="after" class="guide-part">
+        <h2>After that</h2>
+        <p>Run these in <code>~/magpie</code>.</p>
+        <dl>
+          <div><dt>Update</dt><dd><code>git pull</code> rebuilds the app and restarts it in the background. The sidebar tells you when a new version is out.</dd></div>
+          <div><dt>Something's wrong</dt><dd><code>bun run service:status</code> shows what is running and how the last sync went. Or run <code>bun run setup</code> again.</dd></div>
+          <div><dt>Back up</dt><dd>Copy <code>state/corpus.sqlite</code>. It holds your topics and edits, and X can't give those back.</dd></div>
+          <div><dt>Remove</dt><dd><code>bun run service:uninstall -- --purge-secrets</code> stops the services and deletes your cookies and key. Then delete the folder to delete your posts.</dd></div>
+        </dl>
+        <p>Every detail is in the <a href="https://github.com/ianpoley/magpie/blob/main/packages/engine/SETUP.md">full setup reference</a> and the <a href="https://github.com/ianpoley/magpie/blob/main/docs/usage.md">usage guide</a>. Stuck? <a href="https://github.com/ianpoley/magpie/issues">Open an issue</a>.</p>
+      </section>
+    </main>
+    <!--footer-->
+  </body>
+</html>
