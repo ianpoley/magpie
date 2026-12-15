@@ -4,6 +4,7 @@
 
 **Every post you bookmarked or liked on X, archived on your machine, sorted into topics, and searchable by your coding agents.**
 
+[![MIT License](https://img.shields.io/badge/license-MIT-a45c31)](LICENSE)
 ![Node 26](https://img.shields.io/badge/node-26-5fa04e?logo=node.js&logoColor=white)
 ![Bun](https://img.shields.io/badge/bun-1.3-000?logo=bun&logoColor=white)
 ![macOS | Linux](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey)
@@ -119,3 +120,7 @@ A coding agent such as Claude Code can also run the install. Open the agent in a
 | [docs/agents.md](docs/agents.md) | Prompts to paste into a coding agent |
 | [docs/development.md](docs/development.md) | Checks, project layout and where to read next |
 | [packages/engine/SETUP.md](packages/engine/SETUP.md) | Each setup step by hand, update and remove |
+
+## License
+
+Magpie is open source under the [MIT License](LICENSE). The fonts in `apps/site/src/assets` keep their own license, the [SIL Open Font License](apps/site/public/fonts-license.txt).
