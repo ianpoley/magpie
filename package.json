@@ -12,6 +12,8 @@
     "dev": "bun --filter @magpie/web dev",
     "build": "bun --filter @magpie/web build",
     "start": "bun --filter @magpie/web start",
+    "site": "bun --filter @magpie/site dev",
+    "site:build": "bun --filter @magpie/site build",
     "lint": "bun --filter @magpie/web lint && bun run lint:comments",
     "lint:comments": "eslint --quiet .",
     "sync": "bun packages/engine/bin/with-node.mjs packages/engine/bin/magpie.mjs sync",
@@ -24,7 +26,7 @@
     "secrets:set-jev": "bun packages/engine/bin/with-node.mjs packages/engine/bin/magpie.mjs secrets set-jev",
     "build:markdown": "bun --filter @magpie/engine build:markdown",
     "test": "node --test 'packages/engine/test/**/*.test.ts' 'packages/skill/test/**/*.test.mjs' 'packages/mcp/test/**/*.test.mjs' 'apps/web/test/**/*.test.ts' 'eslint-rules/**/*.test.mjs'",
-    "typecheck": "bun --filter @magpie/engine typecheck && bun --filter @magpie/web typecheck",
+    "typecheck": "bun --filter @magpie/engine typecheck && bun --filter @magpie/web typecheck && bun --filter @magpie/site typecheck",
     "categorize": "bun packages/engine/bin/with-node.mjs packages/engine/bin/categorize.mjs"
   },
   "devDependencies": {

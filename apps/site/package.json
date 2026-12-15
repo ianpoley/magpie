@@ -1,0 +1,15 @@
+{
+  "name": "@magpie/site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun build.ts --serve",
+    "build": "bun build.ts",
+    "sample": "node sample/serve.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24"
+  }
+}

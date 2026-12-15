@@ -5,6 +5,7 @@ node_modules/
 .next-b/
 .next-active
 out/
+dist/
 *.tsbuildinfo
 
 # generated corpus (personal data, rewritten every sync)

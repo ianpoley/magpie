@@ -10,6 +10,13 @@
         "typescript": "^5.9.3",
       },
     },
+    "apps/site": {
+      "name": "@magpie/site",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/node": "^24",
+      },
+    },
     "apps/web": {
       "name": "@magpie/web",
       "version": "0.1.0",
@@ -202,6 +209,8 @@
     "@magpie/engine": ["@magpie/engine@workspace:packages/engine"],
 
     "@magpie/mcp": ["@magpie/mcp@workspace:packages/mcp"],
+
+    "@magpie/site": ["@magpie/site@workspace:apps/site"],
 
     "@magpie/skill": ["@magpie/skill@workspace:packages/skill"],
 
