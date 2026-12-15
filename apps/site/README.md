@@ -9,9 +9,9 @@ bun run site:build   # write apps/site/dist
 
 ## Deploy
 
-`dist` is a folder of static files, so any static host works. Set `SITE_URL` when you build, for example `SITE_URL=https://magpie.example bun run site:build`. Without it, the page has no canonical link, share image or sitemap.
+The site is on GitHub Pages at https://ianpoley.github.io/magpie/. `.github/workflows/site.yml` builds and publishes it when a change to the site reaches `main`. To publish by hand, run the Site workflow from the Actions tab.
 
-On Vercel, create a project with `apps/site` as its root directory. `vercel.json` sets the build, the output folder and the cache headers. No one has deployed with it yet, so check the first build.
+`SITE_URL` is the address the build is for, path included. The workflow gets it from the Pages settings, so a custom domain set there needs no code change. Without it, the build is for the root of a domain and has no canonical link, share image or sitemap. To see the site as it's published: `SITE_URL=https://ianpoley.github.io/magpie bun run site`, then open http://127.0.0.1:3200/magpie/.
 
 Use `chore:` or `docs:` for commits that change only the site. A `feat:` or `fix:` publishes a new version of the app.
 

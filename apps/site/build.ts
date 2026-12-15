@@ -9,7 +9,8 @@ import { FRAGMENTS } from "./src/fragments.ts";
 const here = import.meta.dir;
 const out = join(here, "dist");
 
-const siteUrl = (process.env.SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "")).replace(/\/$/, "");
+const siteUrl = (process.env.SITE_URL ?? "").replace(/\/$/, "");
+const base = siteUrl ? new URL(siteUrl).pathname.replace(/\/$/, "") : "";
 
 function markSvg(): string {
   const { width, height, cells } = magpiePicture();
@@ -81,7 +82,7 @@ export async function build(): Promise<void> {
     text.replace(/asset:([\w.-]+)/g, (_, name: string) => {
       const url = urls.get(name);
       if (!url) throw new Error(`No asset is named ${name}`);
-      return url;
+      return `${base}${url}`;
     });
 
   const bundle = await Bun.build({ entrypoints: ["main.ts", "setup.ts", "style.css"].map((name) => join(here, "src", name)), outdir: join(out, "assets"), minify: true, naming: "[name].[hash].[ext]", external: ["asset:*"] });
@@ -99,9 +100,10 @@ export async function build(): Promise<void> {
     let html = await Bun.file(join(here, "src", page.source)).text();
     for (const [name, part] of Object.entries(parts)) html = html.replace(`<!--${name}-->`, () => part);
     html = html
+      .replace(/(href|src)="\//g, `$1="${base}/`)
       .replace("<!--site-head-->", () => head(page))
       .replace("<!--site-style-->", () => `<style>${css}</style>`)
-      .replace("<!--site-script-->", `<script type="module" src="/assets/${basename(bundled(page.script, ".js").path)}"></script>`)
+      .replace("<!--site-script-->", `<script type="module" src="${base}/assets/${basename(bundled(page.script, ".js").path)}"></script>`)
       .replace(/\n\s+/g, "\n")
       .replace("<!--agent-prompt-->", () => prompt);
     await Bun.write(join(out, page.path, "index.html"), linked(html));
@@ -122,10 +124,12 @@ if (process.argv.includes("--serve")) {
     hostname: "127.0.0.1",
     port: Number(process.env.PORT ?? 3200),
     async fetch(request) {
-      const path = new URL(request.url).pathname;
+      const asked = new URL(request.url).pathname;
+      if (!asked.startsWith(`${base}/`)) return Response.redirect(`${base}/`);
+      const path = asked.slice(base.length);
       const file = Bun.file(join(out, path.endsWith("/") ? `${path}index.html` : path));
       return (await file.exists()) ? new Response(file) : new Response("Not found", { status: 404 });
     },
   });
-  console.log(`Magpie site on ${server.url}`);
+  console.log(`Magpie site on ${new URL(`${base}/`, server.url)}`);
 }
