@@ -6,7 +6,7 @@ import { magpiePicture, wordPicture } from "./flock/sprite.ts";
 
 export const BIRDS = 1600;
 const GOLD_BIRD = 0;
-const SLOW_FRAME_MS = 24;
+const SLOW_FRAME_MS = 40;
 const TAP_SLOP = 10;
 
 export const mood = { topic: -1, found: 0, hunting: false, goldX: 0, goldY: 0 };
@@ -103,8 +103,12 @@ function nightAt(turns: { top: number; bottom: number; to: number }[], y: number
 
 export function launch() {
   const canvas = document.querySelector<HTMLCanvasElement>("#sky")!;
+  const page = document.documentElement.classList;
   const renderer = createRenderer(canvas, BIRDS);
-  if (!renderer) return null;
+  if (!renderer) {
+    page.add("grounded");
+    return null;
+  }
   const flock = createFlock(BIRDS, renderer);
   const all = formations();
   const calmer = matchMedia("(prefers-reduced-motion: reduce)");
@@ -117,6 +121,7 @@ export function launch() {
   let clock = 0;
   let slow = 0;
   let running = 0;
+  let grounded = false;
 
   const measure = () => {
     renderer.resize(canvas.clientWidth, canvas.clientHeight, ratio);
@@ -148,6 +153,7 @@ export function launch() {
   };
 
   function tick(now: number) {
+    if (grounded) return;
     const elapsed = now - before;
     const dt = Math.min(0.033, elapsed / 1000);
     before = now;
@@ -190,7 +196,13 @@ export function launch() {
     flock.burst({ x: event.clientX, y: event.clientY, force: 1500, reach: 320 });
   }, { passive: true });
 
-  document.documentElement.classList.add("flying");
+  canvas.addEventListener("webglcontextlost", () => {
+    grounded = true;
+    page.replace("flying", "grounded");
+    gold.hidden = true;
+  });
+
+  page.add("flying");
   wake();
   return flock;
 }

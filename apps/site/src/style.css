@@ -83,7 +83,8 @@ h1 { font-size: clamp(3.1rem, 6.4vw, 6.25rem); line-height: 0.93; }
 .lost { height: 210svh; background: linear-gradient(in oklab, var(--haze), var(--day) 60%, var(--day)); }
 .lost .pin { display: grid; place-items: center; text-align: center; padding-inline: var(--gutter); }
 .lost-words { padding: 2.5rem 1rem; }
-html:not(.flying) :is(.poke, [data-hunt-line]) { visibility: hidden; }
+.grounded :is(.nest, .question, .prompt-mark, .address, .poke, [data-hunt-line]) { display: none; }
+.grounded .lost { height: 100svh; }
 .lost h2 { font-size: clamp(2rem, 8.2vw, 8rem); line-height: 0.92; }
 .lost h2 span { display: block; }
 .lost-words p { margin-top: 1.5rem; font-size: 1.25rem; color: var(--ink-soft); }
@@ -178,7 +179,8 @@ html:not(.flying) :is(.poke, [data-hunt-line]) { visibility: hidden; }
 .terminal .item::before { content: "- "; white-space: pre; }
 .terminal b { font-weight: 500; color: oklch(0.84 0.1 180); }
 
-.local { padding: 9rem var(--gutter) 6rem; background: radial-gradient(circle at 20% 30%, #fff9 1px, transparent 1.5px) 0 0 / 190px 230px, radial-gradient(circle at 70% 60%, #fff5 1px, transparent 1.5px) 60px 40px / 270px 310px, radial-gradient(circle at 40% 80%, #ffd98a99 1.2px, transparent 1.8px) 20px 90px / 430px 390px, var(--deep); }
+.local { padding: 9rem var(--gutter) 6rem; background: var(--deep); }
+.local::before { content: ""; position: absolute; inset: 0 0 auto; height: 24rem; mask-image: linear-gradient(#000 40%, transparent); background: radial-gradient(circle at 20% 30%, #fff9 1px, transparent 1.5px) 0 0 / 190px 230px, radial-gradient(circle at 70% 60%, #fff5 1px, transparent 1.5px) 60px 40px / 270px 310px, radial-gradient(circle at 40% 80%, #ffd98a99 1.2px, transparent 1.8px) 20px 90px / 430px 390px; }
 .address { max-width: 70rem; aspect-ratio: 41 / 8; margin: 0 auto 4rem; }
 .local-words { max-width: 46rem; margin-inline: auto; text-align: center; }
 .local-words p { margin-top: 1.25rem; color: var(--cream-soft); }

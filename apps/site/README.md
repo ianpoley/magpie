@@ -11,7 +11,7 @@ bun run site:build   # write apps/site/dist
 
 `dist` is a folder of static files, so any static host works. Set `SITE_URL` when you build, for example `SITE_URL=https://magpie.example bun run site:build`. Without it, the page has no canonical link, share image or sitemap.
 
-On Vercel, create a project with `apps/site` as its root directory. `vercel.json` has the rest, and the production domain is picked up on its own.
+On Vercel, create a project with `apps/site` as its root directory. `vercel.json` sets the build, the output folder and the cache headers. No one has deployed with it yet, so check the first build.
 
 Use `chore:` or `docs:` for commits that change only the site. A `feat:` or `fix:` publishes a new version of the app.
 
@@ -37,8 +37,8 @@ To add a section with a formation, give it `data-scene`, `data-night` (1 on a da
 
 Run `bun run build`, then `bun run --filter @magpie/site sample`. It starts the real app on http://127.0.0.1:3140 with the invented library, a stand-in for Jev and a stand-in for Claude. It never touches your own posts, keys or services, and costs nothing.
 
-Save the captures in `src/assets` at twice the size they show at, as WebP. The file names say the view and the width.
+With that and `bun run site` both running, `node sample/capture.mjs` (from `apps/site`) retakes every screenshot and the share image. It needs Chrome, `cwebp` and `playwright-core`, which is not a dependency of this repo. Install it in any other folder and point `PLAYWRIGHT` at its `index.mjs`.
 
 ## Fonts
 
-Bricolage Grotesque and Hanken Grotesk, the same two as the app, under the SIL Open Font License.
+Bricolage Grotesque and Hanken Grotesk, the same two as the app, under the SIL Open Font License. `public/fonts-license.txt` is the license, and it ships with the page.
