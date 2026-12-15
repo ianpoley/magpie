@@ -10,6 +10,7 @@
 ![macOS | Linux](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs&logoColor=white)
 
+[Website](https://ianpoley.github.io/magpie/) •
 [What it does](#what-it-does) •
 [Screenshots](#screenshots) •
 [Use it from Claude Code](#use-it-from-claude-code) •
